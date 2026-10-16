@@ -8,16 +8,14 @@ Pastikan environment Anda memiliki versi berikut:
 
 - PHP: ^8.2
 - Laravel Framework: 11.57.0
-- MySQL: 8.4.10
+- PostgreSQL: 17.10
 - Vite: 8.0.0
-- Flutter: 3.41.6
-- Dart: 3.11.4
 
 Jika belum install, silakan install terlebih dahulu:
 
 - PHP 8.2+
 - Composer
-- MySQL
+- PostgreSQL
 - Node.js & npm
 - Git
 - VS Code
@@ -180,10 +178,16 @@ npm run dev
 
 ## 5. Cara Menjalankan Aplikasi
 
+Jalankan Vite:
+
+```bash
+npm run dev
+```
+
 Jalankan server Laravel:
 
 ```bash
-php artisan serve --host=0.0.0.0 --port=8000
+php artisan serve 
 ```
 
 Buka browser dan akses:
