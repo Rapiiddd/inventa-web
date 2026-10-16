@@ -63,9 +63,9 @@ Accept: application/json
   "token": "1|abcdef1234567890qwertyuiop...",
   "user": {
     "id": 1,
-    "nama": "Super Admin",
-    "email": "admin@mhs.polines.ac.id",
-    "role_id": 1
+    "nama": "Mahasiswa",
+    "email": "mahasiswa@mhs.polines.ac.id",
+    "role_id": 3
   }
 }
 ```
@@ -119,9 +119,9 @@ Authorization: Bearer <YOUR_SANCTUM_TOKEN>
 ```json
 {
   "id": 1,
-  "nama": "Super Admin",
-  "email": "admin@mhs.polines.ac.id",
-  "role_id": 1,
+  "nama": "Mahasiswa",
+  "email": "mahasiswa@mhs.polines.ac.id",
+  "role_id": 3,
   "aktif": true,
   "created_at": "2026-10-16T08:00:00.000000Z",
   "updated_at": "2026-10-16T08:00:00.000000Z"
@@ -194,4 +194,21 @@ Future<String?> login(String email, String password) async {
     return null;
   }
 }
+```
+
+## CORS di Side Flutter
+Pada aplikasi Flutter, pastikan setiap permintaan HTTP menggunakan header Accept dan Content-Type:
+```
+final response = await http.post(
+  Uri.parse('http://10.0.2.2:8000/api/login'), // Gunakan 10.0.2.2 untuk Android Emulator
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  },
+  body: jsonEncode({
+    'email': 'mahasiswa@mhs.polines.ac.id',
+    'password': 'password',
+    'device_name': 'flutter_app',
+  }),
+);
 ```
