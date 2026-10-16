@@ -1,4 +1,4 @@
-# Panduan Project Laravel Admin UKM
+# Panduan Project Web INVENTA
 
 Dokumentasi ini menjelaskan cara setup project, menjalankan aplikasi, membuka file Blade, membuat migration, serta menambahkan route pada project Laravel ini.
 
@@ -25,7 +25,7 @@ Jika belum install, silakan install terlebih dahulu:
 Buka terminal dan jalankan perintah berikut:
 
 ```bash
-git clone git@github.com:raffaeldeannova33425122-source/inventa.git
+git clone http://git.informatikapolines.id/Raffael_Deannova/web-inventa.git
 cd inventa
 ```
 
@@ -154,12 +154,12 @@ php artisan key:generate
 Setelah itu, atur database di file `.env`:
 
 ```env
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_DATABASE=nama_database
 DB_USERNAME=username_database
-DB_PASSWORD=
+DB_PASSWORD=password_database
 ```
 
 Lanjutkan dengan:
@@ -177,12 +177,6 @@ npm run dev
 ```
 
 ## 5. Cara Menjalankan Aplikasi
-
-Jalankan Vite:
-
-```bash
-npm run dev
-```
 
 Jalankan server Laravel:
 
@@ -203,7 +197,7 @@ Project ini menggunakan beberapa tools utama:
 - Laravel 11 untuk backend
 - Blade template engine untuk UI
 - Vite untuk asset frontend
-- MySQL untuk database
+- PostgreSQL untuk database
 - Composer untuk dependency PHP
 - npm untuk dependency frontend
 - VS Code untuk edit source code
@@ -265,7 +259,7 @@ routes/web.php
 Untuk melihat hasilnya, buka browser:
 
 ```text
-http://localhost:8000/nama_file_di_folder_views
+http://localhost:8000/route
 ```
 
 ## 10. Contoh Route yang Sudah Ada di Proyek Ini
@@ -274,22 +268,18 @@ Di file `routes/web.php` sudah ada route berikut:
 
 ```php
 Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('admin_apk_dashboard', function () {
-    return view('admin_apk/admin_apk_dashboard');
-});
+    return view('login');
+})->name('login');
 ```
 
-Artinya halaman utama akan menampilkan `welcome.blade.php`, sedangkan halaman admin dashboard akan menampilkan `admin_apk/admin_apk_dashboard.blade.php`.
+Artinya halaman utama akan menampilkan `login.blade.php`, sedangkan halaman admin dashboard akan menampilkan `admin_apk/admin_apk_dashboard.blade.php`.
 
 ## 11. Langkah Singkat Setup
 
 Berikut langkah cepat untuk mulai project:
 
 ```bash
-git clone <URL_REPOSITORY_KAMU>
+git clone <URL_REPOSITORY>
 cd inventa
 composer install
 cp .env.example .env
@@ -306,4 +296,3 @@ php artisan serve
 - Jika file Blade tidak tampil, cek route dan nama view.
 - Jika ada error asset, jalankan `npm run build` atau `npm run dev`.
 
-Semoga panduan ini membantu Anda memahami setup dan workflow project Laravel ini.
