@@ -25,6 +25,10 @@ Route::middleware(['auth'])->group(function () {
         return view('admin_ukm/dashboard_admin_ukm');
     })->name('dashboard_admin_ukm');
 
+    Route::get('/approval_page', function () {
+        return redirect()->route('dashboard_admin_ukm');
+    })->name('approval_page');
+
     // Admin Aplikasi
     Route::get('manajemen_admin', function () {
         return view('admin_apk/manajemen_admin');

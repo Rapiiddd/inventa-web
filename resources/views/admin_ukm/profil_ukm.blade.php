@@ -72,6 +72,7 @@
                 <div class="badge">Admin UKM</div>
                 <h1>Profil UKM &amp; Pengaturan</h1>
             </div>
+            <a href="{{ route('dashboard_admin_ukm') }}" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; background:#1e3a8a; color:#fff; font-size:14px; font-weight:600;">&larr; Kembali ke Dashboard</a>
         </div>
 
         <p>Kelola data organisasi, informasi profil, serta pengaturan operasional UKM agar informasi dan akses pengguna tetap konsisten.</p>
