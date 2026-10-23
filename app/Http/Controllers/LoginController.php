@@ -49,13 +49,20 @@ class LoginController extends Controller
             ])->onlyInput('email');
         }
 
+        // 4. Cek Role — hanya role 1 dan 2 yang diizinkan
+        if (!in_array($user->role_id, [1, 2])) {
+            return back()->withErrors([
+                'email' => 'Akses ditolak. Halaman ini hanya untuk admin.',
+            ])->onlyInput('email');
+        }
+
         // Login Pengguna
         Auth::login($user, $request->has('remember'));
         $request->session()->regenerate();
 
         // 4. Redirect Berdasarkan Role ID
         if ($user->role_id === 1) {
-            return redirect()->intended('/dashboard_admin_apk');
+            return redirect()->intended('/manajemen_admin');
         } elseif ($user->role_id === 2) {
             return redirect()->intended('/dashboard_admin_ukm');
         }
