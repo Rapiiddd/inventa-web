@@ -76,21 +76,21 @@
         <p class="sidebar__label">MENU UTAMA</p>
 
         <nav class="nav">
-            <div class="nav__group">
-                <a href="#" class="nav__link nav__link--parent">
+            <details class="nav__group" open>
+                <summary class="nav__link nav__summary">
                     <svg class="icon"><use href="#i-master"/></svg>
                     <span>Master Data</span>
                     <svg class="nav__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
-                </a>
+                </summary>
                 <div class="nav__sub">
                     <a href="{{ route('manajemen_admin') }}" class="nav__link"><svg class="icon"><use href="#i-admin"/></svg><span>Admin UKM</span></a>
                     <a href="{{ route('manajemen_user') }}" class="nav__link"><svg class="icon"><use href="#i-mhs"/></svg><span>User Mahasiswa</span></a>
                     <a href="{{ route('ukm_masterdata') }}" class="nav__link"><svg class="icon"><use href="#i-ukm"/></svg><span>UKM</span></a>
                     <a href="{{ route('kategori') }}" class="nav__link is-active" aria-current="page"><svg class="icon"><use href="#i-kategori"/></svg><span>Kategori</span></a>
                 </div>
-            </div>
+            </details>
 
             <a href="{{ route('riwayat_peminjaman') }}" class="nav__link"><svg class="icon"><use href="#i-history"/></svg><span>Riwayat Peminjaman</span></a>
             <a href="{{ route('pengaturan_admin_apk') }}" class="nav__link"><svg class="icon"><use href="#i-settings"/></svg><span>Pengaturan</span></a>

@@ -43,7 +43,10 @@ button{cursor:pointer;border:0;background:none}
 .nav-link:hover{background:rgba(255,255,255,.08)}
 .nav-link.active{background:rgba(255,255,255,.15);color:#fff}
 .nav-parent{color:var(--side-text)}
-.nav-parent .chevron{margin-left:auto;fill:none;stroke:currentColor}
+.nav-summary{cursor:pointer;list-style:none;color:#B8C4FF}
+.nav-summary::-webkit-details-marker{display:none}
+.nav-parent .chevron,.nav-summary .chevron{margin-left:auto;fill:none;stroke:currentColor;transition:transform .2s}
+.nav-group:not([open]) .chevron{transform:rotate(-90deg)}
 .submenu{padding:2px 0 0 24px;display:flex;flex-direction:column;gap:2px}
 .nav-link.sub{background:transparent}
 .sidebar-bottom{padding:12px;background:rgba(0,40,142,.2)}

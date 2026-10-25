@@ -115,8 +115,10 @@ svg { flex-shrink: 0; max-width: 100%; height: auto; }
   transition: background 0.15s;
 }
 .nav__link:hover { background: rgba(255, 255, 255, 0.08); }
-.nav__link--parent { color: var(--c-aside-text); }
-.nav__chevron { margin-left: auto; display: flex; }
+.nav__summary { cursor: pointer; list-style: none; color: #B8C4FF; }
+.nav__summary::-webkit-details-marker { display: none; }
+.nav__chevron { margin-left: auto; display: flex; transition: transform 0.2s; }
+.nav__group:not([open]) .nav__chevron { transform: rotate(-90deg); }
 .nav__sub { padding-left: 24px; display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .nav__link--active { background: rgba(255, 255, 255, 0.15); color: #fff; }
 .nav__link--active:hover { background: rgba(255, 255, 255, 0.2); }

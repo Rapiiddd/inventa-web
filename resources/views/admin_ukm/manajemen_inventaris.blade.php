@@ -204,7 +204,7 @@
                 <article class="kpi k2">
                     <div class="kpi-top"><span class="lbl">Siap Digunakan</span><span class="kpi-ico">{!! $ic('check-c', 17) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>31</b></div>
+                        <div class="kpi-val"><b>30</b></div>
                     </div>
                 </article>
                 <article class="kpi k3">
@@ -216,7 +216,7 @@
                 <article class="kpi k4">
                     <div class="kpi-top"><span class="lbl">Belum Kembali</span><span class="kpi-ico">{!! $ic('alert', 16) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>14</b></div>
+                        <div class="kpi-val"><b>4</b></div>
                     </div>
                 </article>
             </section>

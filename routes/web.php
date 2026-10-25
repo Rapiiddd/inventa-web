@@ -17,7 +17,7 @@ Route::redirect('/login', '/');
 
 // --- Route Authentication ---
 Route::middleware(['auth'])->group(function () {
-    
+
     // Admin Aplikasi
     Route::get('/dashboard_admin_apk', function () {
         return redirect()->route('manajemen_admin');
@@ -26,6 +26,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('manajemen_admin', function () {
         return view('admin_apk/manajemen_admin');
     })->name('manajemen_admin');
+
+    Route::get('create_adminukm', function () {
+        return view('admin_apk/create_adminukm');
+    })->name('create_adminukm');
 
     Route::get('manajemen_user', function () {
         return view('admin_apk/manajemen_user');

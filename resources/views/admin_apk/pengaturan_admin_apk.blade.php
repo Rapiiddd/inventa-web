@@ -46,17 +46,17 @@
       <p class="nav-label">Menu Utama</p>
 
       <nav class="nav" aria-label="Menu utama">
-        <div class="nav-group">
-          <a href="#" class="nav-link nav-parent" id="master-toggle" aria-expanded="true">
+        <details class="nav-group" open>
+          <summary class="nav-link nav-summary">
             <svg class="icon" aria-hidden="true"><use href="#i-master"/></svg><span>Master Data</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </a>
+          </summary>
           <div class="submenu">
             <a href="{{ route('manajemen_admin') }}" class="nav-link sub"><svg class="icon" aria-hidden="true"><use href="#i-admin"/></svg><span>Admin UKM</span></a>
             <a href="{{ route('manajemen_user') }}" class="nav-link sub"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>User Mahasiswa</span></a>
             <a href="{{ route('ukm_masterdata') }}" class="nav-link sub"><svg class="icon" aria-hidden="true"><use href="#i-ukm"/></svg><span>UKM</span></a>
             <a href="{{ route('kategori') }}" class="nav-link sub"><svg class="icon" aria-hidden="true"><use href="#i-kategori"/></svg><span>Kategori</span></a>
           </div>
-        </div>
+        </details>
         <a href="{{ route('riwayat_peminjaman') }}" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat Peminjaman</span></a>
         <a href="{{ route('pengaturan_admin_apk') }}" class="nav-link active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Pengaturan</span></a>
       </nav>

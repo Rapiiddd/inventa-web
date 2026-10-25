@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 class LoginController extends Controller
 {
     public function authenticate(Request $request)
-    {
+    {   /*
         // 1. Validasi Format Email harus @mhs.polines.ac.id
         $request->validate([
             'email' => [
@@ -25,6 +25,7 @@ class LoginController extends Controller
             'email.regex' => 'Email harus menggunakan domain resmi @mhs.polines.ac.id',
             'password.required' => 'Password wajib diisi.'
         ]);
+        */
 
         // 2. Cek keberadaan Email di Database
         $user = Pengguna::where('email', $request->email)->first();

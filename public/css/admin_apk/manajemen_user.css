@@ -341,19 +341,22 @@ img {
     transition: transform 0.2s;
 }
 
-.nav__group.is-open .nav__chevron {
-    transform: rotate(180deg);
+.nav__group:not(.is-open) .nav__chevron {
+    transform: rotate(-90deg);
 }
 
 .nav__sub {
-    display: none;
+    display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 2px 0 4px 24px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
 }
 
 .nav__group.is-open .nav__sub {
-    display: flex;
+    max-height: 300px;
 }
 
 .sidebar__bottom {
