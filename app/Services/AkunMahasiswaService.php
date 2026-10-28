@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Pengguna;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class AkunMahasiswaService
+{
+    /**
+     * Mendapatkan statistik ringkasan 3 kartu: total, aktif, nonaktif.
+     * Menggunakan satu query agregat COUNT(*) FILTER hanya untuk role_id = 3 AND tampil = true.
+     */
+    public function getSummaryStats(): object
+    {
+        $stats = DB::table('pengguna')
+            ->selectRaw("
+                COUNT(*) FILTER (WHERE role_id = 3 AND tampil = true) as total,
+                COUNT(*) FILTER (WHERE role_id = 3 AND tampil = true AND aktif = true) as aktif,
+                COUNT(*) FILTER (WHERE role_id = 3 AND tampil = true AND aktif = false) as nonaktif
+            ")
+            ->first();
+
+        return (object) [
+            'total'   => (int) ($stats->total ?? 0),
+            'aktif'   => (int) ($stats->aktif ?? 0),
+            'nonaktif' => (int) ($stats->nonaktif ?? 0),
+        ];
+    }
+
+    /**
+     * Mengambil daftar akun mahasiswa (role_id = 3, tampil = true)
+     * dengan paginasi 5 data per halaman dan query string filter/search/sort.
+     */
+    public function getPaginatedMahasiswa(array $filters): LengthAwarePaginator
+    {
+        $query = Pengguna::where('role_id', Pengguna::ROLE_MAHASISWA)
+            ->where('tampil', true);
+
+        // Search: nama, nim, email
+        if (!empty($filters['search'])) {
+            $keyword = '%' . trim($filters['search']) . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama', 'ILIKE', $keyword)
+                  ->orWhere('nim', 'ILIKE', $keyword)
+                  ->orWhere('email', 'ILIKE', $keyword);
+            });
+        }
+
+        // Status filter: semua | aktif | nonaktif
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'aktif') {
+                $query->where('aktif', true);
+            } elseif ($filters['status'] === 'nonaktif') {
+                $query->where('aktif', false);
+            }
+        }
+
+        // Sort: terbaru (default) | terlama | nama_asc | nama_desc
+        $sort = $filters['sort'] ?? 'terbaru';
+        switch ($sort) {
+            case 'terlama':
+                $query->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+                break;
+            case 'nama_asc':
+                $query->orderBy('nama', 'asc')->orderBy('id', 'asc');
+                break;
+            case 'nama_desc':
+                $query->orderBy('nama', 'desc')->orderBy('id', 'desc');
+                break;
+            case 'terbaru':
+            default:
+                $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+                break;
+        }
+
+        return $query->paginate(5)->withQueryString();
+    }
+
+    /**
+     * Cari mahasiswa berdasarkan ID. Gagal jika role_id != 3 atau tampil = false.
+     */
+    public function findMahasiswa(int $id): Pengguna
+    {
+        return Pengguna::where('role_id', Pengguna::ROLE_MAHASISWA)
+            ->where('tampil', true)
+            ->findOrFail($id);
+    }
+
+    /**
+     * Membuat akun mahasiswa baru.
+     */
+    public function createMahasiswa(array $data, $fotoProfil = null): Pengguna
+    {
+        $fotoPath = null;
+        if ($fotoProfil && $fotoProfil->isValid()) {
+            $fotoPath = $fotoProfil->store('profil', 'public');
+        }
+
+        return Pengguna::create([
+            'nama'          => $data['nama'],
+            'nim'           => !empty($data['nim']) ? $data['nim'] : null,
+            'email'         => $data['email'],
+            'password_hash' => Hash::make($data['password']),
+            'no_hp'         => $data['no_hp'] ?? null,
+            'foto_profil'   => $fotoPath,
+            'aktif'         => true,
+            'role_id'       => Pengguna::ROLE_MAHASISWA,
+            'tampil'        => true,
+        ]);
+    }
+
+    /**
+     * Memperbarui akun mahasiswa.
+     */
+    public function updateMahasiswa(Pengguna $mhs, array $data, $fotoProfil = null): Pengguna
+    {
+        $updateData = [
+            'nama'  => $data['nama'],
+            'nim'   => !empty($data['nim']) ? $data['nim'] : null,
+            'email' => $data['email'],
+            'no_hp' => $data['no_hp'] ?? null,
+        ];
+
+        if (!empty($data['password'])) {
+            $updateData['password_hash'] = Hash::make($data['password']);
+        }
+
+        if ($fotoProfil && $fotoProfil->isValid()) {
+            if ($mhs->foto_profil && Storage::disk('public')->exists($mhs->foto_profil)) {
+                Storage::disk('public')->delete($mhs->foto_profil);
+            }
+            $updateData['foto_profil'] = $fotoProfil->store('profil', 'public');
+        }
+
+        $mhs->update($updateData);
+
+        return $mhs;
+    }
+
+    /**
+     * Toggle status aktif/nonaktif akun.
+     */
+    public function toggleStatus(Pengguna $mhs): bool
+    {
+        $mhs->aktif = !$mhs->aktif;
+        $mhs->save();
+
+        if (!$mhs->aktif) {
+            $this->revokeUserAccess($mhs);
+        }
+
+        return $mhs->aktif;
+    }
+
+    /**
+     * Hapus akun (soft hide: tampil = false).
+     */
+    public function deleteMahasiswa(Pengguna $mhs): void
+    {
+        $mhs->tampil = false;
+        $mhs->save();
+
+        $this->revokeUserAccess($mhs);
+    }
+
+    /**
+     * Reset password ke password acak (min 10 karakter, kombinasi huruf besar/kecil/angka).
+     */
+    public function resetPassword(Pengguna $mhs): string
+    {
+        $newPassword = Str::password(12, true, true, false, false);
+        $mhs->password_hash = Hash::make($newPassword);
+        $mhs->save();
+
+        return $newPassword;
+    }
+
+    /**
+     * Mencabut session dan personal access token akun saat dinonaktifkan atau dihapus.
+     */
+    public function revokeUserAccess(Pengguna $mhs): void
+    {
+        // 1. Hapus personal access tokens jika menggunakan Sanctum/HasApiTokens
+        if (method_exists($mhs, 'tokens')) {
+            $mhs->tokens()->delete();
+        }
+
+        // 2. Hapus session jika tabel sessions ada
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $mhs->id)->delete();
+        }
+    }
+}
+

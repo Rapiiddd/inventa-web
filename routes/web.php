@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\AdminUkmController;
+use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\UkmController;
 
 //  HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
@@ -11,7 +14,7 @@ Route::get('/', function () {
 
 Route::post('/', [LoginController::class, 'authenticate'])->name('login.post');
 
-// Redirect (/login) ke (/) jika ada yang mengakses URL() /login) secara manual
+// Redirect (/login) ke (/) jika ada yang mengakses URL /login secara manual
 Route::redirect('/login', '/');
 
 
@@ -23,21 +26,38 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('manajemen_admin');
     })->name('dashboard_admin_apk');
 
-    Route::get('manajemen_admin', function () {
-        return view('admin_apk/manajemen_admin');
-    })->name('manajemen_admin');
+    // CRUD Admin UKM
+    Route::get('manajemen_admin', [AdminUkmController::class, 'index'])->name('manajemen_admin');
+    Route::get('create_adminukm', [AdminUkmController::class, 'create'])->name('create_adminukm');
+    Route::post('create_adminukm', [AdminUkmController::class, 'store'])->name('store_adminukm');
+    Route::get('edit_adminukm/{id}', [AdminUkmController::class, 'edit'])->name('edit_adminukm');
+    Route::put('edit_adminukm/{id}', [AdminUkmController::class, 'update'])->name('update_adminukm');
+    Route::patch('adminukm/{id}/toggle-status', [AdminUkmController::class, 'toggleStatus'])->name('toggle_status_adminukm');
+    Route::delete('adminukm/{id}', [AdminUkmController::class, 'destroy'])->name('destroy_adminukm');
+    Route::post('adminukm/{id}/reset-password', [AdminUkmController::class, 'resetPassword'])->name('reset_password_adminukm');
 
-    Route::get('create_adminukm', function () {
-        return view('admin_apk/create_adminukm');
-    })->name('create_adminukm');
+    Route::get('manajemen_user', [MahasiswaController::class, 'index'])->name('manajemen_user');
+    Route::get('create_mahasiswa', [MahasiswaController::class, 'create'])->name('create_mahasiswa');
+    Route::post('/mahasiswa', [MahasiswaController::class, 'store'])->name('mahasiswa.store');
+    Route::get('/mahasiswa/{id}/edit', [MahasiswaController::class, 'edit'])->name('mahasiswa.edit');
+    Route::put('/mahasiswa/{id}', [MahasiswaController::class, 'update'])->name('mahasiswa.update');
+    Route::patch('/mahasiswa/{id}/status', [MahasiswaController::class, 'toggleStatus'])->name('mahasiswa.status');
+    Route::post('/mahasiswa/{id}/reset-password', [MahasiswaController::class, 'resetPassword'])->name('mahasiswa.reset_password');
+    Route::delete('/mahasiswa/{id}', [MahasiswaController::class, 'destroy'])->name('mahasiswa.destroy');
 
-    Route::get('manajemen_user', function () {
-        return view('admin_apk/manajemen_user');
-    })->name('manajemen_user');
+    // Aliases jika diperlukan
+    Route::get('/mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
+    Route::get('/mahasiswa/create', [MahasiswaController::class, 'create'])->name('mahasiswa.create');
 
-    Route::get('ukm_masterdata', function () {
-        return view('admin_apk/ukm_masterdata');
-    })->name('ukm_masterdata');
+    // CRUD Master Data UKM
+    Route::get('/ukm_masterdata', [UkmController::class, 'index'])->name('ukm.index');
+    Route::get('/ukm-masterdata', [UkmController::class, 'index'])->name('ukm_masterdata');
+    Route::get('/create_ukm', [UkmController::class, 'create'])->name('ukm.create');
+    Route::get('/create-ukm', [UkmController::class, 'create'])->name('create_ukm');
+    Route::post('/ukm', [UkmController::class, 'store'])->name('ukm.store');
+    Route::get('/ukm/{id}/edit', [UkmController::class, 'edit'])->name('ukm.edit');
+    Route::put('/ukm/{id}', [UkmController::class, 'update'])->name('ukm.update');
+    Route::patch('/ukm/{id}/status', [UkmController::class, 'toggleStatus'])->name('ukm.status');
 
     Route::get('kategori', function () {
         return view('admin_apk/kategori');

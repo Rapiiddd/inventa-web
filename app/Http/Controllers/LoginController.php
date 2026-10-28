@@ -10,25 +10,11 @@ use Illuminate\Support\Facades\Hash;
 class LoginController extends Controller
 {
     public function authenticate(Request $request)
-    {   /*
-        // 1. Validasi Format Email harus @mhs.polines.ac.id
-        $request->validate([
-            'email' => [
-                'required',
-                'email',
-                'regex:/^[a-zA-Z0-9._%+-]+@mhs\.polines\.ac\.id$/'
-            ],
-            'password' => 'required',
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.regex' => 'Email harus menggunakan domain resmi @mhs.polines.ac.id',
-            'password.required' => 'Password wajib diisi.'
-        ]);
-        */
-
-        // 2. Cek keberadaan Email di Database
-        $user = Pengguna::where('email', $request->email)->first();
+    {
+        // 1. Cek keberadaan Email di Database (hanya akun yang tampil = true)
+        $user = Pengguna::where('email', $request->email)
+            ->where('tampil', true)
+            ->first();
 
         if (!$user) {
             return back()->withErrors([
@@ -39,23 +25,27 @@ class LoginController extends Controller
         // Cek Akun Aktif
         if (!$user->aktif) {
             return back()->withErrors([
-                'email' => 'Akun Anda tidak aktif. Silakan hubungi admin.',
+                'email' => 'Akun Anda dinonaktifkan.',
             ])->onlyInput('email');
         }
 
-        // 3. Cek Password
+        // 2. Cek Password
         if (!Hash::check($request->password, $user->password_hash)) {
             return back()->withErrors([
                 'password' => 'Password yang Anda masukkan salah.',
             ])->onlyInput('email');
         }
 
-        // 4. Cek Role — hanya role 1 dan 2 yang diizinkan
+        // 3. Cek Role — hanya role 1 dan 2 yang diizinkan
         if (!in_array($user->role_id, [1, 2])) {
             return back()->withErrors([
                 'email' => 'Akses ditolak. Halaman ini hanya untuk admin.',
             ])->onlyInput('email');
         }
+
+        // Update last_login_at
+        $user->last_login_at = now();
+        $user->save();
 
         // Login Pengguna
         Auth::login($user, $request->has('remember'));

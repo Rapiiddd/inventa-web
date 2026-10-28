@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Pengguna;
+use App\Models\Ukm;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class AkunAdminUkmService
+{
+    /**
+     * Mendapatkan statistik ringkasan 3 kartu: total, aktif, nonaktif.
+     * Menggunakan satu query agregat COUNT(*) FILTER hanya untuk role_id = 2 AND tampil = true.
+     */
+    public function getSummaryStats(): object
+    {
+        $stats = DB::table('pengguna')
+            ->selectRaw("
+                COUNT(*) FILTER (WHERE role_id = 2 AND tampil = true) as total,
+                COUNT(*) FILTER (WHERE role_id = 2 AND tampil = true AND aktif = true) as aktif,
+                COUNT(*) FILTER (WHERE role_id = 2 AND tampil = true AND aktif = false) as nonaktif
+            ")
+            ->first();
+
+        return (object) [
+            'total' => (int) ($stats->total ?? 0),
+            'aktif' => (int) ($stats->aktif ?? 0),
+            'nonaktif' => (int) ($stats->nonaktif ?? 0),
+        ];
+    }
+
+    /**
+     * Mengambil daftar akun admin UKM (role_id = 2, tampil = true)
+     * dengan paginasi 5 data per halaman dan query string filter/search/sort.
+     */
+    public function getPaginatedAdmins(array $filters): LengthAwarePaginator
+    {
+        $query = Pengguna::with('ukm')
+            ->where('role_id', 2)
+            ->where('tampil', true);
+
+        // Search: nama, nim, email
+        if (!empty($filters['search'])) {
+            $keyword = '%' . trim($filters['search']) . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama', 'ILIKE', $keyword)
+                  ->orWhere('nim', 'ILIKE', $keyword)
+                  ->orWhere('email', 'ILIKE', $keyword);
+            });
+        }
+
+        // Status filter: semua | aktif | nonaktif
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'aktif') {
+                $query->where('aktif', true);
+            } elseif ($filters['status'] === 'nonaktif') {
+                $query->where('aktif', false);
+            }
+        }
+
+        // Sort: terbaru (default) | terlama | nama_asc | nama_desc
+        $sort = $filters['sort'] ?? 'terbaru';
+        switch ($sort) {
+            case 'terlama':
+                $query->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+                break;
+            case 'nama_asc':
+                $query->orderBy('nama', 'asc')->orderBy('id', 'asc');
+                break;
+            case 'nama_desc':
+                $query->orderBy('nama', 'desc')->orderBy('id', 'desc');
+                break;
+            case 'terbaru':
+            default:
+                $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+                break;
+        }
+
+        return $query->paginate(5)->withQueryString();
+    }
+
+    /**
+     * Cari admin UKM berdasarkan ID. Gagal jika role_id != 2 atau tampil = false.
+     */
+    public function findAdminUkm(int $id): Pengguna
+    {
+        return Pengguna::with('ukm')
+            ->where('role_id', 2)
+            ->where('tampil', true)
+            ->findOrFail($id);
+    }
+
+    /**
+     * Mengambil daftar UKM yang belum memiliki admin (atau UKM milik admin saat ini).
+     */
+    public function getAvailableUkms(?int $currentAdminId = null): Collection
+    {
+        return Ukm::query()
+            ->where(function ($q) use ($currentAdminId) {
+                $q->whereNull('admin_id');
+                if ($currentAdminId) {
+                    $q->orWhere('admin_id', $currentAdminId);
+                }
+            })
+            ->orderBy('nama_ukm', 'asc')
+            ->get();
+    }
+
+    /**
+     * Membuat akun admin UKM baru.
+     */
+    public function createAdmin(array $data, $fotoProfil = null): Pengguna
+    {
+        $fotoPath = null;
+        if ($fotoProfil && $fotoProfil->isValid()) {
+            $fotoPath = $fotoProfil->store('profil', 'public');
+        }
+
+        $admin = Pengguna::create([
+            'nama' => $data['nama'],
+            'nim' => !empty($data['nim']) ? $data['nim'] : null,
+            'email' => $data['email'],
+            'password_hash' => Hash::make($data['password']),
+            'no_hp' => $data['no_hp'] ?? null,
+            'foto_profil' => $fotoPath,
+            'aktif' => true,
+            'role_id' => 2,
+            'tampil' => true,
+        ]);
+
+        if (!empty($data['ukm_id'])) {
+            Ukm::where('id', $data['ukm_id'])->update(['admin_id' => $admin->id]);
+        }
+
+        return $admin;
+    }
+
+    /**
+     * Memperbarui akun admin UKM.
+     */
+    public function updateAdmin(Pengguna $admin, array $data, $fotoProfil = null): Pengguna
+    {
+        $updateData = [
+            'nama' => $data['nama'],
+            'nim' => !empty($data['nim']) ? $data['nim'] : null,
+            'email' => $data['email'],
+            'no_hp' => $data['no_hp'] ?? null,
+        ];
+
+        if (!empty($data['password'])) {
+            $updateData['password_hash'] = Hash::make($data['password']);
+        }
+
+        if ($fotoProfil && $fotoProfil->isValid()) {
+            if ($admin->foto_profil && Storage::disk('public')->exists($admin->foto_profil)) {
+                Storage::disk('public')->delete($admin->foto_profil);
+            }
+            $updateData['foto_profil'] = $fotoProfil->store('profil', 'public');
+        }
+
+        $admin->update($updateData);
+
+        if (array_key_exists('ukm_id', $data)) {
+            // Lepas admin_id dari UKM lama jika berbeda
+            Ukm::where('admin_id', $admin->id)
+                ->when(!empty($data['ukm_id']), fn ($q) => $q->where('id', '!=', $data['ukm_id']))
+                ->update(['admin_id' => null]);
+
+            // Tugaskan ke UKM baru jika dipilih
+            if (!empty($data['ukm_id'])) {
+                Ukm::where('id', $data['ukm_id'])->update(['admin_id' => $admin->id]);
+            }
+        }
+
+        return $admin;
+    }
+
+    /**
+     * Toggle status aktif/nonaktif akun.
+     */
+    public function toggleStatus(Pengguna $admin): bool
+    {
+        $admin->aktif = !$admin->aktif;
+        $admin->save();
+
+        if (!$admin->aktif) {
+            $this->revokeUserAccess($admin);
+        }
+
+        return $admin->aktif;
+    }
+
+    /**
+     * Hapus akun (soft hide: tampil = false).
+     */
+    public function deleteAdmin(Pengguna $admin): void
+    {
+        $admin->tampil = false;
+        $admin->save();
+
+        $this->revokeUserAccess($admin);
+    }
+
+    /**
+     * Reset password ke password acak (min 10 karakter).
+     */
+    public function resetPassword(Pengguna $admin): string
+    {
+        $newPassword = Str::password(12, true, true, false, false);
+        $admin->password_hash = Hash::make($newPassword);
+        $admin->save();
+
+        return $newPassword;
+    }
+
+    /**
+     * Mencabut session dan personal access token akun saat dinonaktifkan atau dihapus.
+     */
+    public function revokeUserAccess(Pengguna $admin): void
+    {
+        // 1. Hapus personal access tokens jika menggunakan Sanctum/HasApiTokens
+        if (method_exists($admin, 'tokens')) {
+            $admin->tokens()->delete();
+        }
+
+        // 2. Hapus session jika tabel sessions ada
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $admin->id)->delete();
+        }
+    }
+}
+

@@ -23,7 +23,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Kategori dan Atribut Alat | INVENTA Admin Portal</title>
+    <title>Kategori Alat | INVENTA Admin Portal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,10 +172,11 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col">Klasifikasi &amp; Kode</th>
+                                <th scope="col">Nama</th>
+                                <th scope="col">Deskripsi</th>                                
                                 <th scope="col">Alat</th>
                                 <th scope="col" class="t-center">Jumlah</th>
-                                <th scope="col" class="t-center">Sebaran UKM</th>
+                                <!--<th scope="col" class="t-center">Sebaran UKM</th>-->
                                 <th scope="col" class="t-center">Status</th>
                                 <th scope="col" class="t-right">Kelola</th>
                             </tr>
@@ -194,6 +195,13 @@
                                         </div>
                                     </div>
                                 </td>
+                               <td class="col-kategori">
+                                    <div class="kategori">
+                                        <div class="kategori__text">
+                                            <p class="kategori__desc">{{ $k['deskripsi'] }}</p>
+                                        </div>
+                                    </div>
+                                </td>
                                 <td class="col-alat" data-label="Alat">
                                     <ul class="tags">
                                         @foreach ($k['alat'] as $alat)
@@ -205,12 +213,14 @@
                                     <span class="jumlah">{{ $k['jumlah'] }}</span>
                                     <span class="jumlah__unit">Unit</span>
                                 </td>
+                                <!--
                                 <td class="col-ukm t-center" data-label="Sebaran UKM">
                                     <span class="pill">
                                         <svg class="icon icon--sm"><use href="#i-people"/></svg>
                                         {{ $k['ukm'] }} UKM
                                     </span>
                                 </td>
+                                -->
                                 <td class="col-status t-center" data-label="Status">
                                     <label class="switch">
                                         <input type="checkbox" @checked($k['aktif']) aria-label="Status aktif {{ $k['nama'] }}">
