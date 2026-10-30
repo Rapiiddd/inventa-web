@@ -8,8 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/admin_apk/pengaturan_admin_apk.css') }}">
+  @vite(['resources/js/app.js'])
 </head>
 <body>
+@php
+  $initials = collect(explode(' ', $user->nama))->take(2)->map(fn($w) => strtoupper($w[0] ?? ''))->implode('');
+@endphp
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-camera" viewBox="0 0 15 14"><path d="M7.5 10.875C8.4375 10.875 9.23438 10.5469 9.89062 9.89062C10.5469 9.23438 10.875 8.4375 10.875 7.5C10.875 6.5625 10.5469 5.76562 9.89062 5.10938C9.23438 4.45312 8.4375 4.125 7.5 4.125C6.5625 4.125 5.76562 4.45312 5.10938 5.10938C4.45312 5.76562 4.125 6.5625 4.125 7.5C4.125 8.4375 4.45312 9.23438 5.10938 9.89062C5.76562 10.5469 6.5625 10.875 7.5 10.875V10.875M7.5 9.375C6.975 9.375 6.53125 9.19375 6.16875 8.83125C5.80625 8.46875 5.625 8.025 5.625 7.5C5.625 6.975 5.80625 6.53125 6.16875 6.16875C6.53125 5.80625 6.975 5.625 7.5 5.625C8.025 5.625 8.46875 5.80625 8.83125 6.16875C9.19375 6.53125 9.375 6.975 9.375 7.5C9.375 8.025 9.19375 8.46875 8.83125 8.83125C8.46875 9.19375 8.025 9.375 7.5 9.375V9.375M1.5 13.5C1.0875 13.5 0.734375 13.3531 0.440625 13.0594C0.146875 12.7656 0 12.4125 0 12V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H3.8625L5.25 0H9.75L11.1375 1.5H13.5C13.9125 1.5 14.2656 1.64687 14.5594 1.94062C14.8531 2.23438 15 2.5875 15 3V12C15 12.4125 14.8531 12.7656 14.5594 13.0594C14.2656 13.3531 13.9125 13.5 13.5 13.5H1.5V13.5M1.5 12H13.5V12V12V3V3V3H10.4625L9.09375 1.5H5.90625L4.5375 3H1.5V3V3V12V12V12V12M7.5 7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5" fill="currentColor"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 12 12"><path d="M1.33333 10.6667H2.28333L8.8 4.15L7.85 3.2L1.33333 9.71667V10.6667V10.6667M0 12V9.16667L8.8 0.383333C8.93333 0.261111 9.08056 0.166667 9.24167 0.1C9.40278 0.0333333 9.57222 0 9.75 0C9.92778 0 10.1 0.0333333 10.2667 0.1C10.4333 0.166667 10.5778 0.266667 10.7 0.4L11.6167 1.33333C11.75 1.45556 11.8472 1.6 11.9083 1.76667C11.9694 1.93333 12 2.1 12 2.26667C12 2.44444 11.9694 2.61389 11.9083 2.775C11.8472 2.93611 11.75 3.08333 11.6167 3.21667L2.83333 12H0V12M10.6667 2.26667V2.26667L9.73333 1.33333V1.33333L10.6667 2.26667V2.26667M8.31667 3.68333L7.85 3.2V3.2L8.8 4.15V4.15L8.31667 3.68333V3.68333" fill="currentColor"/></symbol>
@@ -58,18 +62,27 @@
           </div>
         </details>
         <a href="{{ route('riwayat_peminjaman') }}" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat Peminjaman</span></a>
-        <a href="{{ route('pengaturan_admin_apk') }}" class="nav-link active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Pengaturan</span></a>
+        <a href="{{ route('pengaturan.index') }}" class="nav-link active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Pengaturan</span></a>
       </nav>
     </div>
 
     <div class="sidebar-bottom">
       <div class="user-card">
-        <div class="user-avatar">RF</div>
+        @if($user->foto_profil && Storage::disk('public')->exists($user->foto_profil))
+          <div class="user-avatar" style="overflow:hidden;padding:0;">
+            <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
+          </div>
+        @else
+          <div class="user-avatar">{{ $initials }}</div>
+        @endif
         <div class="user-info">
-          <strong>Raffael Deannova</strong>
+          <strong>{{ $user->nama }}</strong>
           <span><i class="dot"></i>Aktif</span>
         </div>
-        <a href="#" class="logout" aria-label="Keluar"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></a>
+        <form action="{{ route('logout') }}" method="POST" style="display:inline">
+          @csrf
+          <button type="submit" class="logout" aria-label="Keluar"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
+        </form>
       </div>
     </div>
   </aside>
@@ -88,45 +101,77 @@
 
     <main class="content">
 
-      <!-- Foto profil -->
-      <section class="avatar-section">
-        <div class="avatar">
-          <div class="avatar-img"><img src="images/foto_profil/profil1.png" alt="Foto profil Raffael Deannova"></div>
-          <button type="button" class="avatar-edit" aria-label="Ambil atau pilih foto profil baru"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></button>
+  <!-- Foto profil -->
+  <section class="avatar-section">
+    <form id="form-foto" action="{{ route('pengaturan.foto') }}" method="POST" enctype="multipart/form-data">
+      @csrf
+      <div class="avatar">
+        <div class="avatar-img">
+          @if($user->foto_profil && Storage::disk('public')->exists($user->foto_profil))
+            <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="Foto profil {{ $user->nama }}" id="preview-foto">
+            <div class="avatar-initials" id="avatar-initials" style="display:none">{{ $initials }}</div>
+          @else
+            <div class="avatar-initials" id="avatar-initials">{{ $initials }}</div>
+            <img src="" alt="Pratinjau Foto" id="preview-foto" style="display:none">
+          @endif
         </div>
-        <button type="button" class="link-btn">Ubah Foto Profil <svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
-        <p class="hint">Format JPG/PNG maks. 2MB.</p>
-      </section>
+        <label for="foto_profil" class="avatar-edit" aria-label="Ambil atau pilih foto profil baru" style="cursor:pointer">
+          <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>
+        </label>
+        <input type="file" id="foto_profil" name="foto" accept=".jpg,.jpeg,.png" hidden>
+      </div>
+      <label for="foto_profil" class="link-btn" style="cursor:pointer">Ubah Foto Profil <svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></label>
+      <p class="hint">Format JPG/PNG maks. 2MB.</p>
+      @if($errors->foto->has('foto'))
+        <p class="field-error" style="text-align:center;">{{ $errors->foto->first('foto') }}</p>
+      @endif
+      @if($errors->foto->has('foto_profil'))
+        <p class="field-error" style="text-align:center;">{{ $errors->foto->first('foto_profil') }}</p>
+      @endif
+    </form>
+  </section>
 
-      <div class="card">
+  <div class="card">
 
-        <!-- Informasi profil -->
-        <form class="form-section" action="#" method="post">
-          <h2>Informasi Profil</h2>
-          <div class="grid">
-            <div class="field">
-              <label for="username">Username</label>
-              <input type="text" id="username" name="username" value="Raffael Deannova">
-            </div>
-            <br>
-            <div class="field">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" value="RaffaelDeannova@gmail.com">
-            </div>
-          </div>
-          <button type="submit" class="btn btn-green"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Update Profil</span></button>
-        </form>
+    <!-- Informasi profil -->
+    <form id="form-profil" class="form-section" action="{{ route('pengaturan.profil') }}" method="POST">
+      @csrf
+      @method('PUT')
+      <h2>Informasi Profil</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" value="{{ old('username', $user->nama) }}" required maxlength="255">
+          @if($errors->profil->has('username'))
+            <span class="field-error">{{ $errors->profil->first('username') }}</span>
+          @endif
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="255">
+          @if($errors->profil->has('email'))
+            <span class="field-error">{{ $errors->profil->first('email') }}</span>
+          @endif
+        </div>
+      </div>
+      <button type="submit" id="btn-submit-profil" class="btn btn-green"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Update Profil</span></button>
+    </form>
 
-        <!-- Password -->
-        <form class="form-section" action="#" method="post">
-          <h2>Password</h2>
-          <div class="grid grid-1">
+    <!-- Password -->
+    <form id="form-password" class="form-section" action="{{ route('pengaturan.password') }}" method="POST">
+      @csrf
+      @method('PUT')
+      <h2>Password</h2>
+      <div class="grid grid-1">
         <div class="field">
           <label for="password_lama">Password Lama</label>
           <div class="input-wrap">
             <input type="password" id="password_lama" name="password_lama" placeholder="Masukkan password lama" autocomplete="off">
             <button type="button" class="toggle-pass" data-target="password_lama" aria-label="Tampilkan atau sembunyikan password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
+          @if($errors->password->has('password_lama'))
+            <span class="field-error">{{ $errors->password->first('password_lama') }}</span>
+          @endif
         </div>
         <div class="field">
           <label for="password_baru">Password Baru</label>
@@ -134,37 +179,252 @@
             <input type="password" id="password_baru" name="password_baru" placeholder="Masukkan password baru" autocomplete="off">
             <button type="button" class="toggle-pass" data-target="password_baru" aria-label="Tampilkan atau sembunyikan password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
+          @if($errors->password->has('password_baru'))
+            <span class="field-error">{{ $errors->password->first('password_baru') }}</span>
+          @endif
         </div>
         <div class="field">
-          <label for="password_konfirmasi">Konfirmasi Password</label>
+          <label for="password_baru_confirmation">Konfirmasi Password</label>
           <div class="input-wrap">
-            <input type="password" id="password_konfirmasi" name="password_konfirmasi" placeholder="Ketik ulang password" autocomplete="off">
-            <button type="button" class="toggle-pass" data-target="password_konfirmasi" aria-label="Tampilkan atau sembunyikan password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            <input type="password" id="password_baru_confirmation" name="password_baru_confirmation" placeholder="Ketik ulang password" autocomplete="off">
+            <button type="button" class="toggle-pass" data-target="password_baru_confirmation" aria-label="Tampilkan atau sembunyikan password"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
+          <small class="field-error" id="passwordError" style="display: none;">Konfirmasi password tidak sesuai password baru.</small>
+          @if($errors->password->has('password_baru_confirmation'))
+            <span class="field-error">{{ $errors->password->first('password_baru_confirmation') }}</span>
+          @endif
         </div>
-          </div>
-          <button type="submit" class="btn btn-blue"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Update Password</span></button>
-        </form>
-
       </div>
+      <button type="submit" id="btn-submit-password" class="btn btn-blue"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Update Password</span></button>
+    </form>
+
+  </div>
     </main>
   </div>
 </div>
 
+@include('partials.alerts')
+
 <script>
-  // tampil/sembunyikan password
+  // Toggle password visibility
   document.querySelectorAll('.toggle-pass').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var input = document.getElementById(btn.dataset.target);
-      input.type = input.type === 'password' ? 'text' : 'password';
+      if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }
     });
   });
-  // tutup sidebar saat menu diklik (mobile)
+
+  // Mobile sidebar toggle close
   document.querySelectorAll('.sidebar a').forEach(function (a) {
     a.addEventListener('click', function () {
-      document.getElementById('nav-toggle').checked = false;
+      var toggle = document.getElementById('nav-toggle');
+      if (toggle) toggle.checked = false;
     });
   });
+
+  // Konfirmasi submit form Profil dengan cegah klik ganda
+  var formProfil = document.getElementById('form-profil');
+  var btnProfil = document.getElementById('btn-submit-profil');
+  if (formProfil) {
+    formProfil.addEventListener('submit', function (e) {
+      if (formProfil.dataset.confirmed === 'true') return;
+      e.preventDefault();
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Simpan Perubahan Profil?',
+          text: 'Pastikan username dan email sudah benar.',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#009951',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Simpan',
+          cancelButtonText: 'Batal'
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            formProfil.dataset.confirmed = 'true';
+            if (btnProfil) {
+              btnProfil.disabled = true;
+              btnProfil.style.opacity = '0.7';
+            }
+            formProfil.submit();
+          }
+        });
+      } else {
+        if (confirm('Simpan perubahan profil?')) {
+          formProfil.dataset.confirmed = 'true';
+          if (btnProfil) btnProfil.disabled = true;
+          formProfil.submit();
+        }
+      }
+    });
+  }
+
+  // Validasi konfirmasi password realtime (seperti di form_userbiasa)
+  var passBaru = document.getElementById('password_baru');
+  var confirmPassBaru = document.getElementById('password_baru_confirmation');
+  var passwordErrorEl = document.getElementById('passwordError');
+
+  function checkPasswordMatch() {
+    if (!confirmPassBaru || !passBaru || !passwordErrorEl) return true;
+    var mismatch = confirmPassBaru.value.length > 0 && passBaru.value !== confirmPassBaru.value;
+    passwordErrorEl.style.display = mismatch ? 'block' : 'none';
+    return !mismatch;
+  }
+
+  if (passBaru) passBaru.addEventListener('input', checkPasswordMatch);
+  if (confirmPassBaru) confirmPassBaru.addEventListener('input', checkPasswordMatch);
+
+  // Konfirmasi submit form Password dengan cegah klik ganda
+  var formPassword = document.getElementById('form-password');
+  var btnPassword = document.getElementById('btn-submit-password');
+  if (formPassword) {
+    formPassword.addEventListener('submit', function (e) {
+      if (formPassword.dataset.confirmed === 'true') return;
+      e.preventDefault();
+
+      if (!checkPasswordMatch()) {
+        confirmPassBaru.focus();
+        return;
+      }
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Update Password?',
+          text: 'Anda akan memperbarui kata sandi akun.',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#1E40AF',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Ya, Simpan',
+          cancelButtonText: 'Batal'
+        }).then(function (result) {
+          if (result.isConfirmed) {
+            formPassword.dataset.confirmed = 'true';
+            if (btnPassword) {
+              btnPassword.disabled = true;
+              btnPassword.style.opacity = '0.7';
+            }
+            formPassword.submit();
+          }
+        });
+      } else {
+        if (confirm('Update password sekarang?')) {
+          formPassword.dataset.confirmed = 'true';
+          if (btnPassword) btnPassword.disabled = true;
+          formPassword.submit();
+        }
+      }
+    });
+  }
+
+  // Pratinjau foto profil dan popup konfirmasi sebelum upload
+  var fotoInput = document.getElementById('foto_profil');
+  var previewImg = document.getElementById('preview-foto');
+  var initialsDiv = document.getElementById('avatar-initials');
+  var formFoto = document.getElementById('form-foto');
+
+  if (fotoInput) {
+    var originalSrc = previewImg ? previewImg.src : '';
+    var hadOriginalImg = previewImg && previewImg.style.display !== 'none' && originalSrc !== '' && !originalSrc.endsWith('/');
+
+    fotoInput.addEventListener('change', function () {
+      if (!this.files || !this.files[0]) return;
+      var file = this.files[0];
+
+      // Validasi tipe file JPG/PNG di sisi klien
+      var validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!validTypes.includes(file.type)) {
+        if (window.Swal) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Format File Tidak Sesuai',
+            text: 'Format foto harus berupa JPG atau PNG.',
+            confirmButtonColor: '#ba1a1a',
+            confirmButtonText: 'Tutup'
+          });
+        } else {
+          alert('Format foto harus berupa JPG atau PNG.');
+        }
+        fotoInput.value = '';
+        return;
+      }
+
+      // Validasi ukuran max 2MB di sisi klien (2048 KB = 2048 * 1024 bytes)
+      if (file.size > 2048 * 1024) {
+        if (window.Swal) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Ukuran File Terlalu Besar',
+            text: 'Ukuran foto maksimal 2 MB.',
+            confirmButtonColor: '#ba1a1a',
+            confirmButtonText: 'Tutup'
+          });
+        } else {
+          alert('Ukuran foto maksimal 2 MB.');
+        }
+        fotoInput.value = '';
+        return;
+      }
+
+      // Pratinjau foto sementara
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        if (previewImg) {
+          previewImg.src = e.target.result;
+          previewImg.style.display = '';
+        }
+        if (initialsDiv) {
+          initialsDiv.style.display = 'none';
+        }
+
+        // Popup konfirmasi "Ya, Ubah / Batal"
+        if (window.Swal) {
+          Swal.fire({
+            title: 'Ubah Foto Profil?',
+            text: 'Apakah Anda ingin memperbarui foto profil ini?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#1E40AF',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Ubah',
+            cancelButtonText: 'Batal'
+          }).then(function (result) {
+            if (result.isConfirmed) {
+              formFoto.submit();
+            } else {
+              // Reset pratinjau ke foto semula
+              revertAvatarPreview();
+            }
+          });
+        } else {
+          if (confirm('Ubah foto profil?')) {
+            formFoto.submit();
+          } else {
+            revertAvatarPreview();
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function revertAvatarPreview() {
+      fotoInput.value = '';
+      if (hadOriginalImg && previewImg) {
+        previewImg.src = originalSrc;
+        previewImg.style.display = '';
+        if (initialsDiv) initialsDiv.style.display = 'none';
+      } else {
+        if (previewImg) {
+          previewImg.src = '';
+          previewImg.style.display = 'none';
+        }
+        if (initialsDiv) initialsDiv.style.display = 'flex';
+      }
+    }
+  }
 </script>
 </body>
 </html>

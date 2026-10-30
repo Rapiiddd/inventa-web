@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminUkmController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\UkmController;
 use App\Http\Controllers\KategoriController;
+use App\Http\Controllers\PengaturanAdminApkController;
 
 //  HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
@@ -78,9 +79,17 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('riwayat_peminjaman');
     })->name('log_sistem');
 
-    Route::get('pengaturan_admin_apk', function () {
-        return view('admin_apk/pengaturan_admin_apk');
-    })->name('pengaturan_admin_apk');
+    // Pengaturan Profil Admin Aplikasi
+    Route::get('/pengaturan', [PengaturanAdminApkController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/profil', [PengaturanAdminApkController::class, 'updateProfil'])->name('pengaturan.profil');
+    Route::post('/pengaturan/foto', [PengaturanAdminApkController::class, 'updateFoto'])->name('pengaturan.foto');
+    Route::put('/pengaturan/password', [PengaturanAdminApkController::class, 'updatePassword'])->name('pengaturan.password');
+
+    // Alias routes for backwards compatibility
+    Route::get('pengaturan_admin_apk', [PengaturanAdminApkController::class, 'index'])->name('pengaturan_admin_apk');
+    Route::match(['post', 'put'], 'pengaturan_admin_apk/profil', [PengaturanAdminApkController::class, 'updateProfil'])->name('pengaturan_admin_apk.update_profil');
+    Route::post('pengaturan_admin_apk/foto', [PengaturanAdminApkController::class, 'updateFoto'])->name('pengaturan_admin_apk.update_foto');
+    Route::match(['post', 'put'], 'pengaturan_admin_apk/password', [PengaturanAdminApkController::class, 'updatePassword'])->name('pengaturan_admin_apk.update_password');
 
 
 
