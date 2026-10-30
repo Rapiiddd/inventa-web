@@ -92,9 +92,9 @@
 
                 <div class="form__grid">
                     <div class="field">
-                        <label class="field__label" for="nama">Nama Mahasiswa <span style="color: var(--c-danger);">*</span></label>
+                        <label class="field__label" for="nama">Nama Pengguna <span style="color: var(--c-danger);">*</span></label>
                         <input class="field__input @error('nama') is-invalid @enderror" type="text" id="nama" name="nama"
-                               value="{{ old('nama') }}" placeholder="Raffael Deannova" maxlength="100" required>
+                               value="{{ old('nama') }}" placeholder="Nama Mahasiswa" maxlength="100" required>
                         @error('nama')
                             <small class="field__error">{{ $message }}</small>
                         @enderror
@@ -112,7 +112,7 @@
                     <div class="field">
                         <label class="field__label" for="email">Email <span style="color: var(--c-danger);">*</span></label>
                         <input class="field__input @error('email') is-invalid @enderror" type="email" id="email" name="email"
-                               value="{{ old('email') }}" placeholder="raffael@gmail.com" maxlength="100" required>
+                               value="{{ old('email') }}" placeholder="mahasiswa@mhs.polines.ac.id" maxlength="100" required>
                         @error('email')
                             <small class="field__error">{{ $message }}</small>
                         @enderror

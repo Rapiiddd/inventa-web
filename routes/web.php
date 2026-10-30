@@ -6,6 +6,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\AdminUkmController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\UkmController;
+use App\Http\Controllers\KategoriController;
 
 //  HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
@@ -59,9 +60,15 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/ukm/{id}', [UkmController::class, 'update'])->name('ukm.update');
     Route::patch('/ukm/{id}/status', [UkmController::class, 'toggleStatus'])->name('ukm.status');
 
-    Route::get('kategori', function () {
-        return view('admin_apk/kategori');
-    })->name('kategori');
+    // CRUD Master Data Kategori
+    Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');
+    Route::get('kategori-list', [KategoriController::class, 'index'])->name('kategori');
+    Route::get('/kategori/create', [KategoriController::class, 'create'])->name('kategori.create');
+    Route::get('create_kategori', [KategoriController::class, 'create'])->name('create_kategori');
+    Route::post('/kategori', [KategoriController::class, 'store'])->name('kategori.store');
+    Route::get('/kategori/{id}/edit', [KategoriController::class, 'edit'])->name('kategori.edit');
+    Route::put('/kategori/{id}', [KategoriController::class, 'update'])->name('kategori.update');
+    Route::patch('/kategori/{id}/status', [KategoriController::class, 'toggleStatus'])->name('kategori.status');
 
     Route::get('riwayat_peminjaman', function () {
         return view('admin_apk/riwayat_peminjaman');

@@ -1,21 +1,7 @@
 @php
-    // Data bisa dikirim dari controller: return view('kategori', compact('kategoris', 'total'));
-    // Jika belum ada, dipakai data contoh di bawah ini.
-    $kategoris = $kategoris ?? [
-        ['nama' => 'Dokumentasi', 'deskripsi' => 'Visual Audio & Tangkapan Citra', 'icon' => 'doc', 'tone' => 'blue',
-         'alat' => ['Kamera DSLR', 'Mirrorless', 'Lensa', 'Tripod', 'Lighting'], 'jumlah' => 245, 'ukm' => 6, 'aktif' => true],
-        ['nama' => 'Audio & Sound System', 'deskripsi' => 'Penguat Suara & Akustik Panggung', 'icon' => 'audio', 'tone' => 'orange',
-         'alat' => ['Mixer Audio', 'Mic Wireless', 'Portable Speaker', 'Kabel XLR'], 'jumlah' => 182, 'ukm' => 9, 'aktif' => true],
-        ['nama' => 'Peralatan Fisik & Olahraga', 'deskripsi' => 'Ketangkasan, Outdoor & Lapangan', 'icon' => 'sport', 'tone' => 'green',
-         'alat' => ['Matras', 'Bola', 'Net', 'Tenda Pleton', 'Rompi'], 'jumlah' => 410, 'ukm' => 4, 'aktif' => true],
-        ['nama' => 'Multimedia & IT', 'deskripsi' => 'Komputasi, Jaringan & Visual Presentation', 'icon' => 'media', 'tone' => 'indigo',
-         'alat' => ['Proyektor HDMI', 'Switcher Video', 'Converter', 'Kabel LAN roll'], 'jumlah' => 128, 'ukm' => 8, 'aktif' => true],
-        ['nama' => 'Kostum & Perlengkapan Panggung', 'deskripsi' => 'Teater, Seni Budaya & Efek Khusus', 'icon' => 'costume', 'tone' => 'navy',
-         'alat' => ['Lighting Par', 'Smoke Machine', 'Kostum Tradisional'], 'jumlah' => 95, 'ukm' => 3, 'aktif' => true],
-    ];
-    $total = $total ?? 12;
-    $dari  = $kategoris ? 1 : 0;
-    $hingga = count($kategoris);
+    $total = $kategoris->total();
+    $dari = $kategoris->firstItem() ?? 0;
+    $hingga = $kategoris->lastItem() ?? 0;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -29,19 +15,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin_apk/kategori.css') }}">
+    @vite(['resources/js/app.js'])
 </head>
 <body>
 
 {{-- Sprite ikon: dipanggil dengan <svg class="icon"><use href="#i-nama"/></svg> --}}
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-    <symbol id="i-plus" viewBox="0 0 15 15"><path d="M6.75 11.25H8.25V8.25H11.25V6.75H8.25V3.75H6.75V6.75H3.75V8.25H6.75V11.25V11.25M7.5 15C6.4625 15 5.4875 14.8031 4.575 14.4094C3.6625 14.0156 2.86875 13.4812 2.19375 12.8062C1.51875 12.1312 0.984375 11.3375 0.590625 10.425C0.196875 9.5125 0 8.5375 0 7.5C0 6.4625 0.196875 5.4875 0.590625 4.575C0.984375 3.6625 1.51875 2.86875 2.19375 2.19375C2.86875 1.51875 3.6625 0.984375 4.575 0.590625C5.4875 0.196875 6.4625 0 7.5 0C8.5375 0 9.5125 0.196875 10.425 0.590625C11.3375 0.984375 12.1312 1.51875 12.8062 2.19375C13.4812 2.86875 14.0156 3.6625 14.4094 4.575C14.8031 5.4875 15 6.4625 15 7.5C15 8.5375 14.8031 9.5125 14.4094 10.425C14.0156 11.3375 13.4812 12.1312 12.8062 12.8062C12.1312 13.4812 11.3375 14.0156 10.425 14.4094C9.5125 14.8031 8.5375 15 7.5 15V15M7.5 13.5C9.175 13.5 10.5938 12.9188 11.7563 11.7563C12.9188 10.5938 13.5 9.175 13.5 7.5C13.5 5.825 12.9188 4.40625 11.7563 3.24375C10.5938 2.08125 9.175 1.5 7.5 1.5C5.825 1.5 4.40625 2.08125 3.24375 3.24375C2.08125 4.40625 1.5 5.825 1.5 7.5C1.5 9.175 2.08125 10.5938 3.24375 11.7563C4.40625 12.9188 5.825 13.5 7.5 13.5V13.5M7.5 7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5" fill="currentColor"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 15 15"><path d="M6.75 11.25H8.25V8.25H11.25V6.75H8.25V3.75H6.75V6.75H3.75V8.25H6.75V11.25V11.25M7.5 15C6.4625 15 5.4875 14.8031 4.575 14.4094C3.6625 14.0156 2.86875 13.4812 2.19375 12.8062C1.51875 12.1312 0.984375 11.3375 0.590625 10.425C0.196875 9.5125 0 8.5375 0 7.5C0 6.4625 0.196875 5.4875 0.590625 4.575C0.984375 3.6625 1.51875 2.86875 2.19375 2.19375C2.86875 1.51875 3.6625 0.984375 4.575 0.590625C5.4875 0.196875 6.4625 0 7.5 0C8.5375 0 9.5125 0.196875 10.425 0.590625C11.3368 0.984375 12.1312 1.51875 12.8062 2.19375C13.4812 2.86875 14.0156 3.6625 14.4094 4.575C14.8031 5.4875 15 6.4625 15 7.5C15 8.5375 14.8031 9.5125 14.4094 10.425C14.0156 11.3375 13.4812 12.1312 12.8062 12.8062C12.1312 13.4812 11.3375 14.0156 10.425 14.4094C9.5125 14.8031 8.5375 15 7.5 15V15M7.5 13.5C9.175 13.5 10.5938 12.9188 11.7563 11.7563C12.9188 10.5938 13.5 9.175 13.5 7.5C13.5 5.825 12.9188 4.40625 11.7563 3.24375C10.5938 2.08125 9.175 1.5 7.5 1.5C5.825 1.5 4.40625 2.08125 3.24375 3.24375C2.08125 4.40625 1.5 5.825 1.5 7.5C1.5 9.175 2.08125 10.5938 3.24375 11.7563C4.40625 12.9188 5.825 13.5 7.5 13.5V13.5M7.5 7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5V7.5" fill="currentColor"/></symbol>
     <symbol id="i-search" viewBox="0 0 14 14"><path d="M12.45 13.5L7.725 8.775C7.35 9.075 6.91875 9.3125 6.43125 9.4875C5.94375 9.6625 5.425 9.75 4.875 9.75C3.5125 9.75 2.35938 9.27813 1.41562 8.33438C0.471875 7.39063 0 6.2375 0 4.875C0 3.5125 0.471875 2.35938 1.41562 1.41562C2.35938 0.471875 3.5125 0 4.875 0C6.2375 0 7.39063 0.471875 8.33438 1.41562C9.27813 2.35938 9.75 3.5125 9.75 4.875C9.75 5.425 9.6625 5.94375 9.4875 6.43125C9.3125 6.91875 9.075 7.35 8.775 7.725L13.5 12.45L12.45 13.5V13.5M4.875 8.25C5.8125 8.25 6.60938 7.92188 7.26562 7.26562C7.92188 6.60938 8.25 5.8125 8.25 4.875C8.25 3.9375 7.92188 3.14062 7.26562 2.48438C6.60938 1.82812 5.8125 1.5 4.875 1.5C3.9375 1.5 3.14062 1.82812 2.48438 2.48438C1.82812 3.14062 1.5 3.9375 1.5 4.875C1.5 5.8125 1.82812 6.60938 2.48438 7.26562C3.14062 7.92188 3.9375 8.25 4.875 8.25V8.25" fill="currentColor"/></symbol>
     <symbol id="i-doc" viewBox="0 0 17 15"><path d="M8.33333 12.0833C9.375 12.0833 10.2604 11.7188 10.9896 10.9896C11.7188 10.2604 12.0833 9.375 12.0833 8.33333C12.0833 7.29167 11.7188 6.40625 10.9896 5.67708C10.2604 4.94792 9.375 4.58333 8.33333 4.58333C7.29167 4.58333 6.40625 4.94792 5.67708 5.67708C4.94792 6.40625 4.58333 7.29167 4.58333 8.33333C4.58333 9.375 4.94792 10.2604 5.67708 10.9896C6.40625 11.7188 7.29167 12.0833 8.33333 12.0833V12.0833M8.33333 10.4167C7.75 10.4167 7.25694 10.2153 6.85417 9.8125C6.45139 9.40972 6.25 8.91667 6.25 8.33333C6.25 7.75 6.45139 7.25694 6.85417 6.85417C7.25694 6.45139 7.75 6.25 8.33333 6.25C8.91667 6.25 9.40972 6.45139 9.8125 6.85417C10.2153 7.25694 10.4167 7.75 10.4167 8.33333C10.4167 8.91667 10.2153 9.40972 9.8125 9.8125C9.40972 10.2153 8.91667 10.4167 8.33333 10.4167V10.4167M1.66667 15C1.20833 15 0.815972 14.8368 0.489583 14.5104C0.163194 14.184 0 13.7917 0 13.3333V3.33333C0 2.875 0.163194 2.48264 0.489583 2.15625C0.815972 1.82986 1.20833 1.66667 1.66667 1.66667H4.29167L5.83333 0H10.8333L12.375 1.66667H15C15.4583 1.66667 15.8507 1.82986 16.1771 2.15625C16.5035 2.48264 16.6667 2.875 16.6667 3.33333V13.3333C16.6667 13.7917 16.5035 14.184 16.1771 14.5104C15.8507 14.8368 15.4583 15 15 15H1.66667V15M1.66667 13.3333H15V13.3333V13.3333V3.33333V3.33333V3.33333H11.625L10.1042 1.66667H6.5625L5.04167 3.33333H1.66667V3.33333V3.33333V13.3333V13.3333V13.3333V13.3333M8.33333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="currentColor"/></symbol>
     <symbol id="i-people" viewBox="0 0 14 7"><path d="M0 7V6.08125C0 5.66319 0.213889 5.32292 0.641667 5.06042C1.06944 4.79792 1.63333 4.66667 2.33333 4.66667C2.45972 4.66667 2.58125 4.6691 2.69792 4.67396C2.81458 4.67882 2.92639 4.69097 3.03333 4.71042C2.89722 4.91458 2.79514 5.12847 2.72708 5.35208C2.65903 5.57569 2.625 5.80903 2.625 6.05208V7H0V7M3.5 7V6.05208C3.5 5.74097 3.58507 5.4566 3.75521 5.19896C3.92535 4.94132 4.16597 4.71528 4.47708 4.52083C4.78819 4.32639 5.16007 4.18056 5.59271 4.08333C6.02535 3.98611 6.49444 3.9375 7 3.9375C7.51528 3.9375 7.98924 3.98611 8.42188 4.08333C8.85451 4.18056 9.22639 4.32639 9.5375 4.52083C9.84861 4.71528 10.0868 4.94132 10.2521 5.19896C10.4174 5.4566 10.5 5.74097 10.5 6.05208V7H3.5V7M11.375 7V6.05208C11.375 5.79931 11.3434 5.56111 11.2802 5.3375C11.217 5.11389 11.1222 4.90486 10.9958 4.71042C11.1028 4.69097 11.2122 4.67882 11.324 4.67396C11.4358 4.6691 11.55 4.66667 11.6667 4.66667C12.3667 4.66667 12.9306 4.79549 13.3583 5.05312C13.7861 5.31076 14 5.65347 14 6.08125V7H11.375V7M4.73958 5.83333H9.275V5.83333C9.17778 5.63889 8.90799 5.46875 8.46562 5.32292C8.02326 5.17708 7.53472 5.10417 7 5.10417C6.46528 5.10417 5.97674 5.17708 5.53438 5.32292C5.09201 5.46875 4.82708 5.63889 4.73958 5.83333V5.83333V5.83333M2.33333 4.08333C2.0125 4.08333 1.73785 3.9691 1.50937 3.74062C1.2809 3.51215 1.16667 3.2375 1.16667 2.91667C1.16667 2.58611 1.2809 2.30903 1.50937 2.08542C1.73785 1.86181 2.0125 1.75 2.33333 1.75C2.66389 1.75 2.94097 1.86181 3.16458 2.08542C3.38819 2.30903 3.5 2.58611 3.5 2.91667C3.5 3.2375 3.38819 3.51215 3.16458 3.74062C2.94097 3.9691 2.66389 4.08333 2.33333 4.08333V4.08333M11.6667 4.08333C11.3458 4.08333 11.0712 3.9691 10.8427 3.74062C10.6142 3.51215 10.5 3.2375 10.5 2.91667C10.5 2.58611 10.6142 2.30903 10.8427 2.08542C11.0712 1.86181 11.3458 1.75 11.6667 1.75C11.9972 1.75 12.2743 1.86181 12.4979 2.08542C12.7215 2.30903 12.8333 2.58611 12.8333 2.91667C12.8333 3.2375 12.7215 3.51215 12.4979 3.74062C12.2743 3.9691 11.9972 4.08333 11.6667 4.08333V4.08333M7 3.5C6.51389 3.5 6.10069 3.32986 5.76042 2.98958C5.42014 2.64931 5.25 2.23611 5.25 1.75C5.25 1.25417 5.42014 0.838542 5.76042 0.503125C6.10069 0.167708 6.51389 0 7 0C7.49583 0 7.91146 0.167708 8.24687 0.503125C8.58229 0.838542 8.75 1.25417 8.75 1.75C8.75 2.23611 8.58229 2.64931 8.24687 2.98958C7.91146 3.32986 7.49583 3.5 7 3.5V3.5M7 2.33333C7.16528 2.33333 7.30382 2.27743 7.41563 2.16563C7.52743 2.05382 7.58333 1.91528 7.58333 1.75C7.58333 1.58472 7.52743 1.44618 7.41563 1.33438C7.30382 1.22257 7.16528 1.16667 7 1.16667C6.83472 1.16667 6.69618 1.22257 6.58437 1.33438C6.47257 1.44618 6.41667 1.58472 6.41667 1.75C6.41667 1.91528 6.47257 2.05382 6.58437 2.16563C6.69618 2.27743 6.83472 2.33333 7 2.33333V2.33333M7.01458 5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333M7 1.75V1.75V1.75V1.75V1.75V1.75V1.75V1.75V1.75V1.75" fill="currentColor"/></symbol>
     <symbol id="i-edit" viewBox="0 0 14 14"><path d="M1.5 12H2.56875L9.9 4.66875L8.83125 3.6L1.5 10.9312V12V12M0 13.5V10.3125L9.9 0.43125C10.05 0.29375 10.2156 0.1875 10.3969 0.1125C10.5781 0.0375 10.7688 0 10.9688 0C11.1687 0 11.3625 0.0375 11.55 0.1125C11.7375 0.1875 11.9 0.3 12.0375 0.45L13.0688 1.5C13.2188 1.6375 13.3281 1.8 13.3969 1.9875C13.4656 2.175 13.5 2.3625 13.5 2.55C13.5 2.75 13.4656 2.94062 13.3969 3.12188C13.3281 3.30313 13.2188 3.46875 13.0688 3.61875L3.1875 13.5H0V13.5M12 2.55V2.55L10.95 1.5V1.5L12 2.55V2.55M9.35625 4.14375L8.83125 3.6V3.6L9.9 4.66875V4.66875L9.35625 4.14375V4.14375" fill="currentColor"/></symbol>
     <symbol id="i-audio" viewBox="0 0 15 15"><path d="M9.16667 14.5833V12.875C10.4167 12.5139 11.4236 11.8194 12.1875 10.7917C12.9514 9.76389 13.3333 8.59722 13.3333 7.29167C13.3333 5.98611 12.9514 4.81944 12.1875 3.79167C11.4236 2.76389 10.4167 2.06944 9.16667 1.70833V0C10.8889 0.388889 12.2917 1.26042 13.375 2.61458C14.4583 3.96875 15 5.52778 15 7.29167C15 9.05556 14.4583 10.6146 13.375 11.9688C12.2917 13.3229 10.8889 14.1944 9.16667 14.5833V14.5833M0 9.8125V4.8125H3.33333L7.5 0.645833V13.9792L3.33333 9.8125H0V9.8125M9.16667 10.6458V3.9375C9.81944 4.24306 10.3299 4.70139 10.6979 5.3125C11.066 5.92361 11.25 6.59028 11.25 7.3125C11.25 8.02083 11.066 8.67708 10.6979 9.28125C10.3299 9.88542 9.81944 10.3403 9.16667 10.6458V10.6458M5.83333 4.6875L4.04167 6.47917H1.66667V8.14583H4.04167L5.83333 9.9375V4.6875V4.6875M3.75 7.3125V7.3125V7.3125V7.3125V7.3125V7.3125V7.3125V7.3125" fill="currentColor"/></symbol>
     <symbol id="i-sport" viewBox="0 0 17 17"><path d="M9.41667 16.5L8.25 15.3333L11.2083 12.375L4.125 5.29167L1.16667 8.25L0 7.08333L1.16667 5.875L0 4.70833L1.75 2.95833L0.583333 1.75L1.75 0.583333L2.95833 1.75L4.70833 0L5.875 1.16667L7.08333 0L8.25 1.16667L5.29167 4.125L12.375 11.2083L15.3333 8.25L16.5 9.41667L15.3333 10.625L16.5 11.7917L14.75 13.5417L15.9167 14.75L14.75 15.9167L13.5417 14.75L11.7917 16.5L10.625 15.3333L9.41667 16.5V16.5" fill="currentColor"/></symbol>
-    <symbol id="i-media" viewBox="0 0 17 14"><path d="M8.33333 5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667M0 13.3333V11.6667H8.33333V13.3333H0V13.3333M2.5 10.8333C2.04167 10.8333 1.64931 10.6701 1.32292 10.3438C0.996528 10.0174 0.833333 9.625 0.833333 9.16667V1.66667C0.833333 1.20833 0.996528 0.815972 1.32292 0.489583C1.64931 0.163194 2.04167 0 2.5 0H14.1667C14.625 0 15.0174 0.163194 15.3438 0.489583C15.6701 0.815972 15.8333 1.20833 15.8333 1.66667H2.5V1.66667V1.66667V9.16667V9.16667V9.16667H8.33333V10.8333H2.5V10.8333M15 11.6667V5V5V5H11.6667V5V5V11.6667V11.6667V11.6667H15V11.6667V11.6667V11.6667M11.25 13.3333C10.9028 13.3333 10.6076 13.2118 10.3646 12.9688C10.1215 12.7257 10 12.4306 10 12.0833V4.58333C10 4.23611 10.1215 3.94097 10.3646 3.69792C10.6076 3.45486 10.9028 3.33333 11.25 3.33333H15.4167C15.7639 3.33333 16.059 3.45486 16.3021 3.69792C16.5451 3.94097 16.6667 4.23611 16.6667 4.58333V12.0833C16.6667 12.4306 16.5451 12.7257 16.3021 12.9688C16.059 13.2118 15.7639 13.3333 15.4167 13.3333H11.25V13.3333M13.3333 7.08333C13.5139 7.08333 13.6632 7.02083 13.7812 6.89583C13.8993 6.77083 13.9583 6.625 13.9583 6.45833C13.9583 6.27778 13.8993 6.12847 13.7812 6.01042C13.6632 5.89236 13.5139 5.83333 13.3333 5.83333C13.1667 5.83333 13.0208 5.89236 12.8958 6.01042C12.7708 6.12847 12.7083 6.27778 12.7083 6.45833C12.7083 6.625 12.7708 6.77083 12.8958 6.89583C13.0208 7.02083 13.1667 7.08333 13.3333 7.08333V7.08333M13.3333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="currentColor"/></symbol>
+    <symbol id="i-media" viewBox="0 0 17 14"><path d="M8.33333 5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667M0 13.3333V11.6667H8.33333V13.3333H0V13.3333M2.5 10.8333C2.04167 10.8333 1.64931 10.6701 1.32292 10.3438C0.996528 10.0174 0.833333 9.625 0.833333 9.16667V1.66667C0.833333 1.20833 0.996528 0.815972 1.32292 0.489583C1.64931 0.163194 2.04167 0 2.5 0H14.1667C14.625 0 15.0174 0.163194 15.3438 0.489583C15.6701 0.815972 15.8333 1.20833 15.8333 1.66667H2.5V1.66667V1.66667V9.16667V9.16667V9.16667H8.33333V10.8333H2.5V10.8333M15 11.6667V5V5V5H11.6667V5V5V11.6667V11.6667V11.6667H15V11.6667V11.6667V11.6667M11.25 13.3333C10.9028 13.3333 10.6076 13.2118 10.3646 12.9688C10.1215 12.7257 10 12.4306 10 12.0833V4.58333C10 4.23611 10.1215 3.94097 10.3646 3.69792C10.6076 3.45486 10.9028 3.33333H15.4167C15.7639 3.33333 16.059 3.45486 16.3021 3.69792C16.5451 3.94097 16.6667 4.23611 16.6667 4.58333V12.0833C16.6667 12.4306 16.5451 12.7257 16.3021 12.9688C16.059 13.2118 15.7639 13.3333 15.4167 13.3333H11.25V13.3333M13.3333 7.08333C13.5139 7.08333 13.6632 7.02083 13.7812 6.89583C13.8993 6.77083 13.9583 6.625 13.9583 6.45833C13.9583 6.27778 13.8993 6.12847 13.7812 6.01042C13.6632 5.89236 13.5139 5.83333 13.3333 5.83333C13.1667 5.83333 13.0208 5.89236 12.8958 6.01042C12.7708 6.12847 12.7083 6.27778 12.7083 6.45833C12.7083 6.625 12.7708 6.77083 12.8958 6.89583C13.0208 7.02083 13.1667 7.08333 13.3333 7.08333V7.08333M13.3333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="currentColor"/></symbol>
     <symbol id="i-costume" viewBox="0 0 19 17"><path d="M15 4.58333C15.2361 4.58333 15.434 4.50347 15.5938 4.34375C15.7535 4.18403 15.8333 3.98611 15.8333 3.75C15.8333 3.51389 15.7535 3.31597 15.5938 3.15625C15.434 2.99653 15.2361 2.91667 15 2.91667C14.7639 2.91667 14.566 2.99653 14.4062 3.15625C14.2465 3.31597 14.1667 3.51389 14.1667 3.75C14.1667 3.98611 14.2465 4.18403 14.4062 4.34375C14.566 4.50347 14.7639 4.58333 15 4.58333V4.58333M11.6667 4.58333C11.9028 4.58333 12.1007 4.50347 12.2604 4.34375C12.4201 4.18403 12.5 3.98611 12.5 3.75C12.5 3.51389 12.4201 3.31597 12.2604 3.15625C12.1007 2.99653 11.9028 2.91667 11.6667 2.91667C11.4306 2.91667 11.2326 2.99653 11.0729 3.15625C10.9132 3.31597 10.8333 3.51389 10.8333 3.75C10.8333 3.98611 10.9132 4.18403 11.0729 4.34375C11.2326 4.50347 11.4306 4.58333 11.6667 4.58333V4.58333M11.25 7.41667H15.4167C15.4167 6.93056 15.2049 6.54514 14.7812 6.26042C14.3576 5.97569 13.875 5.83333 13.3333 5.83333C12.7917 5.83333 12.309 5.97569 11.8854 6.26042C11.4618 6.54514 11.25 6.93056 11.25 7.41667V7.41667M5 16.6667C3.61111 16.6667 2.43056 16.1806 1.45833 15.2083C0.486111 14.2361 0 13.0556 0 11.6667V5.83333H10V11.6667C10 13.0556 9.51389 14.2361 8.54167 15.2083C7.56944 16.1806 6.38889 16.6667 5 16.6667V16.6667M5 15C5.91667 15 6.70139 14.6736 7.35417 14.0208C8.00694 13.3681 8.33333 12.5833 8.33333 11.6667V7.5H1.66667V11.6667C1.66667 12.5833 1.99306 13.3681 2.64583 14.0208C3.29861 14.6736 4.08333 15 5 15V15M13.3333 10.8333C12.9722 10.8333 12.6146 10.7951 12.2604 10.7188C11.9062 10.6424 11.5694 10.5278 11.25 10.375V8.41667C11.5556 8.65278 11.8854 8.83681 12.2396 8.96875C12.5938 9.10069 12.9583 9.16667 13.3333 9.16667C14.25 9.16667 15.0347 8.84028 15.6875 8.1875C16.3403 7.53472 16.6667 6.75 16.6667 5.83333V1.66667H10V4.58333H8.33333V0H18.3333V5.83333C18.3333 7.22222 17.8472 8.40278 16.875 9.375C15.9028 10.3472 14.7222 10.8333 13.3333 10.8333V10.8333M3.33333 10.4167C3.56944 10.4167 3.76736 10.3368 3.92708 10.1771C4.08681 10.0174 4.16667 9.81944 4.16667 9.58333C4.16667 9.34722 4.08681 9.14931 3.92708 8.98958C3.76736 8.82986 3.56944 8.75 3.33333 8.75C3.09722 8.75 2.89931 8.82986 2.73958 8.98958C2.57986 9.14931 2.5 9.34722 2.5 9.58333C2.5 9.81944 2.57986 10.0174 2.73958 10.1771C2.89931 10.3368 3.09722 10.4167 3.33333 10.4167V10.4167M6.66667 10.4167C6.90278 10.4167 7.10069 10.3368 7.26042 10.1771C7.42014 10.0174 7.5 9.81944 7.5 9.58333C7.5 9.34722 7.42014 9.14931 7.26042 8.98958C7.10069 8.82986 6.90278 8.75 6.66667 8.75C6.43056 8.75 6.23264 8.82986 6.07292 8.98958C5.91319 9.14931 5.83333 9.34722 5.83333 9.58333C5.83333 9.81944 5.91319 10.0174 6.07292 10.1771C6.23264 10.3368 6.43056 10.4167 6.66667 10.4167V10.4167M5 13.25C5.54167 13.25 6.02431 13.1076 6.44792 12.8229C6.87153 12.5382 7.08333 12.1528 7.08333 11.6667H2.91667C2.91667 12.1528 3.12847 12.5382 3.55208 12.8229C3.97569 13.1076 4.45833 13.25 5 13.25V13.25M5 11.25V11.25V11.25V11.25V11.25V11.25V11.25V11.25V11.25M13.3333 5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667V5.41667" fill="currentColor"/></symbol>
     <symbol id="i-prev" viewBox="0 0 6 9"><path d="M4.5 9L0 4.5L4.5 0L5.55 1.05L2.1 4.5L5.55 7.95L4.5 9V9" fill="currentColor"/></symbol>
     <symbol id="i-next" viewBox="0 0 6 9"><path d="M3.45 4.5L0 1.05L1.05 0L5.55 4.5L1.05 9L0 7.95L3.45 4.5V4.5" fill="currentColor"/></symbol>
@@ -98,12 +85,17 @@
 
         <div class="sidebar__user">
             <div class="user-card">
-                <span class="user-card__avatar">SA</span>
+                @php
+                    $authName = auth()->user()->nama ?? 'Super Admin';
+                    $nameParts = explode(' ', trim($authName));
+                    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+                @endphp
+                <span class="user-card__avatar">{{ $authInitials }}</span>
                 <div class="user-card__info">
-                    <p class="user-card__name">Super Admin</p>
+                    <p class="user-card__name">{{ $authName }}</p>
                     <p class="user-card__status"><span class="dot"></span>Aktif</p>
                 </div>
-                <form method="POST" action="{{ url('/logout') }}">
+                <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="icon-btn icon-btn--light" aria-label="Keluar">
                         <svg class="icon"><use href="#i-logout"/></svg>
@@ -117,41 +109,11 @@
 
     {{-- ================= AREA UTAMA ================= --}}
     <div class="main-wrap">
-        <!--
-        <header class="topbar">
-            <button type="button" class="icon-btn topbar__menu" id="menuToggle"
-                    aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
-                <svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M4 7h16M4 12h16M4 17h16"/>
-                </svg>
-            </button>
-
-            <div class="topbar__crumb">
-                <strong>INVENTA</strong><span class="sep">/</span><span class="crumb-muted">Admin Portal</span>
-            </div>
-
-            <label class="search search--topbar">
-                <svg class="icon search__icon"><use href="#i-search"/></svg>
-                <input type="search" placeholder="Cari UKM, inventaris, log aktivitas..." aria-label="Pencarian global">
-            </label>
-
-            <div class="topbar__actions">
-                <span class="chip-semester">
-                    <svg class="icon"><use href="#i-calendar"/></svg>
-                    <span>2024/2025 Gasal</span>
-                </span>
-                <button type="button" class="icon-btn icon-btn--badge" aria-label="Notifikasi">
-                    <svg class="icon icon--lg"><use href="#i-bell"/></svg>
-                </button>
-                <span class="topbar__avatar" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
-            </div>
-        </header>
-        -->
         <main class="content" id="konten">
 
             <div class="page-head">
-                <h1 class="page-head__title">Kategori dan Atribut Alat</h1>
-                <a href="#" class="btn btn--success">
+                <h1 class="page-head__title">Kategori Alat</h1>
+                <a href="{{ route('create_kategori') }}" class="btn btn--success">
                     <svg class="icon"><use href="#i-plus"/></svg>
                     Tambah Kategori Baru
                 </a>
@@ -161,11 +123,13 @@
                 <h2 id="judul-tabel" class="sr-only">Daftar kategori alat</h2>
 
                 <div class="toolbar">
-                    <label class="search search--card">
-                        <svg class="icon search__icon"><use href="#i-search"/></svg>
-                        <input type="search" name="q" value="{{ request('q') }}"
-                               placeholder="Cari kategori atau atribut alat..." aria-label="Cari kategori atau atribut alat">
-                    </label>
+                    <form id="searchForm" method="GET" action="{{ route('kategori') }}" style="margin: 0; width: 100%;">
+                        <label class="search search--card">
+                            <svg class="icon search__icon"><use href="#i-search"/></svg>
+                            <input type="search" id="searchKategori" name="search" value="{{ request('search', request('q', '')) }}"
+                                   placeholder="Cari kategori atau deskripsi alat..." aria-label="Cari kategori atau atribut alat">
+                        </label>
+                    </form>
                 </div>
 
                 <div class="table-wrap">
@@ -176,83 +140,89 @@
                                 <th scope="col">Deskripsi</th>                                
                                 <th scope="col">Alat</th>
                                 <th scope="col" class="t-center">Jumlah</th>
-                                <!--<th scope="col" class="t-center">Sebaran UKM</th>-->
                                 <th scope="col" class="t-center">Status</th>
                                 <th scope="col" class="t-right">Kelola</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($kategoris as $k)
+                            @forelse ($kategoris as $k)
                             <tr>
                                 <td class="col-kategori">
                                     <div class="kategori">
-                                        <span class="kategori__icon tone-{{ $k['tone'] }}">
-                                            <svg class="icon icon--lg"><use href="#i-{{ $k['icon'] }}"/></svg>
-                                        </span>
                                         <div class="kategori__text">
-                                            <p class="kategori__name">{{ $k['nama'] }}</p>
-                                            <p class="kategori__desc"><span aria-hidden="true">•</span> {{ $k['deskripsi'] }}</p>
+                                            <p class="kategori__name">{{ $k->nama }}</p>
                                         </div>
                                     </div>
                                 </td>
                                <td class="col-kategori">
                                     <div class="kategori">
                                         <div class="kategori__text">
-                                            <p class="kategori__desc">{{ $k['deskripsi'] }}</p>
+                                            <p class="kategori__desc">{{ $k->deskripsi ?? '-' }}</p>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="col-alat" data-label="Alat">
+                                    @php
+                                        $alatItems = $k->alat_list ?? [];
+                                        $shownAlat = array_slice($alatItems, 0, 4);
+                                        $remainingCount = count($alatItems) - 4;
+                                    @endphp
                                     <ul class="tags">
-                                        @foreach ($k['alat'] as $alat)
-                                            <li>{{ $alat }}</li>
-                                        @endforeach
+                                        @forelse ($shownAlat as $alatNama)
+                                            <li>{{ $alatNama }}</li>
+                                        @empty
+                                            <li style="background: none; border: none; color: #757684; padding: 0;">-</li>
+                                        @endforelse
+                                        @if ($remainingCount > 0)
+                                            <li style="font-weight: 600;">+{{ $remainingCount }}</li>
+                                        @endif
                                     </ul>
                                 </td>
                                 <td class="col-jumlah t-center" data-label="Jumlah">
-                                    <span class="jumlah">{{ $k['jumlah'] }}</span>
+                                    <span class="jumlah">{{ number_format($k->jumlah_unit ?? 0, 0, ',', '.') }}</span>
                                     <span class="jumlah__unit">Unit</span>
                                 </td>
-                                <!--
-                                <td class="col-ukm t-center" data-label="Sebaran UKM">
-                                    <span class="pill">
-                                        <svg class="icon icon--sm"><use href="#i-people"/></svg>
-                                        {{ $k['ukm'] }} UKM
-                                    </span>
-                                </td>
-                                -->
                                 <td class="col-status t-center" data-label="Status">
-                                    <label class="switch">
-                                        <input type="checkbox" @checked($k['aktif']) aria-label="Status aktif {{ $k['nama'] }}">
-                                        <span class="switch__track"></span>
-                                    </label>
+                                    <form id="status-form-{{ $k->id }}" action="{{ route('kategori.status', $k->id) }}" method="POST" style="margin: 0;">
+                                        @csrf
+                                        @method('PATCH')
+                                        <label class="switch">
+                                            <input type="checkbox" class="kategori-toggle-input"
+                                                   data-kategori-id="{{ $k->id }}"
+                                                   data-kategori-name="{{ $k->nama }}"
+                                                   data-unit-count="{{ $k->jumlah_unit ?? 0 }}"
+                                                   @checked($k->aktif) aria-label="Status aktif {{ $k->nama }}">
+                                            <span class="switch__track"></span>
+                                        </label>
+                                    </form>
                                 </td>
                                 <td class="col-aksi t-right">
-                                    <a href="#" class="icon-btn" aria-label="Kelola {{ $k['nama'] }}">
+                                    <a href="{{ route('kategori.edit', $k->id) }}" class="icon-btn" aria-label="Kelola {{ $k->nama }}">
                                         <svg class="icon"><use href="#i-edit"/></svg>
                                     </a>
                                 </td>
                             </tr>
-                            @endforeach
+                            @empty
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 32px; color: #757684;">
+                                    Tidak ada data kategori yang ditemukan.
+                                </td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
 
                 <div class="table-footer">
                     <p class="table-footer__info">Menampilkan {{ $dari }} - {{ $hingga }} dari total {{ $total }} kategori</p>
-
-                    <nav class="pagination" aria-label="Navigasi halaman">
-                        <a class="page page--nav is-disabled" aria-label="Sebelumnya" aria-disabled="true"><svg class="icon icon--sm"><use href="#i-prev"/></svg></a>
-                        <a class="page is-current" href="#" aria-current="page">1</a>
-                        <a class="page" href="#">2</a>
-                        <a class="page" href="#">3</a>
-                        <a class="page page--nav" href="#" aria-label="Berikutnya"><svg class="icon icon--sm"><use href="#i-next"/></svg></a>
-                    </nav>
+                    {{ $kategoris->links('partials.pagination_kategori') }}
                 </div>
             </section>
         </main>
     </div>
 </div>
+
+@include('partials.alerts')
 
 <script>
     (function () {
@@ -262,14 +232,15 @@
 
         function setOpen(open) {
             body.classList.toggle('sidebar-open', open);
-            toggle.setAttribute('aria-expanded', open);
-            backdrop.hidden = !open;
+            if (toggle) toggle.setAttribute('aria-expanded', open);
+            if (backdrop) backdrop.hidden = !open;
         }
-        toggle.addEventListener('click', function () { setOpen(!body.classList.contains('sidebar-open')); });
-        backdrop.addEventListener('click', function () { setOpen(false); });
+        if (toggle) toggle.addEventListener('click', function () { setOpen(!body.classList.contains('sidebar-open')); });
+        if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
         window.addEventListener('resize', function () { if (window.innerWidth >= 1024) setOpen(false); });
     })();
 </script>
+<script src="{{ asset('js/admin_apk/kategori.js') }}" defer></script>
 </body>
 </html>

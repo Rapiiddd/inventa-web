@@ -160,14 +160,14 @@
           <table class="table" id="ukm-table">
             <thead>
               <tr>
-                <th scope="col">Nama</th>
-                <th scope="col">Status admin</th>
-                <th scope="col" class="num">Total alat</th>
-                <th scope="col" class="num">Pinjaman aktif</th>
-                <th scope="col" class="center">Menunggu approval</th>
-                <th scope="col" class="num">Belum kembali</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="num col-aksi">Aksi</th>
+                <th scope="col"><strong>Nama</strong></th>
+                <th scope="col"><strong>Status admin</strong></th>
+                <th scope="col" class="num"><strong>Total alat</strong></th>
+                <th scope="col" class="num"><strong>Pinjaman aktif</strong></th>
+                <th scope="col" class="center"><strong>Menunggu approval</strong></th>
+                <th scope="col" class="num"><strong>Belum kembali</strong></th>
+                <th scope="col"><strong>Status</strong></th>
+                <th scope="col" class="num col-aksi"><strong>Aksi</strong></th>
               </tr>
             </thead>
             <tbody>

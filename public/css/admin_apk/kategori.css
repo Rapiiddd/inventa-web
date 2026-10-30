@@ -434,7 +434,9 @@ input { font: inherit; color: inherit; }
     color: var(--text-2);
     text-align: left;
     white-space: nowrap;
+    border-right: 1px solid var(--border);
 }
+.table th:last-child { border-right: 0; }
 .table th.t-center { text-align: center; }
 .table th.t-right  { text-align: right; }
 
@@ -442,7 +444,9 @@ input { font: inherit; color: inherit; }
     padding: 14px 16px;
     vertical-align: middle;
     border-top: 1px solid var(--surface-chip);
+    border-right: 1px solid var(--border);
 }
+.table td:last-child { border-right: 0; }
 .table tbody tr { transition: background 0.15s; }
 .table tbody tr:hover { background: #fbfaff; }
 

@@ -645,16 +645,20 @@ img {
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
+    border-right: 1px solid var(--c-border);
 }
+.table th:last-child { border-right: 0; }
 
 .table td {
     padding: 12px;
     border-bottom: 1px solid var(--c-border);
+    border-right: 1px solid var(--c-border);
     font-size: 13px;
     font-weight: 500;
     line-height: 18px;
     vertical-align: middle;
 }
+.table td:last-child { border-right: 0; }
 
 .table tbody tr:last-child td {
     border-bottom: 0;

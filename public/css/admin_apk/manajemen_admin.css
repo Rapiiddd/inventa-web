@@ -483,13 +483,17 @@ img, svg { display: block; max-width: 100%; }
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
+  border-right: 1px solid var(--c-chip);
 }
+.table th:last-child { border-right: 0; }
 .table .th-actions { text-align: right; }
 
 .table td {
   padding: 12px;
   vertical-align: middle;
+  border-right: 1px solid var(--c-chip);
 }
+.table td:last-child { border-right: 0; }
 
 .table tbody tr { border-top: 1px solid var(--c-surface-alt); }
 .table tbody tr:first-child { border-top: 0; }

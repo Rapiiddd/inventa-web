@@ -99,7 +99,7 @@
                             <small class="field__error">{{ $message }}</small>
                         @enderror
                     </div>
-
+                    <!--
                     <div class="field">
                         <label class="field__label" for="nim">NIM</label>
                         <input class="field__input @error('nim') is-invalid @enderror" type="text" id="nim" name="nim"
@@ -108,6 +108,8 @@
                             <small class="field__error">{{ $message }}</small>
                         @enderror
                     </div>
+                    <br>
+                -->
 
                     <div class="field">
                         <label class="field__label" for="email">Email <span style="color: var(--c-danger);">*</span></label>
@@ -123,6 +125,22 @@
                         <input class="field__input @error('no_hp') is-invalid @enderror" type="tel" id="telepon" name="no_hp"
                                value="{{ old('no_hp') }}" placeholder="08126865220" maxlength="20">
                         @error('no_hp')
+                            <small class="field__error">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="ukm_id">UKM <span style="color: var(--c-danger);">*</span></label>
+                        <div class="field__control">
+                            <select class="field__input field__select @error('ukm_id') is-invalid @enderror" id="ukm_id" name="ukm_id" required>
+                                <option value="" selected disabled>Pilih UKM</option>
+                                @foreach (($ukms ?? []) as $ukm)
+                                    <option value="{{ $ukm->id }}" {{ old('ukm_id') == $ukm->id ? 'selected' : '' }}>{{ $ukm->nama_ukm }}</option>
+                                @endforeach
+                            </select>
+                            <span class="field__chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 9 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 5.55L0 1.05L1.05 0L4.5 3.45L7.95 0L9 1.05L4.5 5.55V5.55" fill="#757684"/></svg></span>
+                        </div>
+                        @error('ukm_id')
                             <small class="field__error">{{ $message }}</small>
                         @enderror
                     </div>
@@ -150,22 +168,6 @@
                                     aria-label="Tampilkan konfirmasi password"><svg aria-hidden="true" focusable="false" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.16667 2.5C10.2083 2.5 11.0938 2.86458 11.8229 3.59375C12.5521 4.32292 12.9167 5.20833 12.9167 6.25C12.9167 7.29167 12.5521 8.17708 11.8229 8.90625C11.0938 9.63542 10.2083 10 9.16667 10C8.125 10 7.23958 9.63542 6.51042 8.90625C5.78125 8.17708 5.41667 7.29167 5.41667 6.25C5.41667 5.20833 5.78125 4.32292 6.51042 3.59375C7.23958 2.86458 8.125 2.5 9.16667 2.5V2.5M9.16667 4C8.54167 4 8.01042 4.21875 7.57292 4.65625C7.13542 5.09375 6.91667 5.625 6.91667 6.25C6.91667 6.875 7.13542 7.40625 7.57292 7.84375C8.01042 8.28125 8.54167 8.5 9.16667 8.5C9.79167 8.5 10.3229 8.28125 10.7604 7.84375C11.1979 7.40625 11.4167 6.875 11.4167 6.25C11.4167 5.625 11.1979 5.09375 10.7604 4.65625C10.3229 4.21875 9.79167 4 9.16667 4V4M9.16667 0C7.13889 0 5.29167 0.565972 3.625 1.69792C1.95833 2.82986 0.75 4.34722 0 6.25C0.75 8.15278 1.95833 9.67014 3.625 10.8021C5.29167 11.934 7.13889 12.5 9.16667 12.5C11.1944 12.5 13.0417 11.934 14.7083 10.8021C16.375 9.67014 17.5833 8.15278 18.3333 6.25C17.5833 4.34722 16.375 2.82986 14.7083 1.69792C13.0417 0.565972 11.1944 0 9.16667 0V0M9.16667 6.25V6.25V6.25V6.25V6.25V6.25V6.25V6.25V6.25V6.25M9.16667 1.66667C10.7361 1.66667 12.1771 2.07986 13.4896 2.90625C14.8021 3.73264 15.8056 4.84722 16.5 6.25C15.8056 7.65278 14.8021 8.76736 13.4896 9.59375C12.1771 10.4201 10.7361 10.8333 9.16667 10.8333C7.59722 10.8333 6.15625 10.4201 4.84375 9.59375C3.53125 8.76736 2.52778 7.65278 1.83333 6.25C2.52778 4.84722 3.53125 3.73264 4.84375 2.90625C6.15625 2.07986 7.59722 1.66667 9.16667 1.66667V1.66667" fill="#444653"/></svg></button>
                         </div>
                         <small class="field__error" id="passwordError" hidden>Konfirmasi password tidak sesuai.</small>
-                    </div>
-
-                    <div class="field">
-                        <label class="field__label" for="ukm_id">UKM <span style="color: var(--c-danger);">*</span></label>
-                        <div class="field__control">
-                            <select class="field__input field__select @error('ukm_id') is-invalid @enderror" id="ukm_id" name="ukm_id" required>
-                                <option value="" selected disabled>Pilih UKM</option>
-                                @foreach (($ukms ?? []) as $ukm)
-                                    <option value="{{ $ukm->id }}" {{ old('ukm_id') == $ukm->id ? 'selected' : '' }}>{{ $ukm->nama_ukm }}</option>
-                                @endforeach
-                            </select>
-                            <span class="field__chevron"><svg aria-hidden="true" focusable="false" viewBox="0 0 9 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 5.55L0 1.05L1.05 0L4.5 3.45L7.95 0L9 1.05L4.5 5.55V5.55" fill="#757684"/></svg></span>
-                        </div>
-                        @error('ukm_id')
-                            <small class="field__error">{{ $message }}</small>
-                        @enderror
                     </div>
 
                     <div class="field">

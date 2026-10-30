@@ -234,7 +234,7 @@
                                                 <svg class="icon"><use href="#i-key"/></svg>
                                             </button>
                                         </form>
-
+                                        <!--
                                         <form id="delete-form-{{ $mhs->id }}" action="{{ route('mahasiswa.destroy', $mhs->id) }}" method="POST" style="display: inline;">
                                             @csrf
                                             @method('DELETE')
@@ -245,6 +245,7 @@
                                                 <svg class="icon"><use href="#i-trash"/></svg>
                                             </button>
                                         </form>
+                                        -->
                                     </td>
                                 </tr>
                             @empty

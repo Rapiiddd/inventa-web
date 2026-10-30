@@ -106,12 +106,12 @@
           <div class="grid">
             <div class="field">
               <label for="username">Username</label>
-              <input type="text" id="username" name="username" value="Raffael Deannova" readonly>
+              <input type="text" id="username" name="username" value="Raffael Deannova">
             </div>
             <br>
             <div class="field">
               <label for="email">Email</label>
-              <input type="email" id="email" name="email" value="RaffaelDeannova@gmail.com" readonly>
+              <input type="email" id="email" name="email" value="RaffaelDeannova@gmail.com">
             </div>
           </div>
           <button type="submit" class="btn btn-green"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Update Profil</span></button>

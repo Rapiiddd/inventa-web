@@ -120,7 +120,7 @@
           <section class="toolbar" aria-label="Pencarian dan filter">
             <div class="search">
               <svg class="icon search__icon" width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.45 13.5L7.725 8.775C7.35 9.075 6.91875 9.3125 6.43125 9.4875C5.94375 9.6625 5.425 9.75 4.875 9.75C3.5125 9.75 2.35938 9.27813 1.41562 8.33438C0.471875 7.39063 0 6.2375 0 4.875C0 3.5125 0.471875 2.35938 1.41562 1.41562C2.35938 0.471875 3.5125 0 4.875 0C6.2375 0 7.39063 0.471875 8.33438 1.41562C9.27813 2.35938 9.75 3.5125 9.75 4.875C9.75 5.425 9.6625 5.94375 9.4875 6.43125C9.3125 6.91875 9.075 7.35 8.775 7.725L13.5 12.45L12.45 13.5V13.5M4.875 8.25C5.8125 8.25 6.60938 7.92188 7.26562 7.26562C7.92188 6.60938 8.25 5.8125 8.25 4.875C8.25 3.9375 7.92188 3.14062 7.26562 2.48438C6.60938 1.82812 5.8125 1.5 4.875 1.5C3.9375 1.5 3.14062 1.82812 2.48438 2.48438C1.82812 3.14062 1.5 3.9375 1.5 4.875C1.5 5.8125 1.82812 6.60938 2.48438 7.26562C3.14062 7.92188 3.9375 8.25 4.875 8.25V8.25"/></svg>
-              <input class="search__input" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari Nama Admin, NIM, atau UKM..." aria-label="Cari admin">
+              <input class="search__input" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari Nama Admin,email, atau UKM..." aria-label="Cari admin">
             </div>
             <div class="filters">
               <select class="select" name="ukm_ignore" aria-label="Filter UKM">
@@ -151,7 +151,7 @@
               <thead>
                 <tr>
                   <th scope="col">UKM</th>
-                  <th scope="col">Nama Admin &amp; NIM</th>
+                  <th scope="col">Nama Admin</th>
                   <th scope="col">Kontak / Email</th>
                   <th scope="col" class="col-created">Tanggal dibuat</th>
                   <th scope="col" class="col-login">Terakhir login</th>
@@ -178,7 +178,7 @@
                         @endif
                         <div class="user__text">
                           <div class="user__name">{{ $admin->nama }}</div>
-                          <div class="user__nim">{{ $admin->nim ? 'NIM: ' . $admin->nim : 'NIM: -' }}</div>
+                          <!-- <div class="user__nim">{{ $admin->nim ? 'NIM: ' . $admin->nim : 'NIM: -' }}</div> -->
                         </div>
                       </div>
                     </td>
@@ -222,6 +222,7 @@
                           </button>
                         </form>
 
+                        <!--
                         <form id="delete-form-{{ $admin->id }}" action="{{ route('destroy_adminukm', $admin->id) }}" method="POST" style="display: inline;">
                           @csrf
                           @method('DELETE')
@@ -232,6 +233,7 @@
                             <svg class="icon" width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2.25 13.5C1.8375 13.5 1.48438 13.3531 1.19062 13.0594C0.896875 12.7656 0.75 12.4125 0.75 12V2.25H0V0.75H3.75V0H8.25V0.75H12V2.25H11.25V12C11.25 12.4125 11.1031 12.7656 10.8094 13.0594C10.5156 13.3531 10.1625 13.5 9.75 13.5H2.25V13.5M9.75 2.25H2.25V12V12V12H9.75V12V12V2.25V2.25M3.75 10.5H5.25V3.75H3.75V10.5V10.5M6.75 10.5H8.25V3.75H6.75V10.5V10.5M2.25 2.25V2.25V12V12V12V12V12V12V2.25V2.25"/></svg>
                           </button>
                         </form>
+                        -->
                       </div>
                     </td>
                   </tr>
