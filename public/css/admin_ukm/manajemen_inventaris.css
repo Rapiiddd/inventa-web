@@ -602,13 +602,13 @@ a {
     --num: #1e40af;
 }
 .kpi.k4 {
-    --tint: rgba(157, 67, 0, 0.1);
-    --ico-bg: #ffdbca;
-    --ico: #783200;
-    --num: #9d4300;
+    --tint: rgba(186, 26, 26, 0.08);
+    --ico-bg: #ffdad6;
+    --ico: #ba1a1a;
+    --num: #ba1a1a;
 }
 .kpi.k4 .kpi-foot {
-    color: var(--warn);
+    color: #ba1a1a;
 }
 
 /* ---------- Panel: filter + tabel ---------- */

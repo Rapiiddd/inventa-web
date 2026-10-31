@@ -28,6 +28,7 @@
         'clipboard'=> '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/>',
         'box'      => '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
         'borrow'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>',
+        'alert'    => '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
         'wrench'   => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
         'badge'    => '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4 4 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4 4 0 0 1 0-6.74z"/><path d="m9 12 2 2 4-4"/>',
         'layers'   => '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
@@ -57,7 +58,6 @@
         ['kode' => 'DKM-CAM-002', 'nama' => 'Sony Alpha A7 Mark III',      'deskripsi' => 'Body Only Full Frame 24.2 MP',    'kategori' => 'Fotografi', 'status' => 'dipinjam',    'catatan' => 'Rina Amelia',   'lokasi' => 'Lemari A - Rak 1',  'lokasi_ket' => 'Drybox Optik',    'foto' => 'dkm-cam-002.jpg'],
         ['kode' => 'DKM-TRP-001', 'nama' => 'Tripod Manfrotto 055 Aluminium', 'deskripsi' => '3-Section Heavy Duty Support',  'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari B - Rak 3',  'lokasi_ket' => 'Aksesoris Berat', 'foto' => 'dkm-trp-001.jpg'],
         ['kode' => 'DKM-LNS-001', 'nama' => 'Lensa Canon EF 50mm f/1.8 STM', 'deskripsi' => 'Prime Portrait Aperture Lens',  'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari A - Rak 2',  'lokasi_ket' => 'Drybox Optik',    'foto' => 'dkm-lns-001.jpg'],
-        ['kode' => 'DKM-LGT-001', 'nama' => 'Godox SL-60W LED Video Light',   'deskripsi' => '+ Softbox Bowens Mount 60x90cm','kategori' => 'Fotografi', 'status' => 'maintenance', 'catatan' => 'Ganti fuse lampu', 'lokasi' => 'Meja Servis Lab', 'lokasi_ket' => null,               'foto' => 'dkm-lgt-001.jpg'],
         ['kode' => 'DKM-AUD-001', 'nama' => 'Rode Wireless GO II Dual',       'deskripsi' => 'Dual Channel Wireless Lav Kit', 'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari C - Rak 1',  'lokasi_ket' => 'Audio',           'foto' => 'dkm-aud-001.jpg'],
     ];
 
@@ -129,7 +129,6 @@
                         <svg class="ic" style="width:17px;height:14px" viewBox="0 0 17 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.66667 5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5M1.66667 13.3333C1.20833 13.3333 0.815972 13.1701 0.489583 12.8438C0.163194 12.5174 0 12.125 0 11.6667V1.66667C0 1.20833 0.163194 0.815972 0.489583 0.489583C0.815972 0.163194 1.20833 0 1.66667 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667H1.66667V1.66667V1.66667V11.6667V11.6667V11.6667H3.33333V13.3333H1.66667V13.3333M15 11.6667V5V5V5H11.6667V5V5V11.6667V11.6667V11.6667H15V11.6667V11.6667V11.6667M11.25 13.3333C10.9028 13.3333 10.6076 13.2118 10.3646 12.9688C10.1215 12.7257 10 12.4306 10 12.0833V4.58333C10 4.23611 10.1215 3.94097 10.3646 3.69792C10.6076 3.45486 10.9028 3.33333 11.25 3.33333H15.4167C15.7639 3.33333 16.059 3.45486 16.3021 3.69792C16.5451 3.94097 16.6667 4.23611 16.6667 4.58333V12.0833C16.6667 12.4306 16.5451 12.7257 16.3021 12.9688C16.059 13.2118 15.7639 13.3333 15.4167 13.3333H11.25V13.3333M13.3333 7.08333C13.5139 7.08333 13.6632 7.02083 13.7812 6.89583C13.8993 6.77083 13.9583 6.625 13.9583 6.45833C13.9583 6.27778 13.8993 6.12847 13.7812 6.01042C13.6632 5.89236 13.5139 5.83333 13.3333 5.83333C13.1667 5.83333 13.0208 5.89236 12.8958 6.01042C12.7708 6.12847 12.7083 6.27778 12.7083 6.45833C12.7083 6.625 12.7708 6.77083 12.8958 6.89583C13.0208 7.02083 13.1667 7.08333 13.3333 7.08333V7.08333M5.41667 13.3333L5 11.875C4.73611 11.6389 4.53125 11.3611 4.38542 11.0417C4.23958 10.7222 4.16667 10.375 4.16667 10C4.16667 9.625 4.23958 9.27778 4.38542 8.95833C4.53125 8.63889 4.73611 8.36111 5 8.125L5.41667 6.66667H7.91667L8.33333 8.125C8.59722 8.36111 8.80208 8.63889 8.94792 8.95833C9.09375 9.27778 9.16667 9.625 9.16667 10C9.16667 10.375 9.09375 10.7222 8.94792 11.0417C8.80208 11.3611 8.59722 11.6389 8.33333 11.875L7.91667 13.3333H5.41667V13.3333M6.66667 11.25C7.02778 11.25 7.32639 11.1285 7.5625 10.8854C7.79861 10.6424 7.91667 10.3472 7.91667 10C7.91667 9.65278 7.79167 9.35764 7.54167 9.11458C7.29167 8.87153 7 8.75 6.66667 8.75C6.33333 8.75 6.04167 8.86806 5.79167 9.10417C5.54167 9.34028 5.41667 9.63889 5.41667 10C5.41667 10.3611 5.53472 10.6597 5.77083 10.8958C6.00694 11.1319 6.30556 11.25 6.66667 11.25V11.25M13.3333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="white"/></svg>
                         <span class="tx">Manajemen Inventaris</span>
                     </span>
-                    <span class="sb-badge soft">48 Item</span>
                 </a>
             </nav>
 
@@ -186,13 +185,10 @@
             {{-- Page header --}}
             <section class="page-head">
                 <div class="txt">
-                    <div class="crumb"><b>UKM-FOTO</b><span>/</span><span>LOGISTIK &amp; PERLENGKAPAN</span><span>/</span><span class="cur">INVENTARIS FISIK</span></div>
                     <h1>Manajemen Inventaris Alat</h1>
-                    <p>Katalog master alat, pelacakan unit fisik, nomor seri, status ketersediaan, dan jadwal perawatan inventaris UKM Fotografi.</p>
+                    <p>Kelola daftar alat inventaris UKM Fotografi.</p>
                 </div>
                 <div class="actions">
-                    <button class="btn" type="button">{!! $ic('upload', 15) !!} Impor CSV/Excel</button>
-                    <button class="btn qr" type="button">{!! $ic('qr', 15) !!} Cetak Barcode / Label QR</button>
                     <button class="btn primary" type="button">{!! $ic('plus', 14) !!} Tambah Alat Baru</button>
                 </div>
             </section>
@@ -202,29 +198,25 @@
                 <article class="kpi k1">
                     <div class="kpi-top"><span class="lbl">Total Aset Alat</span><span class="kpi-ico">{!! $ic('box', 17) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>48</b><span>Unit Fisik</span></div>
-                        <div class="kpi-foot"><span><i class="dot"></i>12 Tipe Peralatan Terdaftar</span></div>
+                        <div class="kpi-val"><b>48</b></div>
                     </div>
                 </article>
                 <article class="kpi k2">
                     <div class="kpi-top"><span class="lbl">Siap Digunakan</span><span class="kpi-ico">{!! $ic('check-c', 17) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>31</b><span>Unit</span></div>
-                        <div class="kpi-foot pct"><span><b>64.5%</b>Tingkat Ketersediaan</span><em>Optimal</em></div>
+                        <div class="kpi-val"><b>30</b></div>
                     </div>
                 </article>
                 <article class="kpi k3">
                     <div class="kpi-top"><span class="lbl">Sedang Dipinjam</span><span class="kpi-ico">{!! $ic('borrow', 16) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>14</b><span>Unit Beredar</span></div>
-                        <div class="kpi-foot"><span><i class="dot"></i>4 UKM &amp; 3 Kepanitiaan Aktif</span></div>
+                        <div class="kpi-val"><b>14</b></div>
                     </div>
                 </article>
                 <article class="kpi k4">
-                    <div class="kpi-top"><span class="lbl">Perbaikan / Kalibrasi</span><span class="kpi-ico">{!! $ic('wrench', 17) !!}</span></div>
+                    <div class="kpi-top"><span class="lbl">Belum Kembali</span><span class="kpi-ico">{!! $ic('alert', 16) !!}</span></div>
                     <div>
-                        <div class="kpi-val"><b>3</b><span>Unit</span></div>
-                        <div class="kpi-foot"><span><i class="dot"></i>Sedang di bengkel servis resmi</span></div>
+                        <div class="kpi-val"><b>4</b></div>
                     </div>
                 </article>
             </section>
@@ -239,9 +231,7 @@
                         </label>
                         <div class="selects">
                             <button class="select" type="button">{!! $ic('sliders', 14) !!} Status: Semua {!! $ic('chev-d', 11) !!}</button>
-                            <button class="select" type="button">{!! $ic('shield', 14) !!} Kondisi: Semua {!! $ic('chev-d', 11) !!}</button>
-                            <button class="select" type="button">{!! $ic('rack', 14) !!} Lokasi Rak {!! $ic('chev-d', 11) !!}</button>
-                            <button class="square" type="button" aria-label="Reset filter" id="reset">{!! $ic('refresh', 15) !!}</button>
+                            <button class="select" type="button">{!! $ic('rack', 14) !!} Kategori {!! $ic('chev-d', 11) !!}</button>
                         </div>
                     </div>
 
@@ -261,7 +251,6 @@
                         <div role="columnheader">Foto &amp; Nama Alat</div>
                         <div role="columnheader" class="c-kat">Kategori</div>
                         <div role="columnheader">Status Ketersediaan</div>
-                        <div role="columnheader">Lokasi Rak</div>
                         <div role="columnheader" class="c-act">Aksi</div>
                     </div>
 
@@ -332,69 +321,7 @@
                     </nav>
                 </div>
             </section>
-
-            {{-- Widget bawah --}}
-            <section class="widgets">
-                <article class="card">
-                    <div class="card-head">
-                        <div><h3>Ringkasan Stok</h3><p>Kepadatan unit simpanan alat</p></div>
-                        {!! $ic('rack', 18) !!}
-                    </div>
-                    <div class="bars">
-                        @foreach ($stok as $s)
-                            @php $p = round($s['terisi'] / max($s['total'], 1) * 100); @endphp
-                            <div>
-                                <div class="bar-top">
-                                    <b>{{ $s['label'] }}</b>
-                                    <span style="color:{{ $s['warna'] }}">{{ $s['terisi'] }} / {{ $s['total'] }} Unit ({{ $p }}%)</span>
-                                </div>
-                                <div class="bar" role="progressbar" aria-valuenow="{{ $p }}" aria-valuemin="0" aria-valuemax="100">
-                                    <i style="--w:{{ $p }}%;--c:{{ $s['warna'] }}"></i>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </article>
-
-                <article class="card">
-                    <div class="card-head">
-                        <div><h3>Operasi Cepat Batch</h3><p>Tindakan massal inventaris aktif</p></div>
-                        {!! $ic('layers', 18) !!}
-                    </div>
-                    <div class="batch">
-                        <button type="button">{!! $ic('qr', 17) !!}<b>Audit Barcode Masal</b><span>Validasi stok fisik via scanner</span></button>
-                        <button type="button"><span style="color:var(--warn)">{!! $ic('wrench', 17) !!}</span><b>Buat SPK Servis</b><span>Kirim ke teknisi resmi</span></button>
-                        <button type="button"><span style="color:var(--ok)">{!! $ic('doc-check', 17) !!}</span><b>Log Opname Bulanan</b><span>Laporan berkala ke BEM</span></button>
-                        <button type="button"><span style="color:var(--info)">{!! $ic('download', 17) !!}</span><b>Unduh Rekap PDF</b><span>Dokumen BAP inventaris</span></button>
-                    </div>
-                    <div class="sync">{!! $ic('shield-ok', 14) !!} Terakhir sinkronisasi database: Hari ini 09:30 WIB</div>
-                </article>
-
-                <article class="card tint">
-                    <div class="card-head">
-                        <div><h3>Status Integritas Alat</h3><p>Siklus kalibrasi &amp; masa pakai</p></div>
-                        <span class="badge-ico">{!! $ic('badge', 17) !!}</span>
-                    </div>
-                    <div class="ring-box">
-                        <div class="ring">
-                            <svg width="64" height="64" viewBox="0 0 64 64">
-                                <circle cx="32" cy="32" r="26" fill="none" stroke="#E2E7FF" stroke-width="6"/>
-                                <circle cx="32" cy="32" r="26" fill="none" stroke="#00288E" stroke-width="6" stroke-linecap="round"
-                                        stroke-dasharray="{{ round($ringC * $integritas / 100, 2) }} {{ round($ringC, 2) }}"/>
-                            </svg>
-                            <span>{{ $integritas }}%</span>
-                        </div>
-                        <div>
-                            <b>Kelayakan Operasional</b>
-                            <p>45 dari 48 unit dalam kondisi prima &amp; siap liputan event kampus.</p>
-                        </div>
-                    </div>
-                    <div class="tint-foot">
-                        <a href="#">Lihat Log Kerusakan &amp; Servis {!! $ic('arrow-r', 12) !!}</a>
-                        <span>v2.4.0</span>
-                    </div>
-                </article>
-            </section>
+            
 
         </main>
     </div>

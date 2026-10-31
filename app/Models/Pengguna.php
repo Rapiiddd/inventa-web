@@ -8,16 +8,40 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Pengguna extends Authenticatable
 {
-    use HasApiTokens, Notifiable; 
+    use HasApiTokens, Notifiable;
+
+    // Konstanta role
+    const ROLE_ADMIN_APK    = 1;
+    const ROLE_ADMIN_UKM    = 2;
+    const ROLE_MAHASISWA    = 3;
+
     protected $table = 'pengguna';
 
     protected $fillable = [
-        'nama', 'nim', 'email', 'password_hash', 'no_hp', 'foto_profil', 'aktif', 'role_id'
+        'nama',
+        'nim',
+        'email',
+        'password_hash',
+        'no_hp',
+        'foto_profil',
+        'aktif',
+        'role_id',
+        'last_login_at',
+        'tampil',
     ];
 
     protected $hidden = [
         'password_hash',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'aktif' => 'boolean',
+            'tampil' => 'boolean',
+            'last_login_at' => 'datetime',
+        ];
+    }
 
     // Mengarahkan password Auth ke kolom password_hash
     public function getAuthPassword()
@@ -28,5 +52,10 @@ class Pengguna extends Authenticatable
     public function role()
     {
         return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function ukm()
+    {
+        return $this->hasOne(Ukm::class, 'admin_id');
     }
 }
