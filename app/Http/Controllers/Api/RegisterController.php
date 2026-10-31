@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+
+class RegisterController extends Controller
+{
+    private function store() { return Cache::store('file'); }
+
+    private function kirimOtp(string $email, array $data)
+    {
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $this->store()->put('reg:' . strtolower($email), [
+            'data'  => $data,
+            'otp'   => Hash::make($otp),
+            'tries' => 0,
+        ], now()->addMinutes(10));
+
+        Mail::raw(
+            "Kode OTP INVENTA kamu: $otp\n\nBerlaku 10 menit. Jangan bagikan kode ini ke siapa pun.",
+            fn ($m) => $m->to($email)->subject('Kode OTP INVENTA')
+        );
+    }
+
+    public function register(Request $request)
+    {
+        $d = $request->validate([
+            'nama'     => 'required|string|max:255',
+            'nim'      => 'required|string|max:30|unique:pengguna,nim',
+            'email'    => ['required','email','max:255','regex:/^[^@\s]+@mhs\.polines\.ac\.id$/i','unique:pengguna,email'],
+            'no_hp'    => 'nullable|string|max:20',
+            'password' => 'required|string|min:8',
+        ]);
+
+        try {
+            $this->kirimOtp($d['email'], $d);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Gagal mengirim email OTP'], 500);
+        }
+
+        return response()->json(['message' => 'OTP dikirim ke email', 'email' => $d['email']]);
+    }
+
+    public function resend(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+        $row = $this->store()->get('reg:' . strtolower($request->email));
+        if (!$row) {
+            return response()->json(['message' => 'Sesi pendaftaran habis, daftar ulang'], 410);
+        }
+        try {
+            $this->kirimOtp($request->email, $row['data']);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Gagal mengirim email OTP'], 500);
+        }
+        return response()->json(['message' => 'OTP dikirim ulang']);
+    }
+
+    public function verify(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'otp'   => 'required|digits:6',
+        ]);
+
+        $key = 'reg:' . strtolower($request->email);
+        $row = $this->store()->get($key);
+        if (!$row) {
+            return response()->json(['message' => 'Kode kedaluwarsa, daftar ulang'], 410);
+        }
+        if ($row['tries'] >= 5) {
+            $this->store()->forget($key);
+            return response()->json(['message' => 'Terlalu banyak percobaan, daftar ulang'], 429);
+        }
+        if (!Hash::check($request->otp, $row['otp'])) {
+            $row['tries']++;
+            $this->store()->put($key, $row, now()->addMinutes(10));
+            return response()->json(['message' => 'Kode OTP salah'], 422);
+        }
+
+        $d = $row['data'];
+        $id = DB::table('pengguna')->insertGetId([
+            'nama'          => $d['nama'],
+            'nim'           => $d['nim'],
+            'email'         => $d['email'],
+            'no_hp'         => $d['no_hp'] ?? null,
+            'password_hash' => Hash::make($d['password']),
+            'role_id'       => 3,
+            'aktif'         => true,
+            'created_at'    => now(),
+            'updated_at'    => now(),
+        ]);
+        $this->store()->forget($key);
+
+        return response()->json(['message' => 'Pendaftaran berhasil', 'id' => $id], 201);
+    }
+}
