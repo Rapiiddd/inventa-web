@@ -3,243 +3,576 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Antrian Approval Peminjaman</title>
+  <title>Antrian Approval Peminjaman - INVENTA</title>
   
-  <!-- Font Eksternal -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   
-   <!-- Hubungkan ke file CSS eksternal -->
-  <link rel="stylesheet" href="{{ asset('css/admin_ukm/dashboard_admin_ukm.css') }}">
+  <style>
+    :root {
+      --pa-primary: #00288E;
+      --pa-sidebar-bg: #1E40AF;
+      --pa-bg: #FAF8FF;
+      --pa-surface: #FFFFFF;
+      --pa-text-dark: #131B2E;
+      --pa-text-muted: #444653;
+      --pa-border: #DAE2FD;
+      --pa-blue-light: #EAEDFF;
+      --pa-blue-box: #F2F3FF;
+      --pa-green-dark: #003D27;
+      --pa-green-btn: #009951;
+      --pa-green-accent: #6FFBBE;
+      --pa-red-btn: #BA1A1A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--pa-bg);
+      color: var(--pa-text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .pa-aside {
+      width: 256px; min-width: 256px; max-width: 256px;
+      background: var(--pa-sidebar-bg); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.08);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 10;
+    }
+    .pa-brand { height: 64px; padding: 0 16px; background: rgba(0, 40, 142, 0.25); display: flex; align-items: center; gap: 8px; }
+    .pa-brand-icon { width: 36px; height: 36px; background: rgba(255, 255, 255, 0.10); border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+    .pa-brand-title { color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; line-height: 20px; }
+    .pa-brand-sub { color: #B8C4FF; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; line-height: 10px; }
+    .pa-menu-group { padding: 12px; }
+    .pa-menu-label { color: rgba(184, 196, 255, 0.80); font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.55px; margin-bottom: 8px; padding: 0 8px; }
+    .pa-nav-link { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 4px; color: #DDE1FF; text-decoration: none; font-size: 14px; margin-bottom: 4px; transition: 0.2s; }
+    .pa-nav-link.active { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; font-weight: 700; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); }
+    .pa-nav-link:hover { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
+    
+    .pa-user-brief { padding: 12px; background: rgba(0, 40, 142, 0.20); }
+    .pa-user-brief-inner { background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+    .pa-avatar-sm { width: 36px; height: 36px; background: #3755C3; border-radius: 8px; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    
+    .pa-logout-btn { background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 6px; color: #B8C4FF; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .pa-logout-btn:hover { background: rgba(255, 255, 255, 0.15); color: #FFFFFF; }
+
+    /* HEADER & CONTENT LAYOUT */
+    .pa-header { position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: rgba(255, 255, 255, 0.95); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9; }
+    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    
+    .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
+    .pa-content { padding: 24px; }
+    
+    .pa-page-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--pa-text-dark); line-height: 32px; margin-bottom: 24px; }
+
+    /* STATS GRID 4 COLUMNS */
+    .pa-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .pa-stat-card { background: #FFFFFF; border-radius: 8px; padding: 18px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); display: flex; align-items: flex-start; justify-content: space-between; height: 104px; }
+    .pa-stat-info { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+    .pa-stat-label { font-size: 13px; font-weight: 500; color: var(--pa-text-muted); }
+    .pa-stat-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 700; line-height: 32px; }
+    .pa-stat-icon-box { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+
+    /* TAB FILTER SUB-STATUS */
+    .pa-filter-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .pa-tab-btn { padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 0.2s; background: #FFFFFF; color: var(--pa-text-muted); }
+    .pa-tab-btn.active { background: #00288E; color: #FFFFFF; }
+    .pa-tab-badge { padding: 1px 6px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .pa-tab-btn.active .pa-tab-badge { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+    .pa-tab-btn:not(.active) .pa-tab-badge { background: #F2F3FF; color: var(--pa-primary); }
+
+    /* TOOLBAR SEARCH & DROPDOWN FILTER */
+    .pa-filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .pa-search-input-wrap { flex: 1; max-width: 460px; position: relative; }
+    .pa-search-input-wrap input { width: 100%; height: 38px; padding: 0 12px 0 36px; background: #FFFFFF; border: 1px solid var(--pa-border); border-radius: 6px; outline: none; font-size: 13px; color: var(--pa-text-dark); }
+    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+    
+    .pa-select-group { display: flex; align-items: center; gap: 8px; }
+    .pa-select-filter { height: 38px; padding: 0 12px; background: #FFFFFF; border: 1px solid var(--pa-border); border-radius: 6px; font-size: 13px; color: var(--pa-text-dark); outline: none; cursor: pointer; }
+    .pa-btn-icon-only { width: 38px; height: 38px; border-radius: 6px; border: 1px solid var(--pa-border); background: #FFFFFF; cursor: pointer; display: grid; place-items: center; color: var(--pa-text-muted); }
+
+    /* LIST CARD APPROVAL ITEM */
+    .pa-list-card {
+      background: #FFFFFF;
+      border-radius: 8px;
+      box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 260px 1fr auto;
+      align-items: center;
+      gap: 24px;
+      border: 1px solid #F2F3FF;
+    }
+    
+    .pa-user-info-col { display: flex; align-items: center; gap: 14px; }
+    .pa-avatar-img-wrap { position: relative; flex-shrink: 0; }
+    .pa-avatar-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .pa-avatar-status-icon { position: absolute; bottom: -2px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: #009951; border: 2px solid #FFFFFF; display: grid; place-items: center; }
+
+    .pa-badge-subtext { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-top: 6px; }
+    .pa-badge-pending { background: #FFECD6; color: #9D4300; }
+    .pa-badge-warning { background: #FFDAD6; color: #BA1A1A; }
+
+    .pa-item-info-col {
+      padding-left: 24px;
+      border-left: 1px solid #F2F3FF;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pa-qty-pill { background: #E2E7FF; color: #00288E; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-block; width: fit-content; margin: 4px 0; }
+    
+    .pa-meta-detail {
+      font-size: 13px;
+      color: var(--pa-text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 18px;
+    }
+    .pa-meta-detail svg { flex-shrink: 0; margin-top: 2px; }
+
+    /* BUTTON ACTION GROUP */
+    .pa-btn-action-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pa-btn { padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .pa-btn-red { background: var(--pa-red-btn); color: #fff; }
+    .pa-btn-red:hover { background: #93000A; }
+    .pa-btn-green { background: var(--pa-green-btn); color: #fff; }
+    .pa-btn-green:hover { background: #007D42; }
+    .pa-btn-outline { background: #FFFFFF; border: 1px solid var(--pa-border); color: var(--pa-text-dark); }
+    .pa-btn-outline:hover { background: var(--pa-blue-light); }
+
+    /* PAGINATION FOOTER */
+    .pa-pagination { padding-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--pa-text-muted); }
+    .pa-page-numbers { display: flex; align-items: center; gap: 4px; }
+    .pa-page-btn { min-width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; cursor: pointer; font-size: 13px; color: var(--pa-text-dark); display: grid; place-items: center; transition: 0.2s; text-decoration: none; }
+    .pa-page-btn.active { background: #1E40AF; color: #FFFFFF; font-weight: 600; }
+    .pa-page-btn:hover:not(.active) { background: #F2F3FF; }
+
+    /* STYLING SEMUA MODAL POPUP */
+    .pa-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(19, 27, 46, 0.5); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 1000; opacity: 0; transition: opacity 0.2s ease; }
+    .pa-modal-overlay.active { display: grid; opacity: 1; }
+    .pa-modal-box { background: #FFFFFF; border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15); text-align: center; transform: translateY(10px); transition: transform 0.2s ease; }
+    .pa-modal-overlay.active .pa-modal-box { transform: translateY(0); }
+    
+    .pa-modal-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px auto; }
+    .pa-modal-icon.red { background: #FFDAD6; color: #BA1A1A; }
+    .pa-modal-icon.green { background: rgba(0, 86, 58, 0.12); color: #009951; }
+    
+    .pa-modal-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: var(--pa-text-dark); margin-bottom: 8px; }
+    .pa-modal-desc { font-size: 14px; color: var(--pa-text-muted); line-height: 20px; margin-bottom: 24px; }
+    .pa-modal-actions { display: flex; gap: 12px; }
+    .pa-modal-btn { flex: 1; height: 40px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+    .pa-modal-cancel { background: var(--pa-blue-box); color: var(--pa-text-dark); }
+    .pa-modal-cancel:hover { background: var(--pa-blue-light); }
+    .pa-modal-confirm-red { background: var(--pa-red-btn); color: #FFFFFF; }
+    .pa-modal-confirm-red:hover { background: #93000A; }
+    .pa-modal-confirm-green { background: var(--pa-green-btn); color: #FFFFFF; }
+    .pa-modal-confirm-green:hover { background: #007D42; }
+  </style>
 </head>
 <body>
-
-<div class="apv" id="apvRoot">
-  <aside class="apv-side" id="apvSide">
+  <!-- SIDEBAR -->
+  <aside class="pa-aside">
     <div>
-      <div class="apv-brand">
-        <div class="apv-brand-logo"><svg class="ic " style="width:19px;height:19px" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.75 18.3333C2.24583 18.3333 1.81424 18.1538 1.45521 17.7948C1.09618 17.4358 0.916667 17.0042 0.916667 16.5V6.16458C0.641667 5.99653 0.420139 5.77882 0.252083 5.51146C0.0840278 5.2441 0 4.93472 0 4.58333V1.83333C0 1.32917 0.179514 0.897569 0.538542 0.538542C0.897569 0.179514 1.32917 0 1.83333 0H16.5C17.0042 0 17.4358 0.179514 17.7948 0.538542C18.1538 0.897569 18.3333 1.32917 18.3333 1.83333V4.58333C18.3333 4.93472 18.2493 5.2441 18.0812 5.51146C17.9132 5.77882 17.6917 5.99653 17.4167 6.16458V16.5C17.4167 17.0042 17.2372 17.4358 16.8781 17.7948C16.5191 18.1538 16.0875 18.3333 15.5833 18.3333H2.75V18.3333M2.75 6.41667V16.5V16.5V16.5H15.5833V16.5V16.5V6.41667H2.75V6.41667M1.83333 4.58333H16.5V4.58333V4.58333V1.83333V1.83333V1.83333H1.83333V1.83333V1.83333V4.58333V4.58333V4.58333V4.58333M6.41667 11H11.9167V9.16667H6.41667V11V11M9.16667 11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583" fill="#DDE1FF"/></svg></div>
-        <div><b>INVENTA</b><small>ADMIN UKM</small></div>
+      <div class="pa-brand">
+        <div class="pa-brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="6" width="18" height="14" rx="2" stroke="#DDE1FF" stroke-width="2"/>
+            <path d="M7 6V4C7 2.89543 7.89543 2 9 2H15C16.1046 2 17 2.89543 17 4V6" stroke="#DDE1FF" stroke-width="2"/>
+            <line x1="9" y1="11" x2="15" y2="11" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pa-brand-title">INVENTA</div>
+          <div class="pa-brand-sub">ADMIN UKM</div>
+        </div>
       </div>
-      <div class="apv-sec">MANAJEMEN OPERASIONAL</div>
-      <nav class="apv-nav">
-        <a class="apv-link active" href="{{ route('dashboard_admin_ukm') }}" aria-current="page"><span class="l"><svg class="ic " style="width:17px;height:17px" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8.33333 16.6667C7.18056 16.6667 6.09722 16.4479 5.08333 16.0104C4.06944 15.5729 3.1875 14.9792 2.4375 14.2292C1.6875 13.4792 1.09375 12.5972 0.65625 11.5833C0.21875 10.5694 0 9.48611 0 8.33333C0 7.18056 0.21875 6.09722 0.65625 5.08333C1.09375 4.06944 1.6875 3.1875 2.4375 2.4375C3.1875 1.6875 4.06944 1.09375 5.08333 0.65625C6.09722 0.21875 7.18056 0 8.33333 0C9.23611 0 10.0903 0.131944 10.8958 0.395833C11.7014 0.659722 12.4444 1.02778 13.125 1.5L11.9167 2.72917C11.3889 2.39583 10.8264 2.13542 10.2292 1.94792C9.63194 1.76042 9 1.66667 8.33333 1.66667C6.48611 1.66667 4.91319 2.31597 3.61458 3.61458C2.31597 4.91319 1.66667 6.48611 1.66667 8.33333C1.66667 10.1806 2.31597 11.7535 3.61458 13.0521C4.91319 14.3507 6.48611 15 8.33333 15C10.1806 15 11.7535 14.3507 13.0521 13.0521C14.3507 11.7535 15 10.1806 15 8.33333C15 8.08333 14.9861 7.83333 14.9583 7.58333C14.9306 7.33333 14.8889 7.09028 14.8333 6.85417L16.1875 5.5C16.3403 5.94444 16.4583 6.40278 16.5417 6.875C16.625 7.34722 16.6667 7.83333 16.6667 8.33333C16.6667 9.48611 16.4479 10.5694 16.0104 11.5833C15.5729 12.5972 14.9792 13.4792 14.2292 14.2292C13.4792 14.9792 12.5972 15.5729 11.5833 16.0104C10.5694 16.4479 9.48611 16.6667 8.33333 16.6667V16.6667M7.16667 12.1667L3.625 8.625L4.79167 7.45833L7.16667 9.83333L15.5 1.47917L16.6667 2.64583L7.16667 12.1667V12.1667" fill="#DDE1FF"/></svg><span class="tx">Antrian<br>Approval</span></span><span class="apv-badge">3 Pending</span></a>
-        <a class="apv-link" href="{{ route('peminjaman_aktif') }}"><span class="l"><svg class="ic " style="width:15px;height:17px" viewBox="0 0 15 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.66667 16.6667C1.20833 16.6667 0.815972 16.5035 0.489583 16.1771C0.163194 15.8507 0 15.4583 0 15V3.33333C0 2.875 0.163194 2.48264 0.489583 2.15625C0.815972 1.82986 1.20833 1.66667 1.66667 1.66667H5.16667C5.34722 1.16667 5.64931 0.763889 6.07292 0.458333C6.49653 0.152778 6.97222 0 7.5 0C8.02778 0 8.50347 0.152778 8.92708 0.458333C9.35069 0.763889 9.65278 1.16667 9.83333 1.66667H13.3333C13.7917 1.66667 14.184 1.82986 14.5104 2.15625C14.8368 2.48264 15 2.875 15 3.33333V15C15 15.4583 14.8368 15.8507 14.5104 16.1771C14.184 16.5035 13.7917 16.6667 13.3333 16.6667H1.66667V16.6667M1.66667 15H13.3333V15V15V3.33333V3.33333V3.33333H1.66667V3.33333V3.33333V15V15V15V15M3.33333 13.3333H9.16667V11.6667H3.33333V13.3333V13.3333M3.33333 10H11.6667V8.33333H3.33333V10V10M3.33333 6.66667H11.6667V5H3.33333V6.66667V6.66667M7.5 2.70833C7.68056 2.70833 7.82986 2.64931 7.94792 2.53125C8.06597 2.41319 8.125 2.26389 8.125 2.08333C8.125 1.90278 8.06597 1.75347 7.94792 1.63542C7.82986 1.51736 7.68056 1.45833 7.5 1.45833C7.31944 1.45833 7.17014 1.51736 7.05208 1.63542C6.93403 1.75347 6.875 1.90278 6.875 2.08333C6.875 2.26389 6.93403 2.41319 7.05208 2.53125C7.17014 2.64931 7.31944 2.70833 7.5 2.70833V2.70833M1.66667 15V15V15V3.33333V3.33333V3.33333V3.33333V3.33333V3.33333V15V15V15V15V15" fill="#DDE1FF"/></svg><span class="tx">Peminjaman Aktif</span></span></a>
-        <a class="apv-link" href="{{ route('manajemen_inventaris') }}"><span class="l"><svg class="ic " style="width:17px;height:14px" viewBox="0 0 17 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.66667 5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5M1.66667 13.3333C1.20833 13.3333 0.815972 13.1701 0.489583 12.8438C0.163194 12.5174 0 12.125 0 11.6667V1.66667C0 1.20833 0.163194 0.815972 0.489583 0.489583C0.815972 0.163194 1.20833 0 1.66667 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667H1.66667V1.66667V1.66667V11.6667V11.6667V11.6667H3.33333V13.3333H1.66667V13.3333M15 11.6667V5V5V5H11.6667V5V5V11.6667V11.6667V11.6667H15V11.6667V11.6667V11.6667M11.25 13.3333C10.9028 13.3333 10.6076 13.2118 10.3646 12.9688C10.1215 12.7257 10 12.4306 10 12.0833V4.58333C10 4.23611 10.1215 3.94097 10.3646 3.69792C10.6076 3.45486 10.9028 3.33333 11.25 3.33333H15.4167C15.7639 3.33333 16.059 3.45486 16.3021 3.69792C16.5451 3.94097 16.6667 4.23611 16.6667 4.58333V12.0833C16.6667 12.4306 16.5451 12.7257 16.3021 12.9688C16.059 13.2118 15.7639 13.3333 15.4167 13.3333H11.25V13.3333M13.3333 7.08333C13.5139 7.08333 13.6632 7.02083 13.7812 6.89583C13.8993 6.77083 13.9583 6.625 13.9583 6.45833C13.9583 6.27778 13.8993 6.12847 13.7812 6.01042C13.6632 5.89236 13.5139 5.83333 13.3333 5.83333C13.1667 5.83333 13.0208 5.89236 12.8958 6.01042C12.7708 6.12847 12.7083 6.27778 12.7083 6.45833C12.7083 6.625 12.7708 6.77083 12.8958 6.89583C13.0208 7.02083 13.1667 7.08333 13.3333 7.08333V7.08333M5.41667 13.3333L5 11.875C4.73611 11.6389 4.53125 11.3611 4.38542 11.0417C4.23958 10.7222 4.16667 10.375 4.16667 10C4.16667 9.625 4.23958 9.27778 4.38542 8.95833C4.53125 8.63889 4.73611 8.36111 5 8.125L5.41667 6.66667H7.91667L8.33333 8.125C8.59722 8.36111 8.80208 8.63889 8.94792 8.95833C9.09375 9.27778 9.16667 9.625 9.16667 10C9.16667 10.375 9.09375 10.7222 8.94792 11.0417C8.80208 11.3611 8.59722 11.6389 8.33333 11.875L7.91667 13.3333H5.41667V13.3333M6.66667 11.25C7.02778 11.25 7.32639 11.1285 7.5625 10.8854C7.79861 10.6424 7.91667 10.3472 7.91667 10C7.91667 9.65278 7.79167 9.35764 7.54167 9.11458C7.29167 8.87153 7 8.75 6.66667 8.75C6.33333 8.75 6.04167 8.86806 5.79167 9.10417C5.54167 9.34028 5.41667 9.63889 5.41667 10C5.41667 10.3611 5.53472 10.6597 5.77083 10.8958C6.00694 11.1319 6.30556 11.25 6.66667 11.25V11.25M13.3333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="white"/></svg><span class="tx">Manajemen Inventaris</span></span></a>
-        <div class="apv-divider"></div>
-        <div class="apv-sec" style="padding-left:12px;padding-right:12px">ORGANISASI</div>
-        <a class="apv-link" href="{{ route('profil_ukm') }}"><span class="l"><svg class="ic " style="width:15px;height:15px" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.66667 15V10H8.33333V11.6667H15V13.3333H8.33333V15H6.66667V15M0 13.3333V11.6667H5V13.3333H0V13.3333M3.33333 10V8.33333H0V6.66667H3.33333V5H5V10H3.33333V10M6.66667 8.33333V6.66667H15V8.33333H6.66667V8.33333M10 5V0H11.6667V1.66667H15V3.33333H11.6667V5H10V5M0 3.33333V1.66667H8.33333V3.33333H0V3.33333" fill="#DDE1FF"/></svg><span class="tx">Profil UKM &amp; Pengaturan</span></span></a>
-      </nav>
+      <div class="pa-menu-group">
+        <div class="pa-menu-label">MENU UTAMA</div>
+        
+        <a href="{{ route('dashboard_admin_ukm') }}" class="pa-nav-link {{ request()->routeIs('dashboard_admin_ukm') ? 'active' : '' }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <div>Antrian<br/>Approval</div>
+        </a>
+        <a href="{{ route('manajemen_inventaris') }}" class="pa-nav-link {{ request()->routeIs('manajemen_inventaris', 'form_tambah_barang') ? 'active' : '' }}">
+          <svg width="16" height="13" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <div>Manajemen<br/>Inventaris</div>
+        </a>
+        <div style="height:1px; background:#1E40AF; margin: 8px 0;"></div>
+        <a href="{{ route('profil_ukm') }}" class="pa-nav-link {{ request()->routeIs('profil_ukm', 'edit_profile') ? 'active' : '' }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <div>Profil UKM & Pengaturan</div>
+        </a>
+      </div>
     </div>
-    <div class="apv-user">
-      <div class="apv-user-in">
-        <div class="apv-user-av">SA</div>
-        <div class="t"><b>Admin UKM</b><span><span class="dot" style="background:#6FFBBE"></span>Aktif</span></div>
-        <a href="{{ url('/') }}" style="padding:4px;display:flex" aria-label="Keluar"><svg class="ic " style="width:14px;height:14px" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.5 13.5C1.0875 13.5 0.734375 13.3531 0.440625 13.0594C0.146875 12.7656 0 12.4125 0 12V1.5C0 1.0875 0.146875 0.734375 0.440625 0.440625C0.734375 0.146875 1.0875 0 1.5 0H6.75V1.5H1.5V1.5V1.5V12V12V12H6.75V13.5H1.5V13.5M9.75 10.5L8.71875 9.4125L10.6313 7.5H4.5V6H10.6313L8.71875 4.0875L9.75 3L13.5 6.75L9.75 10.5V10.5" fill="#B8C4FF"/></svg></a>
+    <div class="pa-user-brief">
+      <div class="pa-user-brief-inner">
+        <div class="pa-avatar-sm">SA</div>
+        <div style="flex:1;">
+          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
+            <span style="width:6px; height:6px; background:var(--pa-green-accent); border-radius:12px;"></span> Aktif
+          </div>
+        </div>
+        <button type="button" class="pa-logout-btn" onclick="openLogoutModal()" title="Keluar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
       </div>
     </div>
   </aside>
-  <div class="apv-scrim" id="apvScrim"></div>
 
-  <div class="apv-content">
-    <header class="apv-header">
-      <button class="apv-burger" id="apvBurger" type="button" aria-label="Buka menu">
-        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div class="apv-ukm"><svg class="ic " style="width:15px;height:14px" viewBox="0 0 15 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.5 10.875C8.4375 10.875 9.23438 10.5469 9.89062 9.89062C10.5469 9.23438 10.875 8.4375 10.875 7.5C10.875 6.5625 10.5469 5.76562 9.89062 5.10938C9.23438 4.45312 8.4375 4.125 7.5 4.125C6.5625 4.125 5.76562 4.45312 5.10938 5.10938C4.45312 5.76562 4.125 6.5625 4.125 7.5C4.125 8.4375 4.45312 9.23438 5.10938 9.89062C5.76562 10.5469 6.5625 10.875 7.5 10.875ZM7.5 9.375C6.975 9.375 6.53125 9.19375 6.16875 8.83125C5.80625 8.46875 5.625 8.025 5.625 7.5C5.625 6.975 5.80625 6.53125 6.16875 6.16875C6.53125 5.80625 6.975 5.625 7.5 5.625C8.025 5.625 8.46875 5.80625 8.83125 6.16875C9.19375 6.53125 9.375 6.975 9.375 7.5C9.375 8.025 9.19375 8.46875 8.83125 8.83125C8.46875 9.19375 8.025 9.375 7.5 9.375ZM1.5 13.5C1.0875 13.5 0.734375 13.3531 0.440625 13.0594C0.146875 12.7656 0 12.4125 0 12V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H3.8625L5.25 0H9.75L11.1375 1.5H13.5C13.9125 1.5 14.2656 1.64687 14.5594 1.94062C14.8531 2.23438 15 2.5875 15 3V12C15 12.4125 14.8531 12.7656 14.5594 13.0594C14.2656 13.3531 13.9125 13.5 13.5 13.5H1.5ZM1.5 12H13.5V3H10.4625L9.09375 1.5H5.90625L4.5375 3H1.5V12Z" fill="#00288E"/></svg><span>UKM Fotografi &amp; Videografi</span><svg class="ic " style="width:8px;height:5px" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4.93333L0 0.933333L0.933333 0L4 3.06667L7.06667 0L8 0.933333L4 4.93333Z" fill="#444653"/></svg></div>
-      <span class="apv-hsep"></span>
-      <div class="apv-hsearch"><svg class="ic " style="width:14px;height:14px" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.45 13.5L7.725 8.775C7.35 9.075 6.91875 9.3125 6.43125 9.4875C5.94375 9.6625 5.425 9.75 4.875 9.75C3.5125 9.75 2.35938 9.27813 1.41562 8.33438C0.471875 7.39063 0 6.2375 0 4.875C0 3.5125 0.471875 2.35938 1.41562 1.41562C2.35938 0.471875 3.5125 0 4.875 0C6.2375 0 7.39063 0.471875 8.33438 1.41562C9.27813 2.35938 9.75 3.5125 9.75 4.875C9.75 5.425 9.6625 5.94375 9.4875 6.43125C9.3125 6.91875 9.075 7.35 8.775 7.725L13.5 12.45L12.45 13.5ZM4.875 8.25C5.8125 8.25 6.60938 7.92188 7.26562 7.26562C7.92188 6.60938 8.25 5.8125 8.25 4.875C8.25 3.9375 7.92188 3.14062 7.26562 2.48438C6.60938 1.82812 5.8125 1.5 4.875 1.5C3.9375 1.5 3.14062 1.82812 2.48438 2.48438C1.82812 3.14062 1.5 3.9375 1.5 4.875C1.5 5.8125 1.82812 6.60938 2.48438 7.26562C3.14062 7.92188 3.9375 8.25 4.875 8.25Z" fill="#444653"/></svg><span>Cari nomor permohonan, aset...</span></div>
-      <div class="apv-hright">
-        <div class="apv-term"><svg class="ic " style="width:15px;height:12px" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.33333 12L2.66667 9.46667V5.46667L0 4L7.33333 0L14.6667 4V9.33333H13.3333V4.73333L12 5.46667V9.46667L7.33333 12V12M7.33333 6.46667L11.9 4L7.33333 1.53333L2.76667 4L7.33333 6.46667V6.46667M7.33333 10.4833L10.6667 8.68333V6.16667L7.33333 8L4 6.16667V8.68333L7.33333 10.4833V10.4833M7.33333 6.46667V6.46667V6.46667V6.46667V6.46667V6.46667M7.33333 7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667M7.33333 7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667V7.96667" fill="#444653"/></svg>2026/2027 Gasal</div>
-        <div class="apv-bell"><svg class="ic " style="width:14px;height:17px" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 14.1667V12.5H1.66667V6.66667C1.66667 5.51389 2.01389 4.48958 2.70833 3.59375C3.40278 2.69792 4.30556 2.11111 5.41667 1.83333V1.25C5.41667 0.902778 5.53819 0.607639 5.78125 0.364583C6.02431 0.121528 6.31944 0 6.66667 0C7.01389 0 7.30903 0.121528 7.55208 0.364583C7.79514 0.607639 7.91667 0.902778 7.91667 1.25V1.83333C9.02778 2.11111 9.93056 2.69792 10.625 3.59375C11.3194 4.48958 11.6667 5.51389 11.6667 6.66667V12.5H13.3333V14.1667H0ZM6.66667 16.6667C6.20833 16.6667 5.81597 16.5035 5.48958 16.1771C5.16319 15.8507 5 15.4583 5 15H8.33333C8.33333 15.4583 8.17014 15.8507 7.84375 16.1771C7.51736 16.5035 7.125 16.6667 6.66667 16.6667ZM3.33333 12.5H10V6.66667C10 5.75 9.67361 4.96528 9.02083 4.3125C8.36806 3.65972 7.58333 3.33333 6.66667 3.33333C5.75 3.33333 4.96528 3.65972 4.3125 4.3125C3.65972 4.96528 3.33333 5.75 3.33333 6.66667V12.5Z" fill="#444653"/></svg><span class="ic d"><svg class="ic " style="width:8px;height:8px" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="8" height="8" rx="4" fill="#9D4300"/></svg></span></div>
-        <div class="apv-me">
-          <div class="t"><b>Achmad Hanafi</b><span>Admin UKM</span></div>
-          <div class="av"><svg class="ic " style="width:12px;height:12px" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 6C5.175 6 4.46875 5.70625 3.88125 5.11875C3.29375 4.53125 3 3.825 3 3C3 2.175 3.29375 1.46875 3.88125 0.88125C4.46875 0.29375 5.175 0 6 0C6.825 0 7.53125 0.29375 8.11875 0.88125C8.70625 1.46875 9 2.175 9 3C9 3.825 8.70625 4.53125 8.11875 5.11875C7.53125 5.70625 6.825 6 6 6ZM0 12V9.9C0 9.475 0.109375 9.08437 0.328125 8.72812C0.546875 8.37187 0.8375 8.1 1.2 7.9125C1.975 7.525 2.7625 7.23438 3.5625 7.04063C4.3625 6.84688 5.175 6.75 6 6.75C6.825 6.75 7.6375 6.84688 8.4375 7.04063C9.2375 7.23438 10.025 7.525 10.8 7.9125C11.1625 8.1 11.4531 8.37187 11.6719 8.72812C11.8906 9.08437 12 9.475 12 9.9V12H0ZM1.5 10.5H10.5V9.9C10.5 9.7625 10.4656 9.6375 10.3969 9.525C10.3281 9.4125 10.2375 9.325 10.125 9.2625C9.45 8.925 8.76875 8.67188 8.08125 8.50313C7.39375 8.33438 6.7 8.25 6 8.25C5.3 8.25 4.60625 8.33438 3.91875 8.50313C3.23125 8.67188 2.55 8.925 1.875 9.2625C1.7625 9.325 1.67188 9.4125 1.60312 9.525C1.53437 9.6375 1.5 9.7625 1.5 9.9V10.5ZM6 4.5C6.4125 4.5 6.76562 4.35312 7.05937 4.05937C7.35312 3.76562 7.5 3.4125 7.5 3C7.5 2.5875 7.35312 2.23438 7.05937 1.94062C6.76562 1.64687 6.4125 1.5 6 1.5C5.5875 1.5 5.23438 1.64687 4.94063 1.94062C4.64688 2.23438 4.5 2.5875 4.5 3C4.5 3.4125 4.64688 3.76562 4.94063 4.05937C5.23438 4.35312 5.5875 4.5 6 4.5Z" fill="white"/></svg></div>
+  <!-- MAIN WRAPPER -->
+  <div class="pa-wrapper">
+    <!-- TOP HEADER BAR -->
+    <header class="pa-header">
+      <div class="pa-search">
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Cari nomor permohonan, aset...">
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="text-align:right;">
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
       </div>
     </header>
 
-    <main class="apv-main">
-      <section class="apv-title">
-        <div class="l">
-          <h1>Antrian Approval Peminjaman</h1>
-          <p>Kelola permintaan peminjaman alat inventaris UKM Fotografi dari mahasiswa.</p>
-        </div>
-        <div class="apv-actions">
-          <button class="apv-btn sec" type="button"><svg class="ic " style="width:12px;height:12px" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 9L2.25 5.25L3.3 4.1625L5.25 6.1125V0H6.75V6.1125L8.7 4.1625L9.75 5.25L6 9ZM1.5 12C1.0875 12 0.734375 11.8531 0.440625 11.5594C0.146875 11.2656 0 10.9125 0 10.5V8.25H1.5V10.5H10.5V8.25H12V10.5C12 10.9125 11.8531 11.2656 11.5594 11.5594C11.2656 11.8531 10.9125 12 10.5 12H1.5Z" fill="#131B2E"/></svg>Ekspor Rekap Permohonan</button>
-          <button class="apv-btn pri" type="button"><svg class="ic " style="width:17px;height:17px" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 4.16667V0H4.16667V1.66667H1.66667V4.16667H0ZM0 16.6667V12.5H1.66667V15H4.16667V16.6667H0ZM12.5 16.6667V15H15V12.5H16.6667V16.6667H12.5ZM15 4.16667V1.66667H12.5V0H16.6667V4.16667H15ZM12.9167 12.9167H14.1667V14.1667H12.9167V12.9167ZM12.9167 10.4167H14.1667V11.6667H12.9167V10.4167ZM11.6667 11.6667H12.9167V12.9167H11.6667V11.6667ZM10.4167 12.9167H11.6667V14.1667H10.4167V12.9167ZM9.16667 11.6667H10.4167V12.9167H9.16667V11.6667ZM11.6667 9.16667H12.9167V10.4167H11.6667V9.16667ZM10.4167 10.4167H11.6667V11.6667H10.4167V10.4167ZM9.16667 9.16667H10.4167V10.4167H9.16667V9.16667ZM14.1667 2.5V7.5H9.16667V2.5H14.1667ZM7.5 9.16667V14.1667H2.5V9.16667H7.5ZM7.5 2.5V7.5H2.5V2.5H7.5ZM6.25 12.9167V10.4167H3.75V12.9167H6.25ZM6.25 6.25V3.75H3.75V6.25H6.25ZM12.9167 6.25V3.75H10.4167V6.25H12.9167Z" fill="white"/></svg>Scan QR Pengambilan/Kembali</button>
-        </div>
-      </section>
+    <!-- CONTENT BODY -->
+    <div class="pa-content">
+      <h1 class="pa-page-title">Antrian Approval Peminjaman</h1>
 
-      <section class="apv-metrics">
-      <div class="apv-metric" style="--tint:#FFDBCA">
-        <div class="top"><span class="lb">Menunggu Persetujuan</span><span class="ibox" style="background:#FFDBCA"><svg class="ic " style="width:16px;height:18px" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11.6667 17.5C10.5139 17.5 9.53125 17.0938 8.71875 16.2812C7.90625 15.4688 7.5 14.4861 7.5 13.3333C7.5 12.1806 7.90625 11.1979 8.71875 10.3854C9.53125 9.57292 10.5139 9.16667 11.6667 9.16667C12.8194 9.16667 13.8021 9.57292 14.6146 10.3854C15.4271 11.1979 15.8333 12.1806 15.8333 13.3333C15.8333 14.4861 15.4271 15.4688 14.6146 16.2812C13.8021 17.0938 12.8194 17.5 11.6667 17.5ZM13.0625 15.3125L13.6458 14.7292L12.0833 13.1667V10.8333H11.25V13.5L13.0625 15.3125ZM1.66667 16.6667C1.20833 16.6667 0.815972 16.5035 0.489583 16.1771C0.163194 15.8507 0 15.4583 0 15V3.33333C0 2.875 0.163194 2.48264 0.489583 2.15625C0.815972 1.82986 1.20833 1.66667 1.66667 1.66667H5.14583C5.29861 1.18056 5.59722 0.78125 6.04167 0.46875C6.48611 0.15625 6.97222 0 7.5 0C8.05556 0 8.55208 0.15625 8.98958 0.46875C9.42708 0.78125 9.72222 1.18056 9.875 1.66667H13.3333C13.7917 1.66667 14.184 1.82986 14.5104 2.15625C14.8368 2.48264 15 2.875 15 3.33333V8.54167C14.75 8.36111 14.4861 8.20833 14.2083 8.08333C13.9306 7.95833 13.6389 7.84722 13.3333 7.75V3.33333H11.6667V5.83333H3.33333V3.33333H1.66667V15H6.08333C6.18056 15.3056 6.29167 15.5972 6.41667 15.875C6.54167 16.1528 6.69444 16.4167 6.875 16.6667H1.66667ZM7.5 3.33333C7.73611 3.33333 7.93403 3.25347 8.09375 3.09375C8.25347 2.93403 8.33333 2.73611 8.33333 2.5C8.33333 2.26389 8.25347 2.06597 8.09375 1.90625C7.93403 1.74653 7.73611 1.66667 7.5 1.66667C7.26389 1.66667 7.06597 1.74653 6.90625 1.90625C6.74653 2.06597 6.66667 2.26389 6.66667 2.5C6.66667 2.73611 6.74653 2.93403 6.90625 3.09375C7.06597 3.25347 7.26389 3.33333 7.5 3.33333Z" fill="#783200"/></svg></span></div>
-        <div>
-          <div class="num"><b style="color:var(--ink)">3</b></div>
-          <div class="sub" style="color:#9D4300"><span class="dot" style="background:#9D4300"></span><span>2 butuh konfirmasi segera hari ini</span></div>
+      <!-- 4 KARTU STATISTIK -->
+      <div class="pa-stats-grid">
+        <div class="pa-stat-card">
+          <div class="pa-stat-info">
+            <span class="pa-stat-label">Approval Peminjaman</span>
+            <div class="pa-stat-value" style="color:#9D4300;">3 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
+          </div>
+          <div class="pa-stat-icon-box" style="background: #FFECD6;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9D4300" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+        </div>
+
+        <div class="pa-stat-card">
+          <div class="pa-stat-info">
+            <span class="pa-stat-label">Sedang Dipinjam</span>
+            <div class="pa-stat-value" style="color:var(--pa-primary);">14 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
+          </div>
+          <div class="pa-stat-icon-box" style="background: #E2E7FF;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+        </div>
+
+        <div class="pa-stat-card">
+          <div class="pa-stat-info">
+            <span class="pa-stat-label">Approval Pengembalian</span>
+            <div class="pa-stat-value" style="color:var(--pa-green-dark);">4 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
+          </div>
+          <div class="pa-stat-icon-box" style="background: rgba(0, 86, 58, 0.12);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003D27" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+        </div>
+
+        <div class="pa-stat-card">
+          <div class="pa-stat-info">
+            <span class="pa-stat-label">Pengembalian Terlambat</span>
+            <div class="pa-stat-value" style="color:var(--pa-red-btn);">1 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
+          </div>
+          <div class="pa-stat-icon-box" style="background: #FFDAD6;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
         </div>
       </div>
-      <div class="apv-metric" style="--tint:#E2E7FF">
-        <div class="top"><span class="lb">Sedang Berjalan / Dipinjam</span><span class="ibox" style="background:#E2E7FF"><svg class="ic " style="width:17px;height:15px" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.16667 15L0 10.8333L4.16667 6.66667L5.35417 7.83333L3.1875 10H15.8333V11.6667H3.1875L5.35417 13.8333L4.16667 15ZM12.5 8.33333L11.3125 7.16667L13.4792 5H0.833333V3.33333H13.4792L11.3125 1.16667L12.5 0L16.6667 4.16667L12.5 8.33333Z" fill="#00288E"/></svg></span></div>
-        <div>
-          <div class="num"><b style="color:var(--ink)">14</b></div>
-          <div class="sub" style="color:var(--muted)"><svg class="ic " style="width:12px;height:12px" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5.01667 8.51667L9.12917 4.40417L8.3125 3.5875L5.01667 6.88333L3.35417 5.22083L2.5375 6.0375L5.01667 8.51667ZM5.83333 11.6667C5.02639 11.6667 4.26806 11.5135 3.55833 11.2073C2.84861 10.901 2.23125 10.4854 1.70625 9.96042C1.18125 9.43542 0.765625 8.81806 0.459375 8.10833C0.153125 7.39861 0 6.64028 0 5.83333C0 5.02639 0.153125 4.26806 0.459375 3.55833C0.765625 2.84861 1.18125 2.23125 1.70625 1.70625C2.23125 1.18125 2.84861 0.765625 3.55833 0.459375C4.26806 0.153125 5.02639 0 5.83333 0C6.64028 0 7.39861 0.153125 8.10833 0.459375C8.81806 0.765625 9.43542 1.18125 9.96042 1.70625C10.4854 2.23125 10.901 2.84861 11.2073 3.55833C11.5135 4.26806 11.6667 5.02639 11.6667 5.83333C11.6667 6.64028 11.5135 7.39861 11.2073 8.10833C10.901 8.81806 10.4854 9.43542 9.96042 9.96042C9.43542 10.4854 8.81806 10.901 8.10833 11.2073C7.39861 11.5135 6.64028 11.6667 5.83333 11.6667ZM5.83333 10.5C7.13611 10.5 8.23958 10.0479 9.14375 9.14375C10.0479 8.23958 10.5 7.13611 10.5 5.83333C10.5 4.53056 10.0479 3.42708 9.14375 2.52292C8.23958 1.61875 7.13611 1.16667 5.83333 1.16667C4.53056 1.16667 3.42708 1.61875 2.52292 2.52292C1.61875 3.42708 1.16667 4.53056 1.16667 5.83333C1.16667 7.13611 1.61875 8.23958 2.52292 9.14375C3.42708 10.0479 4.53056 10.5 5.83333 10.5Z" fill="#003D27"/></svg><span>Semua sesuai jadwal sirkulasi</span></div>
+
+      <!-- TAB FILTER -->
+      <div class="pa-filter-tabs">
+        <button type="button" class="pa-tab-btn active">Semua Antrian <span class="pa-tab-badge">7</span></button>
+        <button type="button" class="pa-tab-btn">Proses / Sewa <span class="pa-tab-badge">3</span></button>
+        <button type="button" class="pa-tab-btn">Pengembalian <span class="pa-tab-badge">3</span></button>
+        <button type="button" class="pa-tab-btn">Belum Kembali <span class="pa-tab-badge" style="background:#FFDAD6; color:#BA1A1A;">1</span></button>
+      </div>
+
+      <!-- TOOLBAR SEARCH & DROPDOWN FILTER -->
+      <div class="pa-filter-bar">
+        <div class="pa-search-input-wrap">
+          <div class="pa-search-icon-pos">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <input type="text" placeholder="Cari nama peminjam, NIM, atau nama alat...">
+        </div>
+        <div class="pa-select-group">
+          <button type="button" class="pa-select-filter" style="display:flex; align-items:center; gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Rentang: 26 - 30 Sep 2024 ▾
+          </button>
+          <select class="pa-select-filter">
+            <option value="">Semua Kategori (Kamera, Lensa, Tripod)</option>
+            <option value="kamera">Kamera</option>
+            <option value="lensa">Lensa</option>
+            <option value="tripod">Tripod</option>
+          </select>
+          <button type="button" class="pa-btn-icon-only" title="Filter Tambahan">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
         </div>
       </div>
-      <div class="apv-metric" style="--tint:#6FFBBE">
-        <div class="top"><span class="lb">Jadwal Kembali Hari Ini</span><span class="ibox" style="background:#6FFBBE"><svg class="ic " style="width:15px;height:17px" viewBox="0 0 15 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.33333 12.5417L12.2083 6.66667L11.0417 5.5L6.33333 10.2083L3.95833 7.83333L2.79167 9L6.33333 12.5417ZM1.66667 16.6667C1.20833 16.6667 0.815972 16.5035 0.489583 16.1771C0.163194 15.8507 0 15.4583 0 15V3.33333C0 2.875 0.163194 2.48264 0.489583 2.15625C0.815972 1.82986 1.20833 1.66667 1.66667 1.66667H5.16667C5.34722 1.16667 5.64931 0.763889 6.07292 0.458333C6.49653 0.152778 6.97222 0 7.5 0C8.02778 0 8.50347 0.152778 8.92708 0.458333C9.35069 0.763889 9.65278 1.16667 9.83333 1.66667H13.3333C13.7917 1.66667 14.184 1.82986 14.5104 2.15625C14.8368 2.48264 15 2.875 15 3.33333V15C15 15.4583 14.8368 15.8507 14.5104 16.1771C14.184 16.5035 13.7917 16.6667 13.3333 16.6667H1.66667ZM1.66667 15H13.3333V3.33333H1.66667V15ZM7.5 2.70833C7.68056 2.70833 7.82986 2.64931 7.94792 2.53125C8.06597 2.41319 8.125 2.26389 8.125 2.08333C8.125 1.90278 8.06597 1.75347 7.94792 1.63542C7.82986 1.51736 7.68056 1.45833 7.5 1.45833C7.31944 1.45833 7.17014 1.51736 7.05208 1.63542C6.93403 1.75347 6.875 1.90278 6.875 2.08333C6.875 2.26389 6.93403 2.41319 7.05208 2.53125C7.17014 2.64931 7.31944 2.70833 7.5 2.70833ZM1.66667 15V3.33333V15Z" fill="#002113"/></svg></span></div>
-        <div>
-          <div class="num"><b style="color:var(--ink)">4</b></div>
-          <div class="sub" style="color:#00563A"><svg class="ic " style="width:12px;height:12px" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.75833 8.575L8.575 7.75833L6.41667 5.6V2.91667H5.25V6.06667L7.75833 8.575ZM5.83333 11.6667C5.02639 11.6667 4.26806 11.5135 3.55833 11.2073C2.84861 10.901 2.23125 10.4854 1.70625 9.96042C1.18125 9.43542 0.765625 8.81806 0.459375 8.10833C0.153125 7.39861 0 6.64028 0 5.83333C0 5.02639 0.153125 4.26806 0.459375 3.55833C0.765625 2.84861 1.18125 2.23125 1.70625 1.70625C2.23125 1.18125 2.84861 0.765625 3.55833 0.459375C4.26806 0.153125 5.02639 0 5.83333 0C6.64028 0 7.39861 0.153125 8.10833 0.459375C8.81806 0.765625 9.43542 1.18125 9.96042 1.70625C10.4854 2.23125 10.901 2.84861 11.2073 3.55833C11.5135 4.26806 11.6667 5.02639 11.6667 5.83333C11.6667 6.64028 11.5135 7.39861 11.2073 8.10833C10.901 8.81806 10.4854 9.43542 9.96042 9.96042C9.43542 10.4854 8.81806 10.901 8.10833 11.2073C7.39861 11.5135 6.64028 11.6667 5.83333 11.6667ZM5.83333 10.5C7.12639 10.5 8.22743 10.0455 9.13646 9.13646C10.0455 8.22743 10.5 7.12639 10.5 5.83333C10.5 4.54028 10.0455 3.43924 9.13646 2.53021C8.22743 1.62118 7.12639 1.16667 5.83333 1.16667C4.54028 1.16667 3.43924 1.62118 2.53021 2.53021C1.62118 3.43924 1.16667 4.54028 1.16667 5.83333C1.16667 7.12639 1.62118 8.22743 2.53021 9.13646C3.43924 10.0455 4.54028 10.5 5.83333 10.5Z" fill="#00563A"/></svg><span>Tenggat waktu pukul 17:00 WIB</span></div>
-        </div>
-      </div>
-      <div class="apv-metric" style="--tint:#FFDAD6">
-        <div class="top"><span class="lb">Pengembalian Terlambat</span><span class="ibox" style="background:#FFDAD6"><svg class="ic " style="width:19px;height:16px" viewBox="0 0 19 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 15.8333L9.16667 0L18.3333 15.8333H0ZM2.875 14.1667H15.4583L9.16667 3.33333L2.875 14.1667ZM9.16667 13.3333C9.40278 13.3333 9.60069 13.2535 9.76042 13.0938C9.92014 12.934 10 12.7361 10 12.5C10 12.2639 9.92014 12.066 9.76042 11.9062C9.60069 11.7465 9.40278 11.6667 9.16667 11.6667C8.93056 11.6667 8.73264 11.7465 8.57292 11.9062C8.41319 12.066 8.33333 12.2639 8.33333 12.5C8.33333 12.7361 8.41319 12.934 8.57292 13.0938C8.73264 13.2535 8.93056 13.3333 9.16667 13.3333ZM8.33333 10.8333H10V6.66667H8.33333V10.8333Z" fill="#93000A"/></svg></span></div>
-        <div>
-          <div class="num"><b style="color:#BA1A1A">1</b></div>
-          <div class="sub" style="color:#BA1A1A"><span class="dot" style="background:#BA1A1A"></span><span>Sanksi aktif</span></div>
-        </div>
-      </div>
-      </section>
 
-      <section class="apv-toolbar">
-        <div class="apv-tabs">
-          <button class="apv-tab on" type="button">Semua Antrian<i>7</i></button><button class="apv-tab " type="button">Pinjam / Sewa<i>3</i></button><button class="apv-tab " type="button">Pengembalian<i>3</i></button><button class="apv-tab red" type="button">Belum Kembali<i>1</i></button>
-        </div>
-        <div class="apv-filter">
-          <div class="apv-search"><svg class="ic " style="width:14px;height:14px" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.45 13.5L7.725 8.775C7.35 9.075 6.91875 9.3125 6.43125 9.4875C5.94375 9.6625 5.425 9.75 4.875 9.75C3.5125 9.75 2.35938 9.27813 1.41562 8.33438C0.471875 7.39063 0 6.2375 0 4.875C0 3.5125 0.471875 2.35938 1.41562 1.41562C2.35938 0.471875 3.5125 0 4.875 0C6.2375 0 7.39063 0.471875 8.33438 1.41562C9.27813 2.35938 9.75 3.5125 9.75 4.875C9.75 5.425 9.6625 5.94375 9.4875 6.43125C9.3125 6.91875 9.075 7.35 8.775 7.725L13.5 12.45L12.45 13.5ZM4.875 8.25C5.8125 8.25 6.60938 7.92188 7.26562 7.26562C7.92188 6.60938 8.25 5.8125 8.25 4.875C8.25 3.9375 7.92188 3.14062 7.26562 2.48438C6.60938 1.82812 5.8125 1.5 4.875 1.5C3.9375 1.5 3.14062 1.82812 2.48438 2.48438C1.82812 3.14062 1.5 3.9375 1.5 4.875C1.5 5.8125 1.82812 6.60938 2.48438 7.26562C3.14062 7.92188 3.9375 8.25 4.875 8.25Z" fill="#444653"/></svg><span>Cari nama peminjam, NIM, atau nama alat...</span></div>
-          <div class="apv-dd"><svg class="ic " style="width:12px;height:14px" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.33333 13.3333C0.966667 13.3333 0.652778 13.2028 0.391667 12.9417C0.130556 12.6806 0 12.3667 0 12V2.66667C0 2.3 0.130556 1.98611 0.391667 1.725C0.652778 1.46389 0.966667 1.33333 1.33333 1.33333H2V0H3.33333V1.33333H8.66667V0H10V1.33333H10.6667C11.0333 1.33333 11.3472 1.46389 11.6083 1.725C11.8694 1.98611 12 2.3 12 2.66667V12C12 12.3667 11.8694 12.6806 11.6083 12.9417C11.3472 13.2028 11.0333 13.3333 10.6667 13.3333H1.33333ZM1.33333 12H10.6667V5.33333H1.33333V12ZM1.33333 4H10.6667V2.66667H1.33333V4ZM1.33333 4V2.66667V4ZM6 8C5.81111 8 5.65278 7.93611 5.525 7.80833C5.39722 7.68056 5.33333 7.52222 5.33333 7.33333C5.33333 7.14444 5.39722 6.98611 5.525 6.85833C5.65278 6.73056 5.81111 6.66667 6 6.66667C6.18889 6.66667 6.34722 6.73056 6.475 6.85833C6.60278 6.98611 6.66667 7.14444 6.66667 7.33333C6.66667 7.52222 6.60278 7.68056 6.475 7.80833C6.34722 7.93611 6.18889 8 6 8ZM3.33333 8C3.14444 8 2.98611 7.93611 2.85833 7.80833C2.73056 7.68056 2.66667 7.52222 2.66667 7.33333C2.66667 7.14444 2.73056 6.98611 2.85833 6.85833C2.98611 6.73056 3.14444 6.66667 3.33333 6.66667C3.52222 6.66667 3.68056 6.73056 3.80833 6.85833C3.93611 6.98611 4 7.14444 4 7.33333C4 7.52222 3.93611 7.68056 3.80833 7.80833C3.68056 7.93611 3.52222 8 3.33333 8ZM8.66667 8C8.47778 8 8.31944 7.93611 8.19167 7.80833C8.06389 7.68056 8 7.52222 8 7.33333C8 7.14444 8.06389 6.98611 8.19167 6.85833C8.31944 6.73056 8.47778 6.66667 8.66667 6.66667C8.85556 6.66667 9.01389 6.73056 9.14167 6.85833C9.26944 6.98611 9.33333 7.14444 9.33333 7.33333C9.33333 7.52222 9.26944 7.68056 9.14167 7.80833C9.01389 7.93611 8.85556 8 8.66667 8ZM6 10.6667C5.81111 10.6667 5.65278 10.6028 5.525 10.475C5.39722 10.3472 5.33333 10.1889 5.33333 10C5.33333 9.81111 5.39722 9.65278 5.525 9.525C5.65278 9.39722 5.81111 9.33333 6 9.33333C6.18889 9.33333 6.34722 9.39722 6.475 9.525C6.60278 9.65278 6.66667 9.81111 6.66667 10C6.66667 10.1889 6.60278 10.3472 6.475 10.475C6.34722 10.6028 6.18889 10.6667 6 10.6667ZM3.33333 10.6667C3.14444 10.6667 2.98611 10.6028 2.85833 10.475C2.73056 10.3472 2.66667 10.1889 2.66667 10C2.66667 9.81111 2.73056 9.65278 2.85833 9.525C2.98611 9.39722 3.14444 9.33333 3.33333 9.33333C3.52222 9.33333 3.68056 9.39722 3.80833 9.525C3.93611 9.65278 4 9.81111 4 10C4 10.1889 3.93611 10.3472 3.80833 10.475C3.68056 10.6028 3.52222 10.6667 3.33333 10.6667ZM8.66667 10.6667C8.47778 10.6667 8.31944 10.6028 8.19167 10.475C8.06389 10.3472 8 10.1889 8 10C8 9.81111 8.06389 9.65278 8.19167 9.525C8.31944 9.39722 8.47778 9.33333 8.66667 9.33333C8.85556 9.33333 9.01389 9.39722 9.14167 9.525C9.26944 9.65278 9.33333 9.81111 9.33333 10C9.33333 10.1889 9.26944 10.3472 9.14167 10.475C9.01389 10.6028 8.85556 10.6667 8.66667 10.6667Z" fill="#00288E"/></svg>Rentang: 26 - 30 Sep 2024<svg class="ic " style="width:8px;height:5px" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4.93333L0 0.933333L0.933333 0L4 3.06667L7.06667 0L8 0.933333L4 4.93333Z" fill="#444653"/></svg></div>
-          <div class="apv-dd"><svg class="ic " style="width:13px;height:14px" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.33333 6L6 0L9.66667 6H2.33333ZM9.66667 13.3333C8.83333 13.3333 8.125 13.0417 7.54167 12.4583C6.95833 11.875 6.66667 11.1667 6.66667 10.3333C6.66667 9.5 6.95833 8.79167 7.54167 8.20833C8.125 7.625 8.83333 7.33333 9.66667 7.33333C10.5 7.33333 11.2083 7.625 11.7917 8.20833C12.375 8.79167 12.6667 9.5 12.6667 10.3333C12.6667 11.1667 12.375 11.875 11.7917 12.4583C11.2083 13.0417 10.5 13.3333 9.66667 13.3333ZM0 13V7.66667H5.33333V13H0ZM9.66667 12C10.1333 12 10.5278 11.8389 10.85 11.5167C11.1722 11.1944 11.3333 10.8 11.3333 10.3333C11.3333 9.86667 11.1722 9.47222 10.85 9.15C10.5278 8.82778 10.1333 8.66667 9.66667 8.66667C9.2 8.66667 8.80556 8.82778 8.48333 9.15C8.16111 9.47222 8 9.86667 8 10.3333C8 10.8 8.16111 11.1944 8.48333 11.5167C8.80556 11.8389 9.2 12 9.66667 12ZM1.33333 11.6667H4V9H1.33333V11.6667ZM4.7 4.66667H7.3L6 2.56667L4.7 4.66667Z" fill="#00288E"/></svg>Semua Kategori (Kamera, Lensa, Tripod)<svg class="ic " style="width:8px;height:5px" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4.93333L0 0.933333L0.933333 0L4 3.06667L7.06667 0L8 0.933333L4 4.93333Z" fill="#444653"/></svg></div>
-          <div class="apv-dd icon"><svg class="ic " style="width:15px;height:10px" viewBox="0 0 15 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5.83333 10V8.33333H9.16667V10H5.83333ZM2.5 5.83333V4.16667H12.5V5.83333H2.5ZM0 1.66667V0H15V1.66667H0Z" fill="#444653"/></svg></div>
-        </div>
-      </section>
-
-      <section class="apv-list">
-      <article class="apv-card">
-        <div class="apv-who">
-          <div class="apv-av">
-            <img src="data:image/jpeg;base64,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" alt="Foto Rina Amelia">
-            <span class="bd" style="background:#00563A"><svg class="ic " style="width:13px;height:13px" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.43333 12.25L3.325 10.3833L1.225 9.91667L1.42917 7.75833L0 6.125L1.42917 4.49167L1.225 2.33333L3.325 1.86667L4.43333 0L6.41667 0.845833L8.4 0L9.50833 1.86667L11.6083 2.33333L11.4042 4.49167L12.8333 6.125L11.4042 7.75833L11.6083 9.91667L9.50833 10.3833L8.4 12.25L6.41667 11.4042L4.43333 12.25ZM4.92917 10.7625L6.41667 10.1208L7.93333 10.7625L8.75 9.3625L10.3542 8.98333L10.2083 7.35L11.2875 6.125L10.2083 4.87083L10.3542 3.2375L8.75 2.8875L7.90417 1.4875L6.41667 2.12917L4.9 1.4875L4.08333 2.8875L2.47917 3.2375L2.625 4.87083L1.54583 6.125L2.625 7.35L2.47917 9.0125L4.08333 9.3625L4.92917 10.7625ZM5.80417 8.19583L9.1 4.9L8.28333 4.05417L5.80417 6.53333L4.55 5.30833L3.73333 6.125L5.80417 8.19583Z" fill="#3FD298"/></svg></span>
+      <!-- ITEM LIST 1: RINA AMELIA -->
+      <div class="pa-list-card">
+        <div class="pa-user-info-col">
+          <div class="pa-avatar-img-wrap">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Rina Amelia" class="pa-avatar-img">
+            <div class="pa-avatar-status-icon">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
           </div>
-          <div style="min-width:0">
-            <div class="n">Rina Amelia</div>
-            <div class="nim">NIM: 21041110038</div>
-            <div class="prodi">Mahasiswa Ilmu Komunikasi S1</div>
-            <span class="apv-status"><span class="dot" style="background:#9D4300"></span>Menunggu Approval</span>
-          </div>
-        </div>
-        <div class="apv-vsep"></div>
-        <div class="apv-meta">
-          <span class="apv-code">DKM-CAM-001</span>
-          <h3>Kamera DSLR Canon EOS 80D + Lensa Kit 18-135mm</h3>
-          <span class="apv-unit">1 Unit</span>
-          <div class="apv-need"><svg class="ic " style="width:12px;height:10px" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 10V8.66667H8V10H0ZM0 6.66667V5.33333H12V6.66667H0ZM0 3.33333V2H12V3.33333H0Z" fill="#444653"/></svg><span><b>Keperluan:</b> Proyek…</span></div>
-          <div class="apv-chips">
-            <span class="apv-chip date"><svg class="ic " style="width:12px;height:14px" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.33333 8C3.14444 8 2.98611 7.93611 2.85833 7.80833C2.73056 7.68056 2.66667 7.52222 2.66667 7.33333C2.66667 7.14444 2.73056 6.98611 2.85833 6.85833C2.98611 6.73056 3.14444 6.66667 3.33333 6.66667C3.52222 6.66667 3.68056 6.73056 3.80833 6.85833C3.93611 6.98611 4 7.14444 4 7.33333C4 7.52222 3.93611 7.68056 3.80833 7.80833C3.68056 7.93611 3.52222 8 3.33333 8ZM6 8C5.81111 8 5.65278 7.93611 5.525 7.80833C5.39722 7.68056 5.33333 7.52222 5.33333 7.33333C5.33333 7.14444 5.39722 6.98611 5.525 6.85833C5.65278 6.73056 5.81111 6.66667 6 6.66667C6.18889 6.66667 6.34722 6.73056 6.475 6.85833C6.60278 6.98611 6.66667 7.14444 6.66667 7.33333C6.66667 7.52222 6.60278 7.68056 6.475 7.80833C6.34722 7.93611 6.18889 8 6 8ZM8.66667 8C8.47778 8 8.31944 7.93611 8.19167 7.80833C8.06389 7.68056 8 7.52222 8 7.33333C8 7.14444 8.06389 6.98611 8.19167 6.85833C8.31944 6.73056 8.47778 6.66667 8.66667 6.66667C8.85556 6.66667 9.01389 6.73056 9.14167 6.85833C9.26944 6.98611 9.33333 7.14444 9.33333 7.33333C9.33333 7.52222 9.26944 7.68056 9.14167 7.80833C9.01389 7.93611 8.85556 8 8.66667 8ZM1.33333 13.3333C0.966667 13.3333 0.652778 13.2028 0.391667 12.9417C0.130556 12.6806 0 12.3667 0 12V2.66667C0 2.3 0.130556 1.98611 0.391667 1.725C0.652778 1.46389 0.966667 1.33333 1.33333 1.33333H2V0H3.33333V1.33333H8.66667V0H10V1.33333H10.6667C11.0333 1.33333 11.3472 1.46389 11.6083 1.725C11.8694 1.98611 12 2.3 12 2.66667V12C12 12.3667 11.8694 12.6806 11.6083 12.9417C11.3472 13.2028 11.0333 13.3333 10.6667 13.3333H1.33333ZM1.33333 12H10.6667V5.33333H1.33333V12ZM1.33333 4H10.6667V2.66667H1.33333V4ZM1.33333 4V2.66667V4Z" fill="#00288E"/></svg><span>27 Sep (08:00) — 29 Sep (17:00)</span><span class="hr">(3 Hari)</span></span>
-            <span class="apv-chip ok"><svg class="ic " style="width:14px;height:14px" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.66667 7H5.33333V5.66667H6C6.18889 5.66667 6.34722 5.60278 6.475 5.475C6.60278 5.34722 6.66667 5.18889 6.66667 5V4.33333C6.66667 4.14444 6.60278 3.98611 6.475 3.85833C6.34722 3.73056 6.18889 3.66667 6 3.66667H4.66667V7ZM5.33333 5V4.33333H6V5H5.33333ZM7.33333 7H8.66667C8.85556 7 9.01389 6.93611 9.14167 6.80833C9.26944 6.68056 9.33333 6.52222 9.33333 6.33333V4.33333C9.33333 4.14444 9.26944 3.98611 9.14167 3.85833C9.01389 3.73056 8.85556 3.66667 8.66667 3.66667H7.33333V7ZM8 6.33333V4.33333H8.66667V6.33333H8ZM10 7H10.6667V5.66667H11.3333V5H10.6667V4.33333H11.3333V3.66667H10V7ZM4 10.6667C3.63333 10.6667 3.31944 10.5361 3.05833 10.275C2.79722 10.0139 2.66667 9.7 2.66667 9.33333V1.33333C2.66667 0.966667 2.79722 0.652778 3.05833 0.391667C3.31944 0.130556 3.63333 0 4 0H12C12.3667 0 12.6806 0.130556 12.9417 0.391667C13.2028 0.652778 13.3333 0.966667 13.3333 1.33333V9.33333C13.3333 9.7 13.2028 10.0139 12.9417 10.275C12.6806 10.5361 12.3667 10.6667 12 10.6667H4ZM4 9.33333H12V1.33333H4V9.33333ZM1.33333 13.3333C0.966667 13.3333 0.652778 13.2028 0.391667 12.9417C0.130556 12.6806 0 12.3667 0 12V2.66667H1.33333V12H10.6667V13.3333H1.33333ZM4 1.33333V9.33333V1.33333Z" fill="#00563A"/></svg><span>Rekomendasi Fakultas &amp; KTM Valid</span><svg class="ic " style="width:10px;height:8px" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.325 7.01458L0 3.68958L0.83125 2.85833L3.325 5.35208L8.67708 0L9.50833 0.83125L3.325 7.01458Z" fill="#003D27"/></svg></span>
-          </div>
-        </div>
-        <div class="apv-cta">
-          <button class="b rej" type="button">Tolak Permohonan</button>
-          <button class="b det" type="button" onclick="window.location.href='{{ route('peminjaman_aktif') }}'">Lihat Detail</button>
-          <button class="b ok" type="button"><svg class="ic " style="width:13px;height:10px" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.275 9.01875L0 4.74375L1.06875 3.675L4.275 6.88125L11.1562 0L12.225 1.06875L4.275 9.01875Z" fill="white"/></svg>Setujui Pengajuan</button>
-        </div>
-      </article>
-      <article class="apv-card">
-        <div class="apv-who">
-          <div class="apv-av">
-            <img src="data:image/jpeg;base64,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" alt="Foto Budi Santoso">
-            <span class="bd" style="background:#00563A"><svg class="ic " style="width:13px;height:13px" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.43333 12.25L3.325 10.3833L1.225 9.91667L1.42917 7.75833L0 6.125L1.42917 4.49167L1.225 2.33333L3.325 1.86667L4.43333 0L6.41667 0.845833L8.4 0L9.50833 1.86667L11.6083 2.33333L11.4042 4.49167L12.8333 6.125L11.4042 7.75833L11.6083 9.91667L9.50833 10.3833L8.4 12.25L6.41667 11.4042L4.43333 12.25ZM4.92917 10.7625L6.41667 10.1208L7.93333 10.7625L8.75 9.3625L10.3542 8.98333L10.2083 7.35L11.2875 6.125L10.2083 4.87083L10.3542 3.2375L8.75 2.8875L7.90417 1.4875L6.41667 2.12917L4.9 1.4875L4.08333 2.8875L2.47917 3.2375L2.625 4.87083L1.54583 6.125L2.625 7.35L2.47917 9.0125L4.08333 9.3625L4.92917 10.7625ZM5.80417 8.19583L9.1 4.9L8.28333 4.05417L5.80417 6.53333L4.55 5.30833L3.73333 6.125L5.80417 8.19583Z" fill="#3FD298"/></svg></span>
-          </div>
-          <div style="min-width:0">
-            <div class="n">Budi Santoso</div>
-            <div class="nim">NIM: 22053460982</div>
-            <div class="prodi">Teknik Informatika S1</div>
-            <span class="apv-status"><span class="dot" style="background:#9D4300"></span>Menunggu Approval</span>
-          </div>
-        </div>
-        <div class="apv-vsep"></div>
-        <div class="apv-meta">
-          <span class="apv-code">DKM-TRP-004</span>
-          <h3>Tripod Heavy Duty Manfrotto 055 + Ball Head</h3>
-          <span class="apv-unit">1 Unit</span>
-          <div class="apv-need"><svg class="ic " style="width:12px;height:10px" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 10V8.66667H8V10H0ZM0 6.66667V5.33333H12V6.66667H0ZM0 3.33333V2H12V3.33333H0Z" fill="#444653"/></svg><span><b>Keperluan:</b> Liputan…</span></div>
-          <div class="apv-chips">
-            <span class="apv-chip date"><svg class="ic " style="width:12px;height:14px" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.33333 8C3.14444 8 2.98611 7.93611 2.85833 7.80833C2.73056 7.68056 2.66667 7.52222 2.66667 7.33333C2.66667 7.14444 2.73056 6.98611 2.85833 6.85833C2.98611 6.73056 3.14444 6.66667 3.33333 6.66667C3.52222 6.66667 3.68056 6.73056 3.80833 6.85833C3.93611 6.98611 4 7.14444 4 7.33333C4 7.52222 3.93611 7.68056 3.80833 7.80833C3.68056 7.93611 3.52222 8 3.33333 8ZM6 8C5.81111 8 5.65278 7.93611 5.525 7.80833C5.39722 7.68056 5.33333 7.52222 5.33333 7.33333C5.33333 7.14444 5.39722 6.98611 5.525 6.85833C5.65278 6.73056 5.81111 6.66667 6 6.66667C6.18889 6.66667 6.34722 6.73056 6.475 6.85833C6.60278 6.98611 6.66667 7.14444 6.66667 7.33333C6.66667 7.52222 6.60278 7.68056 6.475 7.80833C6.34722 7.93611 6.18889 8 6 8ZM8.66667 8C8.47778 8 8.31944 7.93611 8.19167 7.80833C8.06389 7.68056 8 7.52222 8 7.33333C8 7.14444 8.06389 6.98611 8.19167 6.85833C8.31944 6.73056 8.47778 6.66667 8.66667 6.66667C8.85556 6.66667 9.01389 6.73056 9.14167 6.85833C9.26944 6.98611 9.33333 7.14444 9.33333 7.33333C9.33333 7.52222 9.26944 7.68056 9.14167 7.80833C9.01389 7.93611 8.85556 8 8.66667 8ZM1.33333 13.3333C0.966667 13.3333 0.652778 13.2028 0.391667 12.9417C0.130556 12.6806 0 12.3667 0 12V2.66667C0 2.3 0.130556 1.98611 0.391667 1.725C0.652778 1.46389 0.966667 1.33333 1.33333 1.33333H2V0H3.33333V1.33333H8.66667V0H10V1.33333H10.6667C11.0333 1.33333 11.3472 1.46389 11.6083 1.725C11.8694 1.98611 12 2.3 12 2.66667V12C12 12.3667 11.8694 12.6806 11.6083 12.9417C11.3472 13.2028 11.0333 13.3333 10.6667 13.3333H1.33333ZM1.33333 12H10.6667V5.33333H1.33333V12ZM1.33333 4H10.6667V2.66667H1.33333V4ZM1.33333 4V2.66667V4Z" fill="#00288E"/></svg><span>28 Sep (13:00) — 29 Sep (18:00)</span><span class="hr">(2 Hari)</span></span>
-            <span class="apv-chip ok"><svg class="ic " style="width:11px;height:14px" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.63333 9.03333L8.4 5.26667L7.45 4.31667L4.63333 7.13333L3.23333 5.73333L2.28333 6.68333L4.63333 9.03333ZM5.33333 13.3333C3.78889 12.9444 2.51389 12.0583 1.50833 10.675C0.502778 9.29167 0 7.75556 0 6.06667V2L5.33333 0L10.6667 2V6.06667C10.6667 7.75556 10.1639 9.29167 9.15833 10.675C8.15278 12.0583 6.87778 12.9444 5.33333 13.3333ZM5.33333 11.9333C6.48889 11.5667 7.44444 10.8333 8.2 9.73333C8.95555 8.63333 9.33333 7.41111 9.33333 6.06667V2.91667L5.33333 1.41667L1.33333 2.91667V6.06667C1.33333 7.41111 1.71111 8.63333 2.46667 9.73333C3.22222 10.8333 4.17778 11.5667 5.33333 11.9333Z" fill="#00563A"/></svg><span>KTM &amp; Izin Kegiatan Mahasiswa</span><svg class="ic " style="width:10px;height:8px" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.325 7.01458L0 3.68958L0.83125 2.85833L3.325 5.35208L8.67708 0L9.50833 0.83125L3.325 7.01458Z" fill="#003D27"/></svg></span>
-          </div>
-        </div>
-        <div class="apv-cta">
-          <button class="b rej" type="button">Tolak Permohonan</button>
-          <button class="b det" type="button" onclick="window.location.href='{{ route('peminjaman_aktif') }}'">Lihat Detail</button>
-          <button class="b ok" type="button"><svg class="ic " style="width:13px;height:10px" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.275 9.01875L0 4.74375L1.06875 3.675L4.275 6.88125L11.1562 0L12.225 1.06875L4.275 9.01875Z" fill="white"/></svg>Setujui Pengajuan</button>
-        </div>
-      </article>
-      <article class="apv-card">
-        <div class="apv-who">
-          <div class="apv-av">
-            <img src="data:image/jpeg;base64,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" alt="Foto Siti Nurhaliza">
-            <span class="bd" style="background:#FD761A"><svg class="ic " style="width:12px;height:12px" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5.80417 9.33333C6.00833 9.33333 6.1809 9.26285 6.32188 9.12187C6.46285 8.9809 6.53333 8.80833 6.53333 8.60417C6.53333 8.4 6.46285 8.22743 6.32188 8.08646C6.1809 7.94549 6.00833 7.875 5.80417 7.875C5.6 7.875 5.42743 7.94549 5.28646 8.08646C5.14549 8.22743 5.075 8.4 5.075 8.60417C5.075 8.80833 5.14549 8.9809 5.28646 9.12187C5.42743 9.26285 5.6 9.33333 5.80417 9.33333ZM5.27917 7.0875H6.35833C6.35833 6.76667 6.39479 6.51389 6.46771 6.32917C6.54062 6.14444 6.74722 5.89167 7.0875 5.57083C7.34028 5.31806 7.53958 5.07743 7.68542 4.84896C7.83125 4.62049 7.90417 4.34583 7.90417 4.025C7.90417 3.48056 7.70486 3.0625 7.30625 2.77083C6.90764 2.47917 6.43611 2.33333 5.89167 2.33333C5.3375 2.33333 4.88785 2.47917 4.54271 2.77083C4.19757 3.0625 3.95694 3.4125 3.82083 3.82083L4.78333 4.2C4.83194 4.025 4.94132 3.83542 5.11146 3.63125C5.2816 3.42708 5.54167 3.325 5.89167 3.325C6.20278 3.325 6.43611 3.41007 6.59167 3.58021C6.74722 3.75035 6.825 3.9375 6.825 4.14167C6.825 4.33611 6.76667 4.5184 6.65 4.68854C6.53333 4.85868 6.3875 5.01667 6.2125 5.1625C5.78472 5.54167 5.52222 5.82847 5.425 6.02292C5.32778 6.21736 5.27917 6.57222 5.27917 7.0875ZM5.83333 11.6667C5.02639 11.6667 4.26806 11.5135 3.55833 11.2073C2.84861 10.901 2.23125 10.4854 1.70625 9.96042C1.18125 9.43542 0.765625 8.81806 0.459375 8.10833C0.153125 7.39861 0 6.64028 0 5.83333C0 5.02639 0.153125 4.26806 0.459375 3.55833C0.765625 2.84861 1.18125 2.23125 1.70625 1.70625C2.23125 1.18125 2.84861 0.765625 3.55833 0.459375C4.26806 0.153125 5.02639 0 5.83333 0C6.64028 0 7.39861 0.153125 8.10833 0.459375C8.81806 0.765625 9.43542 1.18125 9.96042 1.70625C10.4854 2.23125 10.901 2.84861 11.2073 3.55833C11.5135 4.26806 11.6667 5.02639 11.6667 5.83333C11.6667 6.64028 11.5135 7.39861 11.2073 8.10833C10.901 8.81806 10.4854 9.43542 9.96042 9.96042C9.43542 10.4854 8.81806 10.901 8.10833 11.2073C7.39861 11.5135 6.64028 11.6667 5.83333 11.6667ZM5.83333 10.5C7.13611 10.5 8.23958 10.0479 9.14375 9.14375C10.0479 8.23958 10.5 7.13611 10.5 5.83333C10.5 4.53056 10.0479 3.42708 9.14375 2.52292C8.23958 1.61875 7.13611 1.16667 5.83333 1.16667C4.53056 1.16667 3.42708 1.61875 2.52292 2.52292C1.61875 3.42708 1.16667 4.53056 1.16667 5.83333C1.16667 7.13611 1.61875 8.23958 2.52292 9.14375C3.42708 10.0479 4.53056 10.5 5.83333 10.5Z" fill="#5C2400"/></svg></span>
-          </div>
-          <div style="min-width:0">
-            <div class="n">Siti Nurhaliza</div>
-            <div class="nim">NIM: 2101530012</div>
-            <div class="prodi">Sastra Inggris S1</div>
-            <span class="apv-status"><span class="dot" style="background:#9D4300"></span>Menunggu Approval</span>
-          </div>
-        </div>
-        <div class="apv-vsep"></div>
-        <div class="apv-meta">
-          <span class="apv-code">DKM-LNS-002</span>
-          <h3>Lensa Sony FE 85mm f/1.8 Prime Lens</h3>
-          <span class="apv-unit">1 Unit</span>
-          <div class="apv-need"><svg class="ic " style="width:12px;height:10px" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 10V8.66667H8V10H0ZM0 6.66667V5.33333H12V6.66667H0ZM0 3.33333V2H12V3.33333H0Z" fill="#444653"/></svg><span><b>Keperluan:</b> Sesi Foto Buku</span></div>
-          <div class="apv-chips">
-            <span class="apv-chip date"><svg class="ic " style="width:12px;height:14px" viewBox="0 0 12 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.33333 8C3.14444 8 2.98611 7.93611 2.85833 7.80833C2.73056 7.68056 2.66667 7.52222 2.66667 7.33333C2.66667 7.14444 2.73056 6.98611 2.85833 6.85833C2.98611 6.73056 3.14444 6.66667 3.33333 6.66667C3.52222 6.66667 3.68056 6.73056 3.80833 6.85833C3.93611 6.98611 4 7.14444 4 7.33333C4 7.52222 3.93611 7.68056 3.80833 7.80833C3.68056 7.93611 3.52222 8 3.33333 8ZM6 8C5.81111 8 5.65278 7.93611 5.525 7.80833C5.39722 7.68056 5.33333 7.52222 5.33333 7.33333C5.33333 7.14444 5.39722 6.98611 5.525 6.85833C5.65278 6.73056 5.81111 6.66667 6 6.66667C6.18889 6.66667 6.34722 6.73056 6.475 6.85833C6.60278 6.98611 6.66667 7.14444 6.66667 7.33333C6.66667 7.52222 6.60278 7.68056 6.475 7.80833C6.34722 7.93611 6.18889 8 6 8ZM8.66667 8C8.47778 8 8.31944 7.93611 8.19167 7.80833C8.06389 7.68056 8 7.52222 8 7.33333C8 7.14444 8.06389 6.98611 8.19167 6.85833C8.31944 6.73056 8.47778 6.66667 8.66667 6.66667C8.85556 6.66667 9.01389 6.73056 9.14167 6.85833C9.26944 6.98611 9.33333 7.14444 9.33333 7.33333C9.33333 7.52222 9.26944 7.68056 9.14167 7.80833C9.01389 7.93611 8.85556 8 8.66667 8ZM1.33333 13.3333C0.966667 13.3333 0.652778 13.2028 0.391667 12.9417C0.130556 12.6806 0 12.3667 0 12V2.66667C0 2.3 0.130556 1.98611 0.391667 1.725C0.652778 1.46389 0.966667 1.33333 1.33333 1.33333H2V0H3.33333V1.33333H8.66667V0H10V1.33333H10.6667C11.0333 1.33333 11.3472 1.46389 11.6083 1.725C11.8694 1.98611 12 2.3 12 2.66667V12C12 12.3667 11.8694 12.6806 11.6083 12.9417C11.3472 13.2028 11.0333 13.3333 10.6667 13.3333H1.33333ZM1.33333 12H10.6667V5.33333H1.33333V12ZM1.33333 4H10.6667V2.66667H1.33333V4ZM1.33333 4V2.66667V4Z" fill="#00288E"/></svg><span>29 Sep (09:00) — 30 Sep (15:00)</span><span class="hr">(2 Hari)</span></span>
-            <span class="apv-chip ok"><svg class="ic " style="width:11px;height:14px" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.63333 9.03333L8.4 5.26667L7.45 4.31667L4.63333 7.13333L3.23333 5.73333L2.28333 6.68333L4.63333 9.03333ZM5.33333 13.3333C3.78889 12.9444 2.51389 12.0583 1.50833 10.675C0.502778 9.29167 0 7.75556 0 6.06667V2L5.33333 0L10.6667 2V6.06667C10.6667 7.75556 10.1639 9.29167 9.15833 10.675C8.15278 12.0583 6.87778 12.9444 5.33333 13.3333ZM5.33333 11.9333C6.48889 11.5667 7.44444 10.8333 8.2 9.73333C8.95555 8.63333 9.33333 7.41111 9.33333 6.06667V2.91667L5.33333 1.41667L1.33333 2.91667V6.06667C1.33333 7.41111 1.71111 8.63333 2.46667 9.73333C3.22222 10.8333 4.17778 11.5667 5.33333 11.9333Z" fill="#00563A"/></svg><span>KTM &amp; Izin Kegiatan Mahasiswa</span><svg class="ic " style="width:10px;height:8px" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.325 7.01458L0 3.68958L0.83125 2.85833L3.325 5.35208L8.67708 0L9.50833 0.83125L3.325 7.01458Z" fill="#003D27"/></svg></span>
-          </div>
-        </div>
-        <div class="apv-cta">
-          <button class="b rej" type="button">Tolak Permohonan</button>
-          <button class="b det" type="button" onclick="window.location.href='{{ route('peminjaman_aktif') }}'">Lihat Detail</button>
-          <button class="b ok" type="button"><svg class="ic " style="width:13px;height:10px" viewBox="0 0 13 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.275 9.01875L0 4.74375L1.06875 3.675L4.275 6.88125L11.1562 0L12.225 1.06875L4.275 9.01875Z" fill="white"/></svg>Setujui Pengajuan</button>
-        </div>
-      </article>
-      </section>
-
-      <section class="apv-foot">
-        <div class="apv-note">
-          <div class="ib"><svg class="ic " style="width:17px;height:17px" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.5 12.5H9.16667V7.5H7.5V12.5ZM8.33333 5.83333C8.56944 5.83333 8.76736 5.75347 8.92708 5.59375C9.08681 5.43403 9.16667 5.23611 9.16667 5C9.16667 4.76389 9.08681 4.56597 8.92708 4.40625C8.76736 4.24653 8.56944 4.16667 8.33333 4.16667C8.09722 4.16667 7.89931 4.24653 7.73958 4.40625C7.57986 4.56597 7.5 4.76389 7.5 5C7.5 5.23611 7.57986 5.43403 7.73958 5.59375C7.89931 5.75347 8.09722 5.83333 8.33333 5.83333ZM8.33333 16.6667C7.18056 16.6667 6.09722 16.4479 5.08333 16.0104C4.06944 15.5729 3.1875 14.9792 2.4375 14.2292C1.6875 13.4792 1.09375 12.5972 0.65625 11.5833C0.21875 10.5694 0 9.48611 0 8.33333C0 7.18056 0.21875 6.09722 0.65625 5.08333C1.09375 4.06944 1.6875 3.1875 2.4375 2.4375C3.1875 1.6875 4.06944 1.09375 5.08333 0.65625C6.09722 0.21875 7.18056 0 8.33333 0C9.48611 0 10.5694 0.21875 11.5833 0.65625C12.5972 1.09375 13.4792 1.6875 14.2292 2.4375C14.9792 3.1875 15.5729 4.06944 16.0104 5.08333C16.4479 6.09722 16.6667 7.18056 16.6667 8.33333C16.6667 9.48611 16.4479 10.5694 16.0104 11.5833C15.5729 12.5972 14.9792 13.4792 14.2292 14.2292C13.4792 14.9792 12.5972 15.5729 11.5833 16.0104C10.5694 16.4479 9.48611 16.6667 8.33333 16.6667ZM8.33333 15C10.1944 15 11.7708 14.3542 13.0625 13.0625C14.3542 11.7708 15 10.1944 15 8.33333C15 6.47222 14.3542 4.89583 13.0625 3.60417C11.7708 2.3125 10.1944 1.66667 8.33333 1.66667C6.47222 1.66667 4.89583 2.3125 3.60417 3.60417C2.3125 4.89583 1.66667 6.47222 1.66667 8.33333C1.66667 10.1944 2.3125 11.7708 3.60417 13.0625C4.89583 14.3542 6.47222 15 8.33333 15Z" fill="white"/></svg></div>
           <div>
-            <b>Kebijakan Peminjaman Inventaris</b>
-            <p>Peminjam wajib menunjukkan KTM fisik saat pengambilan alat dan wajib disaksikan Admin UKM untuk cek keaslian.</p>
+            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Rina Amelia</div>
+            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
+              <strong style="color:var(--pa-primary);">NIM: 21041110038</strong>
+            
+            </div>
+            <span class="pa-badge-subtext pa-badge-pending">
+              <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
+            </span>
           </div>
         </div>
-        <div class="apv-pager">
-          <div class="info">Menampilkan <b>1 — 3</b> dari <b>7</b> total pengajuan aktif</div>
-          <div class="pg">
-            <span class="pb"><svg class="ic " style="width:7px;height:10px" viewBox="0 0 7 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 10L0 5L5 0L6.16667 1.16667L2.33333 5L6.16667 8.83333L5 10Z" fill="#C4C5D5"/></svg></span>
-            <a class="cur" href="#">1</a>
-            <a href="#">2</a>
-            <a href="#" aria-label="Berikutnya"><svg class="ic " style="width:7px;height:10px" viewBox="0 0 7 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.83333 5L0 1.16667L1.16667 0L6.16667 5L1.16667 10L0 8.83333L3.83333 5Z" fill="#131B2E"/></svg></a>
+
+        <div class="pa-item-info-col">
+          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Kamera DSLR Canon EOS 80D</div>
+          <span class="pa-qty-pill">1 Unit</span>
+          <div class="pa-meta-detail">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <div><strong>Keperluan:</strong> Proyek Dokudrama</div>
           </div>
         </div>
-      </section>
-    </main>
+
+        <div class="pa-btn-action-group">
+          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Tolak Permohonan
+          </button>
+          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Setujui Pengajuan
+          </button>
+        </div>
+      </div>
+
+      <!-- ITEM LIST 2: BUDI SANTOSO -->
+      <div class="pa-list-card">
+        <div class="pa-user-info-col">
+          <div class="pa-avatar-img-wrap">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Budi Santoso" class="pa-avatar-img">
+            <div class="pa-avatar-status-icon">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Budi Santoso</div>
+            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
+              <strong style="color:var(--pa-primary);">NIM: 22053460982</strong>
+            
+            </div>
+            <span class="pa-badge-subtext pa-badge-pending">
+              <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
+            </span>
+          </div>
+        </div>
+
+        <div class="pa-item-info-col">
+          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Tripod Heavy Duty Manfrotto</div>
+          <span class="pa-qty-pill">1 Unit</span>
+          <div class="pa-meta-detail">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <div><strong>Keperluan:</strong> Liputan Acara Kampus</div>
+          </div>
+        </div>
+
+        <div class="pa-btn-action-group">
+          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Budi Santoso', 'Tripod Heavy Duty Manfrotto')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Tolak Permohonan
+          </button>
+          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Budi Santoso', 'Tripod Heavy Duty Manfrotto')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Setujui Pengajuan
+          </button>
+        </div>
+      </div>
+
+      <!-- ITEM LIST 3: SITI NURHALIZA -->
+      <div class="pa-list-card">
+        <div class="pa-user-info-col">
+          <div class="pa-avatar-img-wrap">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Siti Nurhaliza" class="pa-avatar-img">
+            <div class="pa-avatar-status-icon" style="background:#9D4300;">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Siti Nurhaliza</div>
+            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
+              <strong style="color:var(--pa-primary);">NIM: 2101538012</strong>
+            
+            </div>
+            <span class="pa-badge-subtext pa-badge-warning">
+              <span style="width:5px; height:5px; border-radius:50%; background:#BA1A1A;"></span> Perlu Konfirmasi Jaminan
+            </span>
+          </div>
+        </div>
+
+        <div class="pa-item-info-col">
+          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Lensa Sony FE 85mm f/1.8</div>
+          <span class="pa-qty-pill">1 Unit</span>
+          <div class="pa-meta-detail">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <div><strong>Keperluan:</strong> Sesi Foto Buku Tahunan</div>
+          </div>
+        </div>
+
+        <div class="pa-btn-action-group">
+          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Siti Nurhaliza', 'Lensa Sony FE 85mm f/1.8')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Tolak Permohonan
+          </button>
+          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Siti Nurhaliza', 'Lensa Sony FE 85mm f/1.8')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Setujui Pengajuan
+          </button>
+        </div>
+      </div>
+
+      <!-- PAGINATION FOOTER -->
+      <div class="pa-pagination">
+        <div>
+          Menampilkan <strong style="color:var(--pa-text-dark);">1 - 3</strong> dari <strong style="color:var(--pa-text-dark);">7</strong> total pengajuan aktif
+        </div>
+        <div class="pa-page-numbers">
+          <button class="pa-page-btn" disabled>‹</button>
+          <button class="pa-page-btn active">1</button>
+          <button class="pa-page-btn">2</button>
+          <button class="pa-page-btn">›</button>
+        </div>
+      </div>
+
+    </div>
   </div>
-</div>
 
-<script>
-(function(){
-  var r=document.getElementById('apvRoot');
-  var b=document.getElementById('apvBurger');
-  var s=document.getElementById('apvScrim');
-  if(b) b.addEventListener('click',function(){r.classList.toggle('open')});
-  if(s) s.addEventListener('click',function(){r.classList.remove('open')});
-  window.addEventListener('resize',function(){ if(window.innerWidth>=1024) r.classList.remove('open') });
-})();
-</script>
+  <!-- 1. MODAL POPUP LOGOUT -->
+  <div class="pa-modal-overlay" id="logoutModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon red">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Konfirmasi Keluar</h3>
+      <p class="pa-modal-desc">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('logoutModal')">Batal</button>
+        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
+  <!-- 2. MODAL POPUP TOLAK PERMOHONAN -->
+  <div class="pa-modal-overlay" id="tolakModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon red">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Tolak Permohonan</h3>
+      <p class="pa-modal-desc">
+        Apakah Anda yakin ingin menolak permohonan peminjaman <strong id="tolakNamaAlat" style="color:var(--pa-text-dark);">[Nama Alat]</strong> oleh <strong id="tolakNamaUser" style="color:var(--pa-text-dark);">[Nama Peminjam]</strong>?
+      </p>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakModal')">Batal</button>
+        <button type="button" class="pa-modal-btn pa-modal-confirm-red" onclick="closeModal('tolakModal'); alert('Permohonan berhasil ditolak.');">Ya, Tolak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MODAL POPUP SETUJUI PENGAJUAN -->
+  <div class="pa-modal-overlay" id="setujuModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon green">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Setujui Pengajuan</h3>
+      <p class="pa-modal-desc">
+        Konfirmasi persetujuan peminjaman <strong id="setujuNamaAlat" style="color:var(--pa-text-dark);">[Nama Alat]</strong> untuk mahasiswa <strong id="setujuNamaUser" style="color:var(--pa-text-dark);">[Nama Peminjam]</strong>.
+      </p>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('setujuModal')">Batal</button>
+        <button type="button" class="pa-modal-btn pa-modal-confirm-green" onclick="closeModal('setujuModal'); alert('Pengajuan berhasil disetujui.');">Ya, Setujui</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT CONTROL MODAL -->
+  <script>
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.add('active');
+    }
+
+    function openTolakModal(namaUser, namaAlat) {
+      document.getElementById('tolakNamaUser').innerText = namaUser;
+      document.getElementById('tolakNamaAlat').innerText = namaAlat;
+      document.getElementById('tolakModal').classList.add('active');
+    }
+
+    function openSetujuModal(namaUser, namaAlat) {
+      document.getElementById('setujuNamaUser').innerText = namaUser;
+      document.getElementById('setujuNamaAlat').innerText = namaAlat;
+      document.getElementById('setujuModal').classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+  </script>
 </body>
 </html>
