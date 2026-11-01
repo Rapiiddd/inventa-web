@@ -195,8 +195,8 @@
       <div class="pa-profile-hero">
         <div class="pa-cover-banner">
           <div class="pa-location-badge">
-            <span style="width:6px; height:6px; background:var(--pa-green-accent); border-radius:50%;"></span>
-            Gedung PKM Lt. 2 - Studio Kreatif
+            
+          
           </div>
         </div>
         <div class="pa-profile-details">

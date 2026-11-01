@@ -267,7 +267,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                   <div>
                     <div class="pa-user-info-name">Rina Amelia</div>
-                    <div class="pa-user-info-sub">Ilmu Komunikasi (S1) • Fakultas Ilmu Sosial & Ilmu Politik</div>
+                    <div class="pa-user-info-sub"></div>
                   </div>
                   <span class="pa-nim-badge">NIM: 21041110038</span>
                 </div>
@@ -294,8 +294,8 @@
                   <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=100&auto=format&fit=crop&q=80" alt="KTM Digital">
                 </div>
                 <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital <span style="color:#009951;">✓</span></div>
-                  <a href="#" style="font-size:11px; color:var(--pa-primary); font-weight:600; text-decoration:none;">Buka Pratinjau Resolusi Penuh</a>
+                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital <span style="color:#009951;"></span></div>
+                  <a href="#" style="font-size:11px; color:var(--pa-primary); font-weight:600; text-decoration:none;">Buka Pratinjau</a>
                 </div>
               </div>
 
@@ -303,7 +303,7 @@
                 <div class="pa-doc-thumb" style="background:#FFDAD6; display:grid; place-items:center; color:#BA1A1A; font-weight:700; font-size:11px;">PDF</div>
                 <div style="flex:1;">
                   <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Surat_Izin_Dokumentasi.pdf</div>
-                  <div style="font-size:11px; color:var(--pa-text-muted);">1.4 MB • Disetujui</div>
+                  <div style="font-size:11px; color:var(--pa-text-muted);">1.4 MB</div>
                 </div>
                 <button type="button" style="border:none; background:transparent; cursor:pointer; color:var(--pa-primary); font-size:14px;">👁</button>
                 <button type="button" style="border:none; background:transparent; cursor:pointer; color:var(--pa-primary); font-size:14px;">📥</button>
@@ -448,7 +448,7 @@
                   <span>Validasi Sistem Otomatis</span>
                   <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">26 Sep • 11:42</span>
                 </div>
-                <div style="color:var(--pa-text-muted); margin-top:2px;">Status SIAKAD Aktif dikonfirmasi & ketiadaan blacklist tercatat pada database.</div>
+                <div style="color:var(--pa-text-muted); margin-top:2px;">Status Aktif dikonfirmasi & ketiadaan blacklist tercatat pada database.</div>
               </div>
 
               <div class="pa-log-item">

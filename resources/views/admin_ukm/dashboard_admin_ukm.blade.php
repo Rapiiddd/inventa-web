@@ -358,8 +358,8 @@
           <div>
             <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Rina Amelia</div>
             <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 21041110038</strong><br/>
-              Mahasiswa Ilmu Komunikasi S1
+              <strong style="color:var(--pa-primary);">NIM: 21041110038</strong>
+            
             </div>
             <span class="pa-badge-subtext pa-badge-pending">
               <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
@@ -401,8 +401,8 @@
           <div>
             <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Budi Santoso</div>
             <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 22053460982</strong><br/>
-              Teknik Informatika S1
+              <strong style="color:var(--pa-primary);">NIM: 22053460982</strong>
+            
             </div>
             <span class="pa-badge-subtext pa-badge-pending">
               <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
@@ -444,8 +444,8 @@
           <div>
             <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Siti Nurhaliza</div>
             <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 2101538012</strong><br/>
-              Sastra Inggris S1
+              <strong style="color:var(--pa-primary);">NIM: 2101538012</strong>
+            
             </div>
             <span class="pa-badge-subtext pa-badge-warning">
               <span style="width:5px; height:5px; border-radius:50%; background:#BA1A1A;"></span> Perlu Konfirmasi Jaminan

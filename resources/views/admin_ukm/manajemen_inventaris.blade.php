@@ -395,7 +395,7 @@
           <table class="pa-table">
             <thead>
               <tr>
-                <th style="width: 40px; text-align: center;"><input type="checkbox"></th>
+                <th style="width: 40px; text-align: center;"></th>
                 <th style="width: 120px;">Kode & QR</th>
                 <th>Foto & Nama Alat</th>
                 <th style="width: 120px;">Kategori</th>
@@ -406,7 +406,7 @@
             <tbody>
               <!-- Row 1 -->
               <tr>
-                <td style="text-align: center;"><input type="checkbox"></td>
+                <td style="text-align: center;"></td>
                 <td>
                   <span class="pa-code-badge">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -439,7 +439,7 @@
 
               <!-- Row 2 -->
               <tr>
-                <td style="text-align: center;"><input type="checkbox"></td>
+                <td style="text-align: center;"></td>
                 <td>
                   <span class="pa-code-badge">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
