@@ -1,370 +1,529 @@
-@php
-    /* ------------------------------------------------------------------
-     | Ikon (stroke, 24x24). Pakai: {!! $ic('search') !!}
-     ------------------------------------------------------------------ */
-    $paths = [
-        'search'   => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-        'plus'     => '<path d="M12 5v14M5 12h14"/>',
-        'upload'   => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
-        'download' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-        'qr'       => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4h-3"/>',
-        'chev-d'   => '<path d="m6 9 6 6 6-6"/>',
-        'chev-l'   => '<path d="m15 18-6-6 6-6"/>',
-        'chev-r'   => '<path d="m9 18 6-6-6-6"/>',
-        'sliders'  => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-        'shield'   => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
-        'shield-ok'=> '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-        'rack'     => '<rect x="4" y="2" width="16" height="20" rx="1.5"/><path d="M4 9h16M4 15h16"/>',
-        'refresh'  => '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
-        'history'  => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
-        'edit'     => '<path d="M17 3a2.85 2.85 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
-        'trash'    => '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-        'bell'     => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-        'user'     => '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
-        'camera'   => '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
-        'menu'     => '<path d="M4 6h16M4 12h16M4 18h16"/>',
-        'x'        => '<path d="M18 6 6 18M6 6l12 12"/>',
-        'check-c'  => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-        'clipboard'=> '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/>',
-        'box'      => '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
-        'borrow'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>',
-        'alert'    => '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
-        'wrench'   => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
-        'badge'    => '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4 4 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4 4 0 0 1 0-6.74z"/><path d="m9 12 2 2 4-4"/>',
-        'layers'   => '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
-        'arrow-r'  => '<path d="M5 12h14M12 5l7 7-7 7"/>',
-        'cap'      => '<path d="m22 10-10-5L2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
-        'logout'   => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
-        'doc-check'=> '<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
-        'settings' => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-    ];
-    $ic = fn (string $n, int $s = 16) =>
-        '<svg class="ic" width="'.$s.'" height="'.$s.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-        .'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($paths[$n] ?? '').'</svg>';
-
-    /* ------------------------------------------------------------------
-     | DATA (ganti dengan data dari controller, mis. $alat, $kategori, dst.)
-     ------------------------------------------------------------------ */
-    $kategori = $kategori ?? [
-        ['label' => 'Semua',                       'jumlah' => 48, 'aktif' => true],
-        ['label' => 'Kamera DSLR & Mirrorless',    'jumlah' => 18],
-        ['label' => 'Lensa & Optik',               'jumlah' => 14],
-        ['label' => 'Lighting & Strobe',           'jumlah' => 9],
-        ['label' => 'Tripod & Stabilizer',         'jumlah' => 7],
-    ];
-
-    $alat = $alat ?? [
-        ['kode' => 'DKM-CAM-001', 'nama' => 'Kamera DSLR Canon EOS 80D',   'deskripsi' => 'Body + EF-S 18-135mm IS USM Kit', 'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari A - Rak 1',  'lokasi_ket' => 'Drybox Optik',    'foto' => 'dkm-cam-001.jpg'],
-        ['kode' => 'DKM-CAM-002', 'nama' => 'Sony Alpha A7 Mark III',      'deskripsi' => 'Body Only Full Frame 24.2 MP',    'kategori' => 'Fotografi', 'status' => 'dipinjam',    'catatan' => 'Rina Amelia',   'lokasi' => 'Lemari A - Rak 1',  'lokasi_ket' => 'Drybox Optik',    'foto' => 'dkm-cam-002.jpg'],
-        ['kode' => 'DKM-TRP-001', 'nama' => 'Tripod Manfrotto 055 Aluminium', 'deskripsi' => '3-Section Heavy Duty Support',  'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari B - Rak 3',  'lokasi_ket' => 'Aksesoris Berat', 'foto' => 'dkm-trp-001.jpg'],
-        ['kode' => 'DKM-LNS-001', 'nama' => 'Lensa Canon EF 50mm f/1.8 STM', 'deskripsi' => 'Prime Portrait Aperture Lens',  'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari A - Rak 2',  'lokasi_ket' => 'Drybox Optik',    'foto' => 'dkm-lns-001.jpg'],
-        ['kode' => 'DKM-AUD-001', 'nama' => 'Rode Wireless GO II Dual',       'deskripsi' => 'Dual Channel Wireless Lav Kit', 'kategori' => 'Fotografi', 'status' => 'ready',       'catatan' => null,            'lokasi' => 'Lemari C - Rak 1',  'lokasi_ket' => 'Audio',           'foto' => 'dkm-aud-001.jpg'],
-    ];
-
-    $statusMap = [
-        'ready'       => ['label' => 'Ready',       'class' => 'is-ready'],
-        'dipinjam'    => ['label' => 'Dipinjam',    'class' => 'is-borrowed'],
-        'maintenance' => ['label' => 'Maintenance', 'class' => 'is-maint'],
-    ];
-
-    $stok = $stok ?? [
-        ['label' => 'Fotografi', 'terisi' => 22, 'total' => 24, 'warna' => '#00288E'],
-        ['label' => 'Elektronik', 'terisi' => 16, 'total' => 20, 'warna' => '#3755C3'],
-        ['label' => 'Musik',      'terisi' => 10, 'total' => 15, 'warna' => '#003D27'],
-    ];
-
-    $integritas = $integritas ?? 94;
-    $ringC = 2 * M_PI * 26; // keliling lingkaran r=26
-@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Manajemen Inventaris Alat · INVENTA</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Inventaris Alat - INVENTA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --pa-primary: #00288E;
+      --pa-sidebar-bg: #1E40AF;
+      --pa-bg: #FAF8FF;
+      --pa-surface: #FFFFFF;
+      --pa-text-dark: #131B2E;
+      --pa-text-muted: #444653;
+      --pa-border: #DAE2FD;
+      --pa-blue-light: #EAEDFF;
+      --pa-blue-box: #F2F3FF;
+      --pa-green-dark: #003D27;
+      --pa-green-btn: #009951;
+      --pa-green-accent: #6FFBBE;
+      --pa-red-btn: #BA1A1A;
+      --pa-warn-bg: #FFDBCA;
+      --pa-warn-text: #9D4300;
+    }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--pa-bg);
+      color: var(--pa-text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
 
-    <!-- Hubungkan ke file CSS eksternal -->
-    <link rel="stylesheet" href="{{ asset('css/admin_ukm/manajemen_inventaris.css') }}">
+    /* --- SIDEBAR (Presisi 256px dengan Tombol Logout) --- */
+    .pa-aside {
+      width: 256px;
+      min-width: 256px;
+      max-width: 256px;
+      background: var(--pa-sidebar-bg);
+      box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 10;
+    }
+
+    .pa-brand {
+      height: 64px; padding: 0 16px;
+      background: rgba(0, 40, 142, 0.25);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pa-brand-icon {
+      width: 36px; height: 36px; background: rgba(255, 255, 255, 0.10); border-radius: 8px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .pa-brand-title { color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; line-height: 20px; }
+    .pa-brand-sub { color: #B8C4FF; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; line-height: 10px; }
+
+    .pa-menu-group { padding: 12px; }
+    .pa-menu-label { color: rgba(184, 196, 255, 0.80); font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.55px; margin-bottom: 8px; padding: 0 8px; }
+    
+    .pa-nav-link {
+      display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 4px;
+      color: #DDE1FF; text-decoration: none; font-size: 14px; margin-bottom: 4px; transition: 0.2s;
+    }
+    .pa-nav-link.active { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; font-weight: 700; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); }
+    .pa-nav-link:hover { background: rgba(255, 255, 255, 0.10); color: #FFFFFF; }
+
+    .pa-user-brief { padding: 12px; background: rgba(0, 40, 142, 0.20); }
+    .pa-user-brief-inner { background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+    .pa-avatar-sm { width: 36px; height: 36px; background: #3755C3; border-radius: 8px; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .pa-logout-btn { background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 6px; color: #B8C4FF; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .pa-logout-btn:hover { background: rgba(255, 255, 255, 0.15); color: #FFFFFF; }
+
+    /* --- TOPBAR HEADER --- */
+    .pa-header {
+      position: fixed; left: 256px; top: 0; right: 0; height: 64px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9;
+    }
+    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+
+    /* --- MAIN CONTENT WRAPPER --- */
+    .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
+    .pa-content { padding: 24px 24px 48px 24px; }
+
+    /* PAGE HEADER & ACTION BUTTONS */
+    .pa-page-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    .pa-page-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--pa-text-dark); line-height: 32px; }
+
+    .pa-action-group { display: flex; align-items: center; gap: 8px; }
+    .pa-btn-action {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 4px;
+      font-size: 13px; font-weight: 500; cursor: pointer; border: none; text-decoration: none; transition: 0.2s;
+    }
+    .pa-btn-white { background: #FFFFFF; color: var(--pa-text-dark); box-shadow: 0px 1px 2px rgba(0,0,0,0.05); border: 1px solid var(--pa-border); }
+    .pa-btn-white:hover { background: var(--pa-blue-light); }
+    .pa-btn-green-main { background: var(--pa-green-btn); color: #FFFFFF; font-weight: 600; box-shadow: 0px 2px 4px rgba(0,0,0,0.1); }
+    .pa-btn-green-main:hover { background: #007D42; }
+
+    /* STATS GRID (1 KOTAK IKON TUNGGAL KONSISTEN) */
+    .pa-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .pa-stat-card {
+      background: #FFFFFF; border-radius: 8px; padding: 20px;
+      box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; height: 110px;
+    }
+    .pa-stat-head { display: flex; justify-content: space-between; align-items: center; }
+    .pa-stat-label { font-size: 13px; font-weight: 500; color: var(--pa-text-muted); }
+    .pa-stat-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; }
+    .pa-stat-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 700; line-height: 34px; }
+
+    /* INVENTORY TABLE CONTAINER */
+    .pa-table-card { background: #FFFFFF; border-radius: 8px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); overflow: hidden; }
+    
+    /* FILTER TOOLBAR */
+    .pa-toolbar { padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #F2F3FF; }
+    .pa-search-input-wrap { flex: 1; max-width: 576px; position: relative; }
+    .pa-search-input-wrap input {
+      width: 100%; height: 40px; padding: 0 12px 0 40px; background: #F2F3FF; border: none;
+      border-radius: 4px; outline: none; font-size: 13px; color: var(--pa-text-dark);
+      box-shadow: inset 0px 2px 4px rgba(0,0,0,0.03);
+    }
+    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+
+    .pa-filter-actions { display: flex; align-items: center; gap: 8px; }
+    .pa-select-filter {
+      height: 40px; padding: 0 12px; background: #F2F3FF; border: none; border-radius: 4px;
+      font-size: 13px; font-weight: 500; color: var(--pa-text-dark); outline: none; cursor: pointer;
+    }
+
+    /* DATA TABLE STYLING */
+    .pa-table-wrapper { width: 100%; overflow-x: auto; }
+    table.pa-table { width: 100%; border-collapse: collapse; text-align: left; }
+    table.pa-table th {
+      background: #F2F3FF; padding: 12px; font-size: 11px; font-family: 'Inter', sans-serif;
+      font-weight: 700; text-transform: uppercase; color: var(--pa-text-muted); letter-spacing: 0.55px;
+    }
+    table.pa-table td { padding: 16px 12px; border-top: 1px solid #F2F3FF; font-size: 13px; vertical-align: middle; }
+    table.pa-table tr:hover { background-color: #FAF8FF; }
+
+    .pa-code-badge {
+      background: #E2E7FF; padding: 4px 6px; border-radius: 2px; display: inline-flex;
+      align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: #00288E;
+    }
+    
+    .pa-item-info { display: flex; align-items: center; gap: 12px; }
+    .pa-item-img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; background: #E2E7FF; flex-shrink: 0; box-shadow: 0px 1px 2px rgba(0,0,0,0.05); }
+
+    .pa-badge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .pa-badge-ready { background: rgba(0, 86, 58, 0.15); color: #003D27; }
+    .pa-badge-unavailable { background: #FFDBCA; color: #9D4300; }
+    .pa-badge-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ACTION BUTTONS IN TABLE */
+    .pa-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+    .pa-btn-icon-sq { width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; cursor: pointer; display: grid; place-items: center; transition: 0.2s; }
+    .pa-btn-icon-sq:hover { background: #E2E7FF; }
+
+    /* PAGINATION */
+    .pa-pagination {
+      padding: 12px; background: rgba(242, 243, 255, 0.40); display: flex;
+      justify-content: space-between; align-items: center; font-size: 12px; color: var(--pa-text-muted);
+    }
+    .pa-page-numbers { display: flex; align-items: center; gap: 4px; }
+    .pa-page-btn {
+      width: 32px; height: 32px; border-radius: 2px; border: none; background: #FFFFFF;
+      font-size: 12px; font-weight: 500; color: var(--pa-text-dark); cursor: pointer; display: grid; place-items: center;
+    }
+    .pa-page-btn.active { background: #3755C3; color: #FFFFFF; font-weight: 600; box-shadow: 0px 1px 2px rgba(0,0,0,0.05); }
+
+    /* MODAL LOGOUT */
+    .pa-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(19, 27, 46, 0.5); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 100; opacity: 0; transition: opacity 0.2s ease; }
+    .pa-modal-overlay.active { display: grid; opacity: 1; }
+    .pa-modal-box { background: #FFFFFF; border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15); text-align: center; }
+    .pa-modal-icon { width: 52px; height: 52px; border-radius: 50%; background: #FFDAD6; color: #BA1A1A; display: grid; place-items: center; margin: 0 auto 16px auto; }
+    .pa-modal-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: var(--pa-text-dark); margin-bottom: 8px; }
+    .pa-modal-desc { font-size: 13px; color: var(--pa-text-muted); line-height: 20px; margin-bottom: 20px; }
+    .pa-modal-actions { display: flex; gap: 12px; }
+    .pa-modal-btn { flex: 1; height: 40px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .pa-modal-cancel { background: var(--pa-blue-box); color: var(--pa-text-dark); }
+    .pa-modal-confirm-red { background: var(--pa-red-btn); color: #FFFFFF; }
+  </style>
 </head>
 <body>
-<div class="app">
 
-    {{-- ========================== SIDEBAR ========================== --}}
-    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+  <!-- SIDEBAR -->
+  <aside class="pa-aside">
+    <div>
+      <div class="pa-brand">
+        <div class="pa-brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="6" width="18" height="14" rx="2" stroke="#DDE1FF" stroke-width="2"/>
+            <path d="M7 6V4C7 2.89543 7.89543 2 9 2H15C16.1046 2 17 2.89543 17 4V6" stroke="#DDE1FF" stroke-width="2"/>
+            <line x1="9" y1="11" x2="15" y2="11" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
-            <div class="sb-brand">
-                <div class="sb-logo"><svg class="ic" style="width:19px;height:19px" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.75 18.3333C2.24583 18.3333 1.81424 18.1538 1.45521 17.7948C1.09618 17.4358 0.916667 17.0042 0.916667 16.5V6.16458C0.641667 5.99653 0.420139 5.77882 0.252083 5.51146C0.0840278 5.2441 0 4.93472 0 4.58333V1.83333C0 1.32917 0.179514 0.897569 0.538542 0.538542C0.897569 0.179514 1.32917 0 1.83333 0H16.5C17.0042 0 17.4358 0.179514 17.7948 0.538542C18.1538 0.897569 18.3333 1.32917 18.3333 1.83333V4.58333C18.3333 4.93472 18.2493 5.2441 18.0812 5.51146C17.9132 5.77882 17.6917 5.99653 17.4167 6.16458V16.5C17.4167 17.0042 17.2372 17.4358 16.8781 17.7948C16.5191 18.1538 16.0875 18.3333 15.5833 18.3333H2.75V18.3333M2.75 6.41667V16.5V16.5V16.5H15.5833V16.5V16.5V6.41667H2.75V6.41667M1.83333 4.58333H16.5V4.58333V4.58333V1.83333V1.83333V1.83333H1.83333V1.83333V1.83333V4.58333V4.58333V4.58333V4.58333M6.41667 11H11.9167V9.16667H6.41667V11V11M9.16667 11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583V11.4583" fill="#DDE1FF"/></svg></div>
-                <div>
-                    <b>INVENTA</b>
-                    <small>Admin UKM</small>
-                </div>
-                <button class="sb-close" type="button" data-nav-close aria-label="Tutup menu">{!! $ic('x', 20) !!}</button>
-            </div>
-
-            <div class="sb-section">Manajemen Operasional</div>
-            <nav class="sb-nav">
-                <a href="{{ route('dashboard_admin_ukm') }}" class="sb-link">
-                    <span class="l">
-                        <svg class="ic" style="width:17px;height:17px" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M8.33333 16.6667C7.18056 16.6667 6.09722 16.4479 5.08333 16.0104C4.06944 15.5729 3.1875 14.9792 2.4375 14.2292C1.6875 13.4792 1.09375 12.5972 0.65625 11.5833C0.21875 10.5694 0 9.48611 0 8.33333C0 7.18056 0.21875 6.09722 0.65625 5.08333C1.09375 4.06944 1.6875 3.1875 2.4375 2.4375C3.1875 1.6875 4.06944 1.09375 5.08333 0.65625C6.09722 0.21875 7.18056 0 8.33333 0C9.23611 0 10.0903 0.131944 10.8958 0.395833C11.7014 0.659722 12.4444 1.02778 13.125 1.5L11.9167 2.72917C11.3889 2.39583 10.8264 2.13542 10.2292 1.94792C9.63194 1.76042 9 1.66667 8.33333 1.66667C6.48611 1.66667 4.91319 2.31597 3.61458 3.61458C2.31597 4.91319 1.66667 6.48611 1.66667 8.33333C1.66667 10.1806 2.31597 11.7535 3.61458 13.0521C4.91319 14.3507 6.48611 15 8.33333 15C10.1806 15 11.7535 14.3507 13.0521 13.0521C14.3507 11.7535 15 10.1806 15 8.33333C15 8.08333 14.9861 7.83333 14.9583 7.58333C14.9306 7.33333 14.8889 7.09028 14.8333 6.85417L16.1875 5.5C16.3403 5.94444 16.4583 6.40278 16.5417 6.875C16.625 7.34722 16.6667 7.83333 16.6667 8.33333C16.6667 9.48611 16.4479 10.5694 16.0104 11.5833C15.5729 12.5972 14.9792 13.4792 14.2292 14.2292C13.4792 14.9792 12.5972 15.5729 11.5833 16.0104C10.5694 16.4479 9.48611 16.6667 8.33333 16.6667V16.6667M7.16667 12.1667L3.625 8.625L4.79167 7.45833L7.16667 9.83333L15.5 1.47917L16.6667 2.64583L7.16667 12.1667V12.1667" fill="#DDE1FF"/>
-                        </svg>
-                        <span class="tx">Antrian Approval</span>
-                    </span>
-                    <span class="sb-badge">3 Pending</span>
-                </a>
-                <a href="{{ route('peminjaman_aktif') }}" class="sb-link">
-                    <span class="l">
-                        <svg class="ic" style="width:15px;height:17px" viewBox="0 0 15 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M1.66667 16.6667C1.20833 16.6667 0.815972 16.5035 0.489583 16.1771C0.163194 15.8507 0 15.4583 0 15V3.33333C0 2.875 0.163194 2.48264 0.489583 2.15625C0.815972 1.82986 1.20833 1.66667 1.66667 1.66667H5.16667C5.34722 1.16667 5.64931 0.763889 6.07292 0.458333C6.49653 0.152778 6.97222 0 7.5 0C8.02778 0 8.50347 0.152778 8.92708 0.458333C9.35069 0.763889 9.65278 1.16667 9.83333 1.66667H13.3333C13.7917 1.66667 14.184 1.82986 14.5104 2.15625C14.8368 2.48264 15 2.875 15 3.33333V15C15 15.4583 14.8368 15.8507 14.5104 16.1771C14.184 16.5035 13.7917 16.6667 13.3333 16.6667H1.66667V16.6667M1.66667 15H13.3333V15V15V3.33333V3.33333V3.33333H1.66667V3.33333V3.33333V15V15V15V15M3.33333 13.3333H9.16667V11.6667H3.33333V13.3333V13.3333M3.33333 10H11.6667V8.33333H3.33333V10V10M3.33333 6.66667H11.6667V5H3.33333V6.66667V6.66667M7.5 2.70833C7.68056 2.70833 7.82986 2.64931 7.94792 2.53125C8.06597 2.41319 8.125 2.26389 8.125 2.08333C8.125 1.90278 8.06597 1.75347 7.94792 1.63542C7.82986 1.51736 7.68056 1.45833 7.5 1.45833C7.31944 1.45833 7.17014 1.51736 7.05208 1.63542C6.93403 1.75347 6.875 1.90278 6.875 2.08333C6.875 2.26389 6.93403 2.41319 7.05208 2.53125C7.17014 2.64931 7.31944 2.70833 7.5 2.70833V2.70833M1.66667 15V15V15V3.33333V3.33333V3.33333V3.33333V3.33333V3.33333V15V15V15V15V15" fill="#DDE1FF"/>
-                        </svg>
-                        <span class="tx">Peminjaman Aktif</span>
-                    </span>
-                </a>
-                <a href="{{ route('manajemen_inventaris') }}" class="sb-link is-active" aria-current="page">
-                    <span class="l">
-                        <svg class="ic" style="width:17px;height:14px" viewBox="0 0 17 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.66667 5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5V5M1.66667 13.3333C1.20833 13.3333 0.815972 13.1701 0.489583 12.8438C0.163194 12.5174 0 12.125 0 11.6667V1.66667C0 1.20833 0.163194 0.815972 0.489583 0.489583C0.815972 0.163194 1.20833 0 1.66667 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667H1.66667V1.66667V1.66667V11.6667V11.6667V11.6667H3.33333V13.3333H1.66667V13.3333M15 11.6667V5V5V5H11.6667V5V5V11.6667V11.6667V11.6667H15V11.6667V11.6667V11.6667M11.25 13.3333C10.9028 13.3333 10.6076 13.2118 10.3646 12.9688C10.1215 12.7257 10 12.4306 10 12.0833V4.58333C10 4.23611 10.1215 3.94097 10.3646 3.69792C10.6076 3.45486 10.9028 3.33333 11.25 3.33333H15.4167C15.7639 3.33333 16.059 3.45486 16.3021 3.69792C16.5451 3.94097 16.6667 4.23611 16.6667 4.58333V12.0833C16.6667 12.4306 16.5451 12.7257 16.3021 12.9688C16.059 13.2118 15.7639 13.3333 15.4167 13.3333H11.25V13.3333M13.3333 7.08333C13.5139 7.08333 13.6632 7.02083 13.7812 6.89583C13.8993 6.77083 13.9583 6.625 13.9583 6.45833C13.9583 6.27778 13.8993 6.12847 13.7812 6.01042C13.6632 5.89236 13.5139 5.83333 13.3333 5.83333C13.1667 5.83333 13.0208 5.89236 12.8958 6.01042C12.7708 6.12847 12.7083 6.27778 12.7083 6.45833C12.7083 6.625 12.7708 6.77083 12.8958 6.89583C13.0208 7.02083 13.1667 7.08333 13.3333 7.08333V7.08333M5.41667 13.3333L5 11.875C4.73611 11.6389 4.53125 11.3611 4.38542 11.0417C4.23958 10.7222 4.16667 10.375 4.16667 10C4.16667 9.625 4.23958 9.27778 4.38542 8.95833C4.53125 8.63889 4.73611 8.36111 5 8.125L5.41667 6.66667H7.91667L8.33333 8.125C8.59722 8.36111 8.80208 8.63889 8.94792 8.95833C9.09375 9.27778 9.16667 9.625 9.16667 10C9.16667 10.375 9.09375 10.7222 8.94792 11.0417C8.80208 11.3611 8.59722 11.6389 8.33333 11.875L7.91667 13.3333H5.41667V13.3333M6.66667 11.25C7.02778 11.25 7.32639 11.1285 7.5625 10.8854C7.79861 10.6424 7.91667 10.3472 7.91667 10C7.91667 9.65278 7.79167 9.35764 7.54167 9.11458C7.29167 8.87153 7 8.75 6.66667 8.75C6.33333 8.75 6.04167 8.86806 5.79167 9.10417C5.54167 9.34028 5.41667 9.63889 5.41667 10C5.41667 10.3611 5.53472 10.6597 5.77083 10.8958C6.00694 11.1319 6.30556 11.25 6.66667 11.25V11.25M13.3333 8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333V8.33333" fill="white"/></svg>
-                        <span class="tx">Manajemen Inventaris</span>
-                    </span>
-                </a>
-            </nav>
-
-            <div class="sb-sep"></div>
-            <div class="sb-section" style="padding-top:6px">Organisasi</div>
-            <nav class="sb-nav">
-                <a href="{{ route('profil_ukm') }}" class="sb-link">
-                    <span class="l">
-                        <svg class="ic" style="width:15px;height:15px" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.66667 15V10H8.33333V11.6667H15V13.3333H8.33333V15H6.66667V15M0 13.3333V11.6667H5V13.3333H0V13.3333M3.33333 10V8.33333H0V6.66667H3.33333V5H5V10H3.33333V10M6.66667 8.33333V6.66667H15V8.33333H6.66667V8.33333M10 5V0H11.6667V1.66667H15V3.33333H11.6667V5H10V5M0 3.33333V1.66667H8.33333V3.33333H0V3.33333" fill="#DDE1FF"/></svg>
-                        <span class="tx">Profil UKM &amp; Pengaturan</span>
-                    </span>
-                </a>
-            </nav>
+          <div class="pa-brand-title">INVENTA</div>
+          <div class="pa-brand-sub">ADMIN UKM</div>
         </div>
+      </div>
 
-        <div class="sb-user">
-            <div class="av">SA</div>
-            <div class="nm"><b>Admin UKM</b><small>Aktif</small></div>
-            <button type="button" aria-label="Keluar" onclick="window.location.href='{{ url('/') }}'"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.5 13.5C1.0875 13.5 0.734375 13.3531 0.440625 13.0594C0.146875 12.7656 0 12.4125 0 12V1.5C0 1.0875 0.146875 0.734375 0.440625 0.440625C0.734375 0.146875 1.0875 0 1.5 0H6.75V1.5H1.5V1.5V1.5V12V12V12H6.75V13.5H1.5V13.5M9.75 10.5L8.71875 9.4125L10.6313 7.5H4.5V6H10.6313L8.71875 4.0875L9.75 3L13.5 6.75L9.75 10.5V10.5" fill="#B8C4FF"/></svg></button>
-        </div>
-    </aside>
-    <div class="scrim" data-nav-close></div>
+      <div class="pa-menu-group">
+        <div class="pa-menu-label">MENU UTAMA</div>
+        
+        <a href="{{ route('dashboard_admin_ukm') }}" class="pa-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <div>Antrian<br/>Approval</div>
+        </a>
 
-    {{-- ========================== KONTEN ========================== --}}
-    <div class="content">
+        <a href="{{ route('manajemen_inventaris') }}" class="pa-nav-link active">
+          <svg width="16" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <div>Manajemen<br/>Inventaris</div>
+        </a>
 
-        {{-- Header --}}
-        <header class="topbar">
-            <button class="burger" type="button" data-nav-open aria-label="Buka menu" aria-controls="sidebar">{!! $ic('menu', 22) !!}</button>
+        <div style="height:1px; background:#1E40AF; margin: 8px 0;"></div>
 
-            <button class="ukm-switch" type="button">
-                {!! $ic('camera', 16) !!}
-                <span>UKM Fotografi &amp; Videografi</span>
-                {!! $ic('chev-d', 12) !!}
-            </button>
-
-            <label class="top-search">
-                {!! $ic('search', 16) !!}
-                <input type="search" placeholder="Cari nomor permohonan, aset...">
-            </label>
-
-            <div class="top-right">
-                <div class="periode">{!! $ic('cap', 15) !!} 2026/2027 Gasal</div>
-                <button class="icon-btn" type="button" aria-label="Notifikasi">{!! $ic('bell', 17) !!}<i></i></button>
-                <div class="me">
-                    <div class="who"><b>Achmad Hanafi</b><small>Admin UKM</small></div>
-                    <div class="av">{!! $ic('user', 15) !!}</div>
-                </div>
-            </div>
-        </header>
-
-        <main class="main">
-
-            {{-- Page header --}}
-            <section class="page-head">
-                <div class="txt">
-                    <h1>Manajemen Inventaris Alat</h1>
-                    <p>Kelola daftar alat inventaris UKM Fotografi.</p>
-                </div>
-                <div class="actions">
-                    <button class="btn primary" type="button">{!! $ic('plus', 14) !!} Tambah Alat Baru</button>
-                </div>
-            </section>
-
-            {{-- KPI --}}
-            <section class="kpis" aria-label="Ringkasan inventaris">
-                <article class="kpi k1">
-                    <div class="kpi-top"><span class="lbl">Total Aset Alat</span><span class="kpi-ico">{!! $ic('box', 17) !!}</span></div>
-                    <div>
-                        <div class="kpi-val"><b>48</b></div>
-                    </div>
-                </article>
-                <article class="kpi k2">
-                    <div class="kpi-top"><span class="lbl">Siap Digunakan</span><span class="kpi-ico">{!! $ic('check-c', 17) !!}</span></div>
-                    <div>
-                        <div class="kpi-val"><b>30</b></div>
-                    </div>
-                </article>
-                <article class="kpi k3">
-                    <div class="kpi-top"><span class="lbl">Sedang Dipinjam</span><span class="kpi-ico">{!! $ic('borrow', 16) !!}</span></div>
-                    <div>
-                        <div class="kpi-val"><b>14</b></div>
-                    </div>
-                </article>
-                <article class="kpi k4">
-                    <div class="kpi-top"><span class="lbl">Belum Kembali</span><span class="kpi-ico">{!! $ic('alert', 16) !!}</span></div>
-                    <div>
-                        <div class="kpi-val"><b>4</b></div>
-                    </div>
-                </article>
-            </section>
-
-            {{-- Filter + tabel --}}
-            <section class="panel">
-                <div class="filters">
-                    <div class="filter-row">
-                        <label class="search">
-                            {!! $ic('search', 15) !!}
-                            <input id="q" type="search" placeholder="Cari nama alat, kode inventaris, nomor seri..." autocomplete="off">
-                        </label>
-                        <div class="selects">
-                            <button class="select" type="button">{!! $ic('sliders', 14) !!} Status: Semua {!! $ic('chev-d', 11) !!}</button>
-                            <button class="select" type="button">{!! $ic('rack', 14) !!} Kategori {!! $ic('chev-d', 11) !!}</button>
-                        </div>
-                    </div>
-
-                    <div class="pills" role="tablist" aria-label="Kategori">
-                        @foreach ($kategori as $k)
-                            <button type="button" role="tab" class="pill {{ !empty($k['aktif']) ? 'is-active' : '' }}">
-                                {{ $k['label'] }} ({{ $k['jumlah'] }})
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="tbl" role="table" aria-label="Daftar inventaris alat">
-                    <div class="tr th" role="row">
-                        <div class="c-chk"></div>
-                        <div role="columnheader">Kode &amp; QR</div>
-                        <div role="columnheader">Foto &amp; Nama Alat</div>
-                        <div role="columnheader" class="c-kat">Kategori</div>
-                        <div role="columnheader">Status Ketersediaan</div>
-                        <div role="columnheader" class="c-act">Aksi</div>
-                    </div>
-
-                    @foreach ($alat as $a)
-                        @php $st = $statusMap[$a['status']] ?? $statusMap['ready']; @endphp
-                        <div class="tr row" role="row" data-search="{{ strtolower($a['kode'].' '.$a['nama'].' '.$a['deskripsi'].' '.$a['lokasi']) }}">
-                            <div class="c-chk"><input type="checkbox" aria-label="Pilih {{ $a['nama'] }}"></div>
-
-                            <div class="c-kode">
-                                <span class="qr-tag">{!! $ic('qr', 13) !!}</span>
-                                <span class="kode">{{ $a['kode'] }}</span>
-                            </div>
-
-                            <div class="c-prod">
-                                <div class="thumb">
-                                    @if (!empty($a['foto']))
-                                        <img src="{{ asset('images/inventaris/'.$a['foto']) }}" alt="{{ $a['nama'] }}" loading="lazy"
-                                             onerror="this.remove()">
-                                    @else
-                                        {!! $ic('camera', 20) !!}
-                                    @endif
-                                </div>
-                                <div class="nm">
-                                    <b>{{ $a['nama'] }}</b>
-                                    <span>{{ $a['deskripsi'] }}</span>
-                                    <em class="chip" style="font-style:normal">{{ $a['kategori'] }}</em>
-                                </div>
-                            </div>
-
-                            <div class="c-kat"><span class="chip">{{ $a['kategori'] }}</span></div>
-
-                            <div class="c-status">
-                                <span class="badge {{ $st['class'] }}">{{ $st['label'] }}</span>
-                                @if (!empty($a['catatan']))
-                                    <span class="st-note {{ $a['status'] === 'maintenance' ? 'warn' : '' }}">{{ $a['catatan'] }}</span>
-                                @endif
-                            </div>
-
-                            <div class="c-loc {{ $a['status'] === 'maintenance' ? 'warn' : '' }}">
-                                {!! $ic($a['status'] === 'maintenance' ? 'wrench' : 'rack', 13) !!}
-                                <div>
-                                    {{ $a['lokasi'] }}
-                                    @if (!empty($a['lokasi_ket']))<small>({{ $a['lokasi_ket'] }})</small>@endif
-                                </div>
-                            </div>
-
-                            <div class="c-act">
-                                <button class="act hist" type="button" aria-label="Riwayat" title="Riwayat">{!! $ic('history', 15) !!}</button>
-                                <button class="act" type="button" aria-label="Ubah" title="Ubah">{!! $ic('edit', 15) !!}</button>
-                                <button class="act del" type="button" aria-label="Hapus" title="Hapus">{!! $ic('trash', 15) !!}</button>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    <div class="empty" id="empty">Tidak ada alat yang cocok dengan pencarian.</div>
-                </div>
-
-                <div class="pager">
-                    <div class="info">Menampilkan <b>1 - {{ count($alat) }}</b> dari <b>48</b> alat</div>
-                    <nav class="pages" aria-label="Halaman">
-                        <a href="#" class="pg is-off" aria-label="Sebelumnya">{!! $ic('chev-l', 14) !!}</a>
-                        <a href="#" class="pg is-active" aria-current="page">1</a>
-                        <a href="#" class="pg mid">2</a>
-                        <a href="#" class="pg mid">3</a>
-                        <span class="dots">...</span>
-                        <a href="#" class="pg mid">8</a>
-                        <a href="#" class="pg" aria-label="Berikutnya">{!! $ic('chev-r', 14) !!}</a>
-                    </nav>
-                </div>
-            </section>
-            
-
-        </main>
+        <a href="{{ route('profil_ukm') }}" class="pa-nav-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <div>Profil UKM & Pengaturan</div>
+        </a>
+      </div>
     </div>
-</div>
 
-<script>
-    (function () {
-        var body = document.body;
+    <!-- User Profile & Logout Button Footer -->
+    <div class="pa-user-brief">
+      <div class="pa-user-brief-inner">
+        <div class="pa-avatar-sm">SA</div>
+        <div style="flex:1;">
+          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
+            <span style="width:6px; height:6px; background:#6FFBBE; border-radius:12px;"></span> Aktif
+          </div>
+        </div>
+        <button type="button" class="pa-logout-btn" onclick="openLogoutModal()" title="Keluar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
 
-        /* Drawer sidebar (tablet & mobile) */
-        document.querySelectorAll('[data-nav-open]').forEach(function (b) {
-            b.addEventListener('click', function () { body.classList.add('nav-open'); });
-        });
-        document.querySelectorAll('[data-nav-close]').forEach(function (b) {
-            b.addEventListener('click', function () { body.classList.remove('nav-open'); });
-        });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') body.classList.remove('nav-open'); });
-        window.matchMedia('(min-width: 901px)').addEventListener('change', function (m) {
-            if (m.matches) body.classList.remove('nav-open');
-        });
+  <!-- MAIN WRAPPER -->
+  <div class="pa-wrapper">
+    <!-- TOP HEADER -->
+    <header class="pa-header">
+      <div class="pa-search">
+        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Cari nomor permohonan, aset...">
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="text-align:right;">
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
+        </div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+      </div>
+    </header>
 
-        /* Pill kategori (visual) */
-        var pills = document.querySelectorAll('.pill');
-        pills.forEach(function (p) {
-            p.addEventListener('click', function () {
-                pills.forEach(function (x) { x.classList.remove('is-active'); });
-                p.classList.add('is-active');
-            });
-        });
+    <!-- CONTENT BODY -->
+    <div class="pa-content">
+      
+      <!-- PAGE HEADER TOP (Hanya Tulisan Judul Saja) -->
+      <div class="pa-page-top">
+        <h1 class="pa-page-title">Manajemen Inventaris Alat</h1>
 
-        /* Pencarian cepat di baris yang tampil */
-        var q = document.getElementById('q'), rows = document.querySelectorAll('.tr.row'), empty = document.getElementById('empty');
-        function filter() {
-            var v = q.value.trim().toLowerCase(), n = 0;
-            rows.forEach(function (r) {
-                var ok = !v || r.dataset.search.indexOf(v) > -1;
-                r.hidden = !ok; if (ok) n++;
-            });
-            empty.style.display = n ? 'none' : 'block';
-        }
-        q.addEventListener('input', filter);
-        document.getElementById('reset').addEventListener('click', function () { q.value = ''; filter(); });
-    })();
-</script>
+        <div class="pa-action-group">
+          <button class="pa-btn-action pa-btn-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            Cetak Barcode / Label QR
+          </button>
+          <a href="{{ route('form_tambah_barang') }}" class="pa-btn-action pa-btn-green-main">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Tambah Alat Baru
+          </a>
+        </div>
+      </div>
+
+      <!-- STATS GRID CARD (Kotak Ikon Tunggal / 1 Kotak Saja) -->
+      <div class="pa-stats-grid">
+        <!-- Stat 1 -->
+        <div class="pa-stat-card">
+          <div class="pa-stat-head">
+            <span class="pa-stat-label">Total Aset Alat</span>
+            <div class="pa-stat-icon" style="background: #E2E7FF;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+          </div>
+          <div class="pa-stat-value">
+            48 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit Fisik</span>
+          </div>
+        </div>
+
+        <!-- Stat 2 -->
+        <div class="pa-stat-card">
+          <div class="pa-stat-head">
+            <span class="pa-stat-label">Tersedia</span>
+            <div class="pa-stat-icon" style="background: rgba(0, 86, 58, 0.15);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003D27" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="pa-stat-value" style="color: #003D27;">
+            31 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+          </div>
+        </div>
+
+        <!-- Stat 3 -->
+        <div class="pa-stat-card">
+          <div class="pa-stat-head">
+            <span class="pa-stat-label">Tidak Tersedia</span>
+            <div class="pa-stat-icon" style="background: #FFDBCA;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9D4300" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+          </div>
+          <div class="pa-stat-value" style="color: #9D4300;">
+            17 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+          </div>
+        </div>
+
+        <!-- Stat 4 -->
+        <div class="pa-stat-card">
+          <div class="pa-stat-head">
+            <span class="pa-stat-label">Perbaikan / Kalibrasi</span>
+            <div class="pa-stat-icon" style="background: #E2E7FF;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+          </div>
+          <div class="pa-stat-value" style="color: #1E40AF;">
+            3 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY TABLE SECTION -->
+      <div class="pa-table-card">
+        <!-- FILTER TOOLBAR -->
+        <div class="pa-toolbar">
+          <div class="pa-search-input-wrap">
+            <div class="pa-search-icon-pos">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <input type="text" placeholder="Cari nama alat, kode inventaris, nomor seri...">
+          </div>
+
+          <div class="pa-filter-actions">
+            <select class="pa-select-filter">
+              <option>Status: Semua</option>
+              <option>Tersedia</option>
+              <option>Tidak Tersedia</option>
+            </select>
+            <select class="pa-select-filter">
+              <option>Kondisi: Semua</option>
+              <option>Sangat Baik (100%)</option>
+              <option>Layak Pakai</option>
+              <option>Rusak Ringan</option>
+            </select>
+            <button class="pa-btn-action pa-btn-white" style="height:40px; padding:0 12px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- TABLE CONTENT -->
+        <div class="pa-table-wrapper">
+          <table class="pa-table">
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;"><input type="checkbox"></th>
+                <th style="width: 120px;">Kode & QR</th>
+                <th>Foto & Nama Alat</th>
+                <th style="width: 120px;">Kategori</th>
+                <th style="width: 160px;">Status Ketersediaan</th>
+                <th style="width: 120px; text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 1 -->
+              <tr>
+                <td style="text-align: center;"><input type="checkbox"></td>
+                <td>
+                  <span class="pa-code-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    DKM-CAM-001
+                  </span>
+                </td>
+                <td>
+                  <div class="pa-item-info">
+                    <img src="https://placehold.co/48x48" alt="Canon EOS 80D" class="pa-item-img">
+                    <div>
+                      <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">Kamera DSLR Canon EOS 80D</div>
+                      <div style="font-size:13px; color:var(--pa-text-muted);">Body + EF-S 18-135mm IS USM Kit</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">Fotografi</span></td>
+                <td>
+                  <span class="pa-badge-pill pa-badge-ready">
+                    <span class="pa-badge-dot" style="background:#003D27;"></span> Tersedia
+                  </span>
+                </td>
+                <td>
+                  <div class="pa-row-actions">
+                    <button class="pa-btn-icon-sq" title="Detail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="pa-btn-icon-sq" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2 -->
+              <tr>
+                <td style="text-align: center;"><input type="checkbox"></td>
+                <td>
+                  <span class="pa-code-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    DKM-CAM-002
+                  </span>
+                </td>
+                <td>
+                  <div class="pa-item-info">
+                    <img src="https://placehold.co/48x48" alt="Sony A7 III" class="pa-item-img">
+                    <div>
+                      <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">Sony Alpha A7 Mark III</div>
+                      <div style="font-size:13px; color:var(--pa-text-muted);">Body Only Full Frame 24.2 MP</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">Fotografi</span></td>
+                <td>
+                  <div>
+                    <span class="pa-badge-pill pa-badge-unavailable">
+                      <span class="pa-badge-dot" style="background:#9D4300;"></span> Tidak Tersedia
+                    </span>
+                    <div style="font-family:'JetBrains Mono'; font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Dipinjam: Rina A.</div>
+                  </div>
+                </td>
+                <td>
+                  <div class="pa-row-actions">
+                    <button class="pa-btn-icon-sq" title="Detail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    <button class="pa-btn-icon-sq" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                    <button class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PAGINATION FOOTER -->
+        <div class="pa-pagination">
+          <div>
+            Menampilkan <strong style="color:var(--pa-text-dark);">1 - 2</strong> dari <strong style="color:var(--pa-text-dark);">48</strong> alat
+          </div>
+          <div class="pa-page-numbers">
+            <button class="pa-page-btn" disabled>‹</button>
+            <button class="pa-page-btn active">1</button>
+            <button class="pa-page-btn">2</button>
+            <button class="pa-page-btn">3</button>
+            <span style="font-family:'JetBrains Mono'; color:var(--pa-text-muted); padding:0 4px;">...</span>
+            <button class="pa-page-btn">8</button>
+            <button class="pa-page-btn">›</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL POPUP LOGOUT -->
+  <div class="pa-modal-overlay" id="logoutModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Konfirmasi Keluar</h3>
+      <p class="pa-modal-desc">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeLogoutModal()">Batal</button>
+        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openLogoutModal() {
+      document.getElementById('logoutModal').classList.add('active');
+    }
+    function closeLogoutModal() {
+      document.getElementById('logoutModal').classList.remove('active');
+    }
+  </script>
 </body>
 </html>
