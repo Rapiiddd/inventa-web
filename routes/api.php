@@ -20,3 +20,8 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+Route::post('/register', [\App\Http\Controllers\Api\RegisterController::class, 'register']);
+
+Route::post('/register/resend', [\App\Http\Controllers\Api\RegisterController::class, 'resend'])->middleware('throttle:5,1');
+Route::post('/register/verify', [\App\Http\Controllers\Api\RegisterController::class, 'verify'])->middleware('throttle:10,1');
