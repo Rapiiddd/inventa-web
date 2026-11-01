@@ -22,10 +22,13 @@ class RegisterController extends Controller
             'tries' => 0,
         ], now()->addMinutes(10));
 
-        Mail::raw(
-            "Kode OTP INVENTA kamu: $otp\n\nBerlaku 10 menit. Jangan bagikan kode ini ke siapa pun.",
-            fn ($m) => $m->to($email)->subject('Kode OTP INVENTA')
-        );
+        $html = '<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">'
+              . '<h2 style="color:#0b4f9c;margin:0 0 12px">INVENTA</h2>'
+              . '<p>Halo! Gunakan kode berikut untuk menyelesaikan pendaftaran akunmu:</p>'
+              . '<p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:16px 0">' . $otp . '</p>'
+              . '<p style="color:#6b7280;font-size:13px">Kode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun. Abaikan email ini jika kamu tidak merasa mendaftar.</p>'
+              . '</div>';
+        Mail::html($html, fn ($m) => $m->to($email)->subject('Kode OTP INVENTA'));
     }
 
     public function register(Request $request)
