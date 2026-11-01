@@ -94,7 +94,7 @@ Route::middleware(['auth'])->group(function () {
 
 
     // Admin UKM
-    Route::get('/dashboard_admin_ukm', function () {
+   Route::get('/dashboard_admin_ukm', function () {
         return view('admin_ukm/dashboard_admin_ukm');
     })->name('dashboard_admin_ukm');
 
@@ -106,10 +106,16 @@ Route::middleware(['auth'])->group(function () {
         return view('admin_ukm/peminjaman_aktif');
     })->name('peminjaman_aktif');
 
+    // Manajemen Inventaris & Form Tambah Barang
     Route::get('manajemen_inventaris', function () {
         return view('admin_ukm/manajemen_inventaris');
     })->name('manajemen_inventaris');
 
+    Route::get('/form_tambah_barang', function () {
+        return view('admin_ukm/form_tambah_barang');
+    })->name('form_tambah_barang');
+
+    // Profil UKM & Form Edit Profile
     Route::get('profil_ukm', function () {
         $ukm = (object) [
             'id' => 1,
@@ -140,6 +146,10 @@ Route::middleware(['auth'])->group(function () {
         return view('admin_ukm/profil_ukm', compact('ukm', 'ukmList', 'periode', 'pendingCount', 'totalAset'));
     })->name('profil_ukm');
 
+    Route::get('/edit_profile', function () {
+        return view('admin_ukm/edit_profile');
+    })->name('edit_profile');
+
     // Route Aliases untuk kompatibilitas Admin UKM
     Route::get('/admin-ukm/approval', function () {
         return redirect()->route('dashboard_admin_ukm');
@@ -156,7 +166,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin-ukm/profil', function () {
         return redirect()->route('profil_ukm');
     })->name('admin-ukm.profil.show');
-});
 
 
 //  Logout 
@@ -168,3 +177,4 @@ Route::post('/logout', function () {
 
     return redirect('/');
 })->name('logout');
+});
