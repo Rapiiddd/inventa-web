@@ -17,6 +17,10 @@ class Alat extends Model
         'kategori_id',
         'nama_alat',
         'deskripsi',
+        'kode_aset',    
+        'foto',         
+        'biaya_pinjam', 
+        'status',       
         'aktif',
     ];
 

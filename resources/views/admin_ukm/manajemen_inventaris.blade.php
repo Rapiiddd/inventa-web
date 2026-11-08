@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Manajemen Inventaris Alat - INVENTA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +106,7 @@
     .pa-btn-green-main { background: var(--pa-green-btn); color: #FFFFFF; font-weight: 600; box-shadow: 0px 2px 4px rgba(0,0,0,0.1); }
     .pa-btn-green-main:hover { background: #007D42; }
 
-    /* STATS GRID (1 KOTAK IKON TUNGGAL KONSISTEN) */
+    /* STATS GRID */
     .pa-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
     .pa-stat-card {
       background: #FFFFFF; border-radius: 8px; padding: 20px;
@@ -153,6 +154,7 @@
     
     .pa-item-info { display: flex; align-items: center; gap: 12px; }
     .pa-item-img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; background: #E2E7FF; flex-shrink: 0; box-shadow: 0px 1px 2px rgba(0,0,0,0.05); }
+    .pa-item-initials { width: 48px; height: 48px; border-radius: 4px; background: #3755C3; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 14px; flex-shrink: 0; }
 
     .pa-badge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
     .pa-badge-ready { background: rgba(0, 86, 58, 0.15); color: #003D27; }
@@ -161,7 +163,7 @@
 
     /* ACTION BUTTONS IN TABLE */
     .pa-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-    .pa-btn-icon-sq { width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; cursor: pointer; display: grid; place-items: center; transition: 0.2s; }
+    .pa-btn-icon-sq { width: 32px; height: 32px; border-radius: 4px; border: none; background: transparent; cursor: pointer; display: grid; place-items: center; transition: 0.2s; text-decoration: none; }
     .pa-btn-icon-sq:hover { background: #E2E7FF; }
 
     /* PAGINATION */
@@ -172,7 +174,7 @@
     .pa-page-numbers { display: flex; align-items: center; gap: 4px; }
     .pa-page-btn {
       width: 32px; height: 32px; border-radius: 2px; border: none; background: #FFFFFF;
-      font-size: 12px; font-weight: 500; color: var(--pa-text-dark); cursor: pointer; display: grid; place-items: center;
+      font-size: 12px; font-weight: 500; color: var(--pa-text-dark); cursor: pointer; display: grid; place-items: center; text-decoration: none;
     }
     .pa-page-btn.active { background: #3755C3; color: #FFFFFF; font-weight: 600; box-shadow: 0px 1px 2px rgba(0,0,0,0.05); }
 
@@ -190,6 +192,12 @@
   </style>
 </head>
 <body>
+
+  @php
+    $authName = auth()->user()->nama ?? 'Admin UKM';
+    $nameParts = explode(' ', trim($authName));
+    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+  @endphp
 
   <!-- SIDEBAR -->
   <aside class="pa-aside">
@@ -249,9 +257,9 @@
     <!-- User Profile & Logout Button Footer -->
     <div class="pa-user-brief">
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:#6FFBBE; border-radius:12px;"></span> Aktif
           </div>
@@ -280,22 +288,22 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
     <!-- CONTENT BODY -->
     <div class="pa-content">
       
-      <!-- PAGE HEADER TOP (Hanya Tulisan Judul Saja) -->
+      <!-- PAGE HEADER TOP -->
       <div class="pa-page-top">
         <h1 class="pa-page-title">Manajemen Inventaris Alat</h1>
 
         <div class="pa-action-group">
-          <button class="pa-btn-action pa-btn-white">
+          <button class="pa-btn-action pa-btn-white" onclick="alert('Fitur cetak label barcode/QR')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
             Cetak Barcode / Label QR
           </button>
@@ -306,7 +314,7 @@
         </div>
       </div>
 
-      <!-- STATS GRID CARD (Kotak Ikon Tunggal / 1 Kotak Saja) -->
+      <!-- STATS GRID CARD (Dinamis dari Database) -->
       <div class="pa-stats-grid">
         <!-- Stat 1 -->
         <div class="pa-stat-card">
@@ -317,7 +325,7 @@
             </div>
           </div>
           <div class="pa-stat-value">
-            48 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit Fisik</span>
+            {{ $stats->total_aset ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit Fisik</span>
           </div>
         </div>
 
@@ -330,7 +338,7 @@
             </div>
           </div>
           <div class="pa-stat-value" style="color: #003D27;">
-            31 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+            {{ $stats->tersedia ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
           </div>
         </div>
 
@@ -343,7 +351,7 @@
             </div>
           </div>
           <div class="pa-stat-value" style="color: #9D4300;">
-            17 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+            {{ $stats->tidak_tersedia ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
           </div>
         </div>
 
@@ -356,7 +364,7 @@
             </div>
           </div>
           <div class="pa-stat-value" style="color: #1E40AF;">
-            3 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
+            {{ $stats->perbaikan ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span>
           </div>
         </div>
       </div>
@@ -364,39 +372,42 @@
       <!-- INVENTORY TABLE SECTION -->
       <div class="pa-table-card">
         <!-- FILTER TOOLBAR -->
-        <div class="pa-toolbar">
-          <div class="pa-search-input-wrap">
-            <div class="pa-search-icon-pos">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <form method="GET" action="{{ route('manajemen_inventaris') }}">
+          <div class="pa-toolbar">
+            <div class="pa-search-input-wrap">
+              <div class="pa-search-icon-pos">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama alat, kode inventaris, nomor seri...">
             </div>
-            <input type="text" placeholder="Cari nama alat, kode inventaris, nomor seri...">
-          </div>
 
-          <div class="pa-filter-actions">
-            <select class="pa-select-filter">
-              <option>Status: Semua</option>
-              <option>Tersedia</option>
-              <option>Tidak Tersedia</option>
-            </select>
-            <select class="pa-select-filter">
-              <option>Kondisi: Semua</option>
-              <option>Sangat Baik (100%)</option>
-              <option>Layak Pakai</option>
-              <option>Rusak Ringan</option>
-            </select>
-            <button class="pa-btn-action pa-btn-white" style="height:40px; padding:0 12px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            </button>
-          </div>
-        </div>
+            <div class="pa-filter-actions">
+              <select class="pa-select-filter" name="status" onchange="this.form.submit()">
+                <option value="">Status: Semua</option>
+                <option value="tersedia" {{ request('status') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
+                <option value="tidak_tersedia" {{ request('status') == 'tidak_tersedia' ? 'selected' : '' }}>Tidak Tersedia</option>
+                <option value="perbaikan" {{ request('status') == 'perbaikan' ? 'selected' : '' }}>Perbaikan / Kalibrasi</option>
+              </select>
+              
+              <select class="pa-select-filter" name="kategori" onchange="this.form.submit()">
+                <option value="">Kategori: Semua</option>
+                @foreach($kategoris ?? [] as $kat)
+                  <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>{{ $kat->nama_kategori }}</option>
+                @endforeach
+              </select>
 
-        <!-- TABLE CONTENT -->
+              <button type="submit" class="pa-btn-action pa-btn-white" style="height:40px; padding:0 14px;">Cari</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- TABLE CONTENT (Dinamis dari Database) -->
         <div class="pa-table-wrapper">
           <table class="pa-table">
             <thead>
               <tr>
                 <th style="width: 40px; text-align: center;"></th>
-                <th style="width: 120px;">Kode & QR</th>
+                <th style="width: 140px;">Kode & QR</th>
                 <th>Foto & Nama Alat</th>
                 <th style="width: 120px;">Kategori</th>
                 <th style="width: 160px;">Status Ketersediaan</th>
@@ -404,93 +415,86 @@
               </tr>
             </thead>
             <tbody>
-              <!-- Row 1 -->
-              <tr>
-                <td style="text-align: center;"></td>
-                <td>
-                  <span class="pa-code-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    DKM-CAM-001
-                  </span>
-                </td>
-                <td>
-                  <div class="pa-item-info">
-                    <img src="https://placehold.co/48x48" alt="Canon EOS 80D" class="pa-item-img">
-                    <div>
-                      <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">Kamera DSLR Canon EOS 80D</div>
-                      <div style="font-size:13px; color:var(--pa-text-muted);">Body + EF-S 18-135mm IS USM Kit</div>
-                    </div>
-                  </div>
-                </td>
-                <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">Fotografi</span></td>
-                <td>
-                  <span class="pa-badge-pill pa-badge-ready">
-                    <span class="pa-badge-dot" style="background:#003D27;"></span> Tersedia
-                  </span>
-                </td>
-                <td>
-                  <div class="pa-row-actions">
-                    <button class="pa-btn-icon-sq" title="Detail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    <button class="pa-btn-icon-sq" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                    <button class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                  </div>
-                </td>
-              </tr>
-
-              <!-- Row 2 -->
-              <tr>
-                <td style="text-align: center;"></td>
-                <td>
-                  <span class="pa-code-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    DKM-CAM-002
-                  </span>
-                </td>
-                <td>
-                  <div class="pa-item-info">
-                    <img src="https://placehold.co/48x48" alt="Sony A7 III" class="pa-item-img">
-                    <div>
-                      <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">Sony Alpha A7 Mark III</div>
-                      <div style="font-size:13px; color:var(--pa-text-muted);">Body Only Full Frame 24.2 MP</div>
-                    </div>
-                  </div>
-                </td>
-                <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">Fotografi</span></td>
-                <td>
-                  <div>
-                    <span class="pa-badge-pill pa-badge-unavailable">
-                      <span class="pa-badge-dot" style="background:#9D4300;"></span> Tidak Tersedia
+              @forelse ($alats as $alat)
+                @php
+                  $namaAlat = $alat->nama_alat ?? 'Nama Alat';
+                  $alatParts = explode(' ', trim($namaAlat));
+                  $alatInitials = strtoupper(substr($alatParts[0], 0, 1) . (isset($alatParts[1]) ? substr($alatParts[1], 0, 1) : ''));
+                @endphp
+                <tr>
+                  <td style="text-align: center;"></td>
+                  <td>
+                    <span class="pa-code-badge">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                      {{ $alat->kode_aset ?? '-' }}
                     </span>
-                    <div style="font-family:'JetBrains Mono'; font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Dipinjam: Rina A.</div>
-                  </div>
-                </td>
-                <td>
-                  <div class="pa-row-actions">
-                    <button class="pa-btn-icon-sq" title="Detail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                    <button class="pa-btn-icon-sq" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-                    <button class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                  </div>
-                </td>
-              </tr>
+                  </td>
+                  <td>
+                    <div class="pa-item-info">
+                      @if (!empty($alat->foto) && Storage::disk('public')->exists($alat->foto))
+                        <img src="{{ asset('storage/' . $alat->foto) }}" alt="{{ $namaAlat }}" class="pa-item-img">
+                      @else
+                        <div class="pa-item-initials">{{ $alatInitials }}</div>
+                      @endif
+                      <div>
+                        <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">{{ $namaAlat }}</div>
+                        <div style="font-size:13px; color:var(--pa-text-muted);">{{ $alat->deskripsi_singkat ?? $alat->merk ?? '-' }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">{{ $alat->kategori->nama_kategori ?? 'Umum' }}</span></td>
+                  <td>
+                    @php
+                      $status = strtolower($alat->status ?? 'tersedia');
+                    @endphp
+                    @if($status == 'tersedia')
+                      <span class="pa-badge-pill pa-badge-ready">
+                        <span class="pa-badge-dot" style="background:#003D27;"></span> Tersedia
+                      </span>
+                    @elseif($status == 'perbaikan')
+                      <span class="pa-badge-pill" style="background:#E2E7FF; color:#1E40AF;">
+                        <span class="pa-badge-dot" style="background:#1E40AF;"></span> Perbaikan
+                      </span>
+                    @else
+                      <span class="pa-badge-pill pa-badge-unavailable">
+                        <span class="pa-badge-dot" style="background:#9D4300;"></span> Tidak Tersedia
+                      </span>
+                    @endif
+                  </td>
+                  <td>
+                    <div class="pa-row-actions">
+                      <a href="#" class="pa-btn-icon-sq" title="Detail"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                      <a href="#" class="pa-btn-icon-sq" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+                      <form action="#" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus alat ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 30px; color: var(--pa-text-muted);">
+                    Tidak ada data inventaris alat yang ditemukan.
+                  </td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
 
         <!-- PAGINATION FOOTER -->
-        <div class="pa-pagination">
-          <div>
-            Menampilkan <strong style="color:var(--pa-text-dark);">1 - 2</strong> dari <strong style="color:var(--pa-text-dark);">48</strong> alat
+        @if(method_exists($alats, 'links'))
+          <div class="pa-pagination">
+            <div>
+              Menampilkan <strong style="color:var(--pa-text-dark);">{{ $alats->firstItem() ?? 0 }} - {{ $alats->lastItem() ?? 0 }}</strong> dari <strong style="color:var(--pa-text-dark);">{{ $alats->total() ?? 0 }}</strong> alat
+            </div>
+            <div>
+              {{ $alats->links('partials.pagination') }}
+            </div>
           </div>
-          <div class="pa-page-numbers">
-            <button class="pa-page-btn" disabled>‹</button>
-            <button class="pa-page-btn active">1</button>
-            <button class="pa-page-btn">2</button>
-            <button class="pa-page-btn">3</button>
-            <span style="font-family:'JetBrains Mono'; color:var(--pa-text-muted); padding:0 4px;">...</span>
-            <button class="pa-page-btn">8</button>
-            <button class="pa-page-btn">›</button>
-          </div>
-        </div>
+        @endif
       </div>
 
     </div>
@@ -510,7 +514,8 @@
       <p class="pa-modal-desc">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeLogoutModal()">Batal</button>
-        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+        <form action="{{ route('logout') }}" method="POST" style="flex:1;">
+          @csrf
           <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
         </form>
       </div>

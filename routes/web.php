@@ -8,6 +8,9 @@ use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\UkmController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\PengaturanAdminApkController;
+use App\Http\Controllers\DashboardAdminUkmController;
+use App\Http\Controllers\AlatController;
+use App\Http\Controllers\ProfilUkmController;
 
 //  HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
@@ -93,10 +96,12 @@ Route::middleware(['auth'])->group(function () {
 
 
 
-    // Admin UKM
-   Route::get('/dashboard_admin_ukm', function () {
-        return view('admin_ukm/dashboard_admin_ukm');
-    })->name('dashboard_admin_ukm');
+  // --- DASHBOARD ADMIN UKM & APPROVAL ---
+    Route::get('/dashboard_admin_ukm', [DashboardAdminUkmController::class, 'index'])->name('dashboard_admin_ukm');
+
+    // Route Aksi untuk Tombol Setujui & Tolak di Modal
+    Route::patch('/peminjaman/{id}/setuju', [DashboardAdminUkmController::class, 'setuju'])->name('peminjaman.setuju');
+    Route::patch('/peminjaman/{id}/tolak', [DashboardAdminUkmController::class, 'tolak'])->name('peminjaman.tolak');
 
     Route::get('/approval_page', function () {
         return redirect()->route('dashboard_admin_ukm');
@@ -106,51 +111,19 @@ Route::middleware(['auth'])->group(function () {
         return view('admin_ukm/peminjaman_aktif');
     })->name('peminjaman_aktif');
 
-    // Manajemen Inventaris & Form Tambah Barang
-    Route::get('manajemen_inventaris', function () {
-        return view('admin_ukm/manajemen_inventaris');
-    })->name('manajemen_inventaris');
+    // --- MANAJEMEN INVENTARIS & FORM TAMBAH BARANG (CRUD) ---
+    Route::get('manajemen_inventaris', [AlatController::class, 'index'])->name('manajemen_inventaris');
+    Route::get('/form_tambah_barang', [AlatController::class, 'create'])->name('form_tambah_barang');
+    Route::post('/manajemen_inventaris/store', [AlatController::class, 'store'])->name('alat.store');
+    Route::delete('/manajemen_inventaris/{id}', [AlatController::class, 'destroy'])->name('alat.destroy');
 
-    Route::get('/form_tambah_barang', function () {
-        return view('admin_ukm/form_tambah_barang');
-    })->name('form_tambah_barang');
+    // --- PROFIL UKM & EDIT PROFIL (Dihandle oleh ProfilUkmController) ---
+    Route::get('profil_ukm', [ProfilUkmController::class, 'show'])->name('profil_ukm');
+    Route::get('/edit_profile', [ProfilUkmController::class, 'edit'])->name('edit_profile');
+    Route::get('/profil-ukm/edit', [ProfilUkmController::class, 'edit'])->name('profil_ukm.edit'); // Cadangan jika dipanggil dengan nama ini
+    Route::put('/profil_ukm', [ProfilUkmController::class, 'update'])->name('profil_ukm.update');
 
-    // Profil UKM & Form Edit Profile
-    Route::get('profil_ukm', function () {
-        $ukm = (object) [
-            'id' => 1,
-            'nama' => 'UKM Fotografi & Videografi',
-            'lokasi' => 'Gedung PKM Lt. 2, Ruang 204',
-            'lokasi_sekretariat' => 'Gedung PKM Lt. 2, Kampus Terpadu',
-            'status' => 'Aktif',
-            'deskripsi' => "Unit Kegiatan Mahasiswa Fotografi dan Videografi adalah wadah bagi mahasiswa yang berminat mengembangkan kreativitas, teknik, dan estetika di bidang fotografi dan videografi digital maupun analog.\n\nInventaris alat ini diperuntukkan untuk kegiatan operasional, liputan kampus, karya mandiri anggota aktif, serta pameran tahunan.",
-            'foto_sampul' => null,
-            'logo' => null,
-            'dosenPembina' => (object) [
-                'nama' => 'Dr. Ir. Hendra Prasetyo, M.T.',
-                'nip' => '19820315 200812 1 002',
-                'fakultas' => 'Fakultas Ilmu Komputer',
-            ],
-        ];
-
-        $ukmList = [
-            (object) ['id' => 1, 'nama' => 'UKM Fotografi & Videografi'],
-            (object) ['id' => 2, 'nama' => 'UKM Musik & Band'],
-            (object) ['id' => 3, 'nama' => 'UKM Robotika'],
-        ];
-
-        $periode = (object) ['label' => '2026/2027 Gasal'];
-        $pendingCount = 3;
-        $totalAset = 48;
-
-        return view('admin_ukm/profil_ukm', compact('ukm', 'ukmList', 'periode', 'pendingCount', 'totalAset'));
-    })->name('profil_ukm');
-
-    Route::get('/edit_profile', function () {
-        return view('admin_ukm/edit_profile');
-    })->name('edit_profile');
-
-    // Route Aliases untuk kompatibilitas Admin UKM
+    // --- ROUTE ALIASES UNTUK KOMPATIBILITAS ADMIN UKM ---
     Route::get('/admin-ukm/approval', function () {
         return redirect()->route('dashboard_admin_ukm');
     })->name('admin-ukm.approval.index');
@@ -167,14 +140,13 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('profil_ukm');
     })->name('admin-ukm.profil.show');
 
+   
+    // --- LOGOUT ---
+    Route::post('/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        return redirect('/');
+    })->name('logout');
 
-//  Logout 
-Route::post('/logout', function () {
-    Auth::logout();
-
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-
-    return redirect('/');
-})->name('logout');
 });

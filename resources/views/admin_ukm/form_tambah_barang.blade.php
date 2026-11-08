@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Tambah Barang Inventaris - INVENTA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +75,12 @@
   </style>
 </head>
 <body>
+  @php
+    $authName = auth()->user()->nama ?? 'Admin UKM';
+    $nameParts = explode(' ', trim($authName));
+    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+  @endphp
+
   <!-- SIDEBAR -->
   <aside class="pa-aside">
     <div>
@@ -125,9 +132,9 @@
     </div>
     <div class="pa-user-brief">
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:#6FFBBE; border-radius:12px;"></span> Aktif
           </div>
@@ -148,17 +155,18 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
     <div class="pa-content">
       <h1 class="pa-page-title">Tambah Barang Inventaris</h1>
       <div class="pa-form-card">
-        <form action="{{ route('manajemen_inventaris') }}" method="POST" enctype="multipart/form-data">
+        <!-- DIUBAH MENGARAH KE RUTE STORE CONTROLLER -->
+        <form action="{{ route('alat.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
           <div class="pa-form-grid">
             <div>
@@ -189,10 +197,9 @@
                 <label class="pa-form-label">Kategori</label>
                 <select name="kategori_id" class="pa-select" required>
                   <option value="" disabled selected>Pilih Kategori</option>
-                  <option value="1">Kamera & Optik</option>
-                  <option value="2">Lighting & Pencahayaan</option>
-                  <option value="3">Audio & Sound System</option>
-                  <option value="4">Aksesoris & Support</option>
+                  @foreach($kategoris ?? [] as $kat)
+                    <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                  @endforeach
                 </select>
               </div>
               <div class="pa-form-group" style="margin-top: 24px;">

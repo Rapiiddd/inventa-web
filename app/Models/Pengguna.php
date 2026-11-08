@@ -18,7 +18,7 @@ class Pengguna extends Authenticatable
     protected $table = 'pengguna';
 
     protected $fillable = [
-        'nama',
+        'name',       
         'nim',
         'email',
         'password_hash',

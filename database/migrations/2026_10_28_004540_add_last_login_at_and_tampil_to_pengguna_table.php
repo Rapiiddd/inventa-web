@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Jika ingin memastikan tabel users sudah ada atau sekadar menambah kolomnya
         Schema::table('pengguna', function (Blueprint $table) {
             if (!Schema::hasColumn('pengguna', 'last_login_at')) {
                 $table->timestamp('last_login_at')->nullable();

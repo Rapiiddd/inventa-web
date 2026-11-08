@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Profil UKM & Pengaturan - INVENTA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,11 +65,12 @@
     .pa-btn-green-main { background: var(--pa-green-btn); color: #FFFFFF; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); text-decoration: none; transition: 0.2s; }
     .pa-btn-green-main:hover { background: #007D42; }
     .pa-profile-hero { background: #FFFFFF; border-radius: 8px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); overflow: hidden; margin-bottom: 24px; }
-    .pa-cover-banner { height: 224px; width: 100%; position: relative; background-size: cover; background-position: center; background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0) 100%), url('https://placehold.co/976x224'); }
+    .pa-cover-banner { height: 224px; width: 100%; position: relative; background-size: cover; background-position: center; }
     .pa-location-badge { position: absolute; right: 24px; bottom: 16px; background: rgba(0, 0, 0, 0.60); backdrop-filter: blur(6px); padding: 4px 8px; border-radius: 2px; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
     .pa-profile-details { padding: 12px 24px 24px 24px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; }
     .pa-avatar-container { display: flex; align-items: center; gap: 20px; position: relative; top: -40px; margin-bottom: -32px; }
-    .pa-ukm-logo-box { width: 112px; height: 112px; background: var(--pa-primary); border: 6px solid #FFFFFF; border-radius: 16px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; flex-shrink: 0; }
+    .pa-ukm-logo-box { width: 112px; height: 112px; background: var(--pa-primary); border: 6px solid #FFFFFF; border-radius: 16px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; flex-shrink: 0; overflow: hidden; }
+    .pa-ukm-logo-box img { width: 100%; height: 100%; object-fit: cover; }
     .pa-verified-icon { width: 24px; height: 24px; background: var(--pa-green-dark); border-radius: 50%; position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; box-shadow: 0px 1px 2px rgba(0,0,0,0.1); }
     .pa-ukm-name-group { margin-top: 36px; }
     .pa-ukm-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--pa-text-dark); line-height: 28px; }
@@ -76,7 +78,7 @@
     .pa-grid-layout { display: grid; grid-template-columns: 1fr 310px; gap: 24px; }
     .pa-card-box { background: #FFFFFF; border-radius: 8px; padding: 24px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); }
     .pa-card-label { font-size: 13px; font-weight: 600; color: var(--pa-text-dark); margin-bottom: 12px; }
-    .pa-desc-container { background: #F2F3FF; border-radius: 4px; padding: 12px; box-shadow: inset 0px 2px 4px rgba(0,0,0,0.03); font-size: 14px; color: var(--pa-text-dark); line-height: 20px; }
+    .pa-desc-container { background: #F2F3FF; border-radius: 4px; padding: 12px; box-shadow: inset 0px 2px 4px rgba(0,0,0,0.03); font-size: 14px; color: var(--pa-text-dark); line-height: 20px; white-space: pre-line; }
     .pa-stat-box-right { background: #F2F3FF; border-radius: 8px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
 
     /* STYLING MODAL POPUP LOGOUT */
@@ -93,6 +95,12 @@
   </style>
 </head>
 <body>
+  @php
+    $authName = auth()->user()->nama ?? 'Admin UKM';
+    $nameParts = explode(' ', trim($authName));
+    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+  @endphp
+
   <!-- SIDEBAR -->
   <aside class="pa-aside">
     <div>
@@ -146,9 +154,9 @@
     <!-- User Profile & Logout Button Footer -->
     <div class="pa-user-brief">
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:var(--pa-green-accent); border-radius:12px;"></span> Aktif
           </div>
@@ -176,10 +184,10 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
@@ -192,27 +200,40 @@
         </a>
       </div>
 
+      @php
+        // Diubah statis menggunakan nama_ukm dari database atau fallback statis 'UKM Fotografi'
+        $namaUkm = $ukm->nama_ukm ?? 'UKM Fotografi';
+        $ukmParts = explode(' ', trim($namaUkm));
+        $ukmInitials = strtoupper(substr($ukmParts[0], 0, 1) . (isset($ukmParts[1]) ? substr($ukmParts[1], 0, 1) : ''));
+        $coverUrl = (!empty($ukm->foto_sampul) && Storage::disk('public')->exists($ukm->foto_sampul)) 
+                    ? asset('storage/' . $ukm->foto_sampul) 
+                    : 'https://placehold.co/976x224';
+      @endphp
+
       <div class="pa-profile-hero">
-        <div class="pa-cover-banner">
+        <div class="pa-cover-banner" style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0) 100%), url('{{ $coverUrl }}');">
           <div class="pa-location-badge">
-            
-          
+            {{ $ukm->lokasi ?? 'Kampus Terpadu' }}
           </div>
         </div>
         <div class="pa-profile-details">
           <div class="pa-avatar-container">
             <div class="pa-ukm-logo-box">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span style="color:#DDE1FF; font-family:'JetBrains Mono'; font-weight:700; font-size:10px; margin-top:2px;">DKM FOTO</span>
+              @if (!empty($ukm->logo) && Storage::disk('public')->exists($ukm->logo))
+                <img src="{{ asset('storage/' . $ukm->logo) }}" alt="{{ $namaUkm }}">
+              @else
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span style="color:#DDE1FF; font-family:'JetBrains Mono'; font-weight:700; font-size:10px; margin-top:2px;">{{ $ukmInitials }}</span>
+              @endif
               <div class="pa-verified-icon">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
               </div>
             </div>
             <div class="pa-ukm-name-group">
-              <h2 class="pa-ukm-title">UKM Fotografi & Videografi</h2>
+              <h2 class="pa-ukm-title">{{ $namaUkm }}</h2>
               <div class="pa-ukm-subloc">
                 <svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                PKM Lt. 2 R.204 • Kampus Terpadu
+                {{ $ukm->lokasi ?? 'Lokasi Sekretariat' }}
               </div>
             </div>
           </div>
@@ -223,7 +244,7 @@
         <div class="pa-card-box">
           <div class="pa-card-label">Deskripsi Singkat Profil Unit Kegiatan Mahasiswa</div>
           <div class="pa-desc-container">
-            UKM Fotografi & Videografi berfokus pada pengembangan literasi visual, sinematografi mahasiswa, serta pengelolaan laboratorium foto kampus. Fasilitas kamera mirrorless, lensa premium, stabilizer, dan lighting rig dipinjamkan dengan prioritas kepanitiaan ormawa kampus serta karya tugas akhir anggota internal bersertifikasi penanganan alat.
+            {{ $ukm->deskripsi ?? 'Belum ada deskripsi profil UKM yang ditambahkan.' }}
           </div>
         </div>
         <div class="pa-card-box">
@@ -233,7 +254,7 @@
               <div style="font-size:11px; color:var(--pa-text-muted);">Tercatat di sistem</div>
             </div>
             <div style="font-family:'Plus Jakarta Sans'; font-size:28px; font-weight:700; color:var(--pa-primary);">
-              48
+              {{ $totalAset ?? 0 }}
             </div>
           </div>
         </div>
@@ -255,7 +276,8 @@
       <p class="pa-modal-desc">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeLogoutModal()">Batal</button>
-        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+        <form action="{{ route('logout') }}" method="POST" style="flex:1;">
+          @csrf
           <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
         </form>
       </div>
