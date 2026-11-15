@@ -25,3 +25,22 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Environment & Secret files
+.env.*.local
+.env.local
+
+# Tooling / Linter / Helper caches
+.php-cs-fixer.cache
+.phpunit.result.cache
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# Package manager logs
+yarn-error.log
+pnpm-debug.log
+
+# OS & Temporary files
+*.swp
+*.swo
+*~

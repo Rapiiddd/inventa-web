@@ -53,11 +53,16 @@
     <div class="sidebar__bottom">
       <div class="account">
         @php
-          $authName = auth()->user()->nama ?? 'Admin';
+          $authUser = auth()->user();
+          $authName = $authUser->nama ?? 'Admin';
           $nameParts = explode(' ', trim($authName));
           $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
         @endphp
-        <div class="avatar avatar--initials" aria-hidden="true">{{ $authInitials }}</div>
+        @if($authUser && $authUser->foto_profil && \Illuminate\Support\Facades\Storage::disk('public')->exists($authUser->foto_profil))
+          <img class="avatar" src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+        @else
+          <div class="avatar avatar--initials" aria-hidden="true">{{ $authInitials }}</div>
+        @endif
         <div class="account__text">
           <div class="account__name">{{ $authName }}</div>
           <div class="account__status"><span class="dot" aria-hidden="true"></span>Aktif</div>
@@ -123,8 +128,13 @@
               <input class="search__input" type="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari Nama Admin,email, atau UKM..." aria-label="Cari admin">
             </div>
             <div class="filters">
-              <select class="select" name="ukm_ignore" aria-label="Filter UKM">
+              <select class="select" name="ukm_id" aria-label="Filter UKM" onchange="this.form.submit()">
                 <option value="">Filter UKM (Semua)</option>
+                @foreach (($ukms ?? []) as $ukmItem)
+                  <option value="{{ $ukmItem->id }}" {{ (string)($filters['ukm_id'] ?? '') === (string)$ukmItem->id ? 'selected' : '' }}>
+                    {{ $ukmItem->nama_ukm }}
+                  </option>
+                @endforeach
               </select>
               <select class="select" name="status" aria-label="Filter status" onchange="this.form.submit()">
                 <option value="" {{ empty($filters['status']) ? 'selected' : '' }}>Filter Status (Semua Status)</option>

@@ -43,6 +43,13 @@ class LoginController extends Controller
             ])->onlyInput('email');
         }
 
+        // Cek Admin UKM (role_id = 2) harus memiliki UKM terdaftar
+        if ($user->role_id === 2 && !$user->ukm()->exists()) {
+            return back()->withErrors([
+                'email' => 'akun anda belum punya ukm silahkan hubungi admin aplikasi',
+            ])->onlyInput('email');
+        }
+
         // Update last_login_at
         $user->last_login_at = now();
         $user->save();

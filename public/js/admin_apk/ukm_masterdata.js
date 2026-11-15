@@ -1,30 +1,38 @@
-// Toggle dropdown Master Data di sidebar
+// ----- Sidebar (drawer di tablet/mobile) -----
 (function () {
-  var group = document.querySelector('.nav__group');
-  if (!group) return;
-  var parent = group.querySelector('.nav__link--parent');
-  if (!parent) return;
+  'use strict';
 
-  // Buka secara default (halaman ini berada di dalam Master Data)
-  group.classList.add('is-open');
+  var body = document.body;
 
-  parent.addEventListener('click', function (e) {
-    e.preventDefault();
-    group.classList.toggle('is-open');
-  });
-})();
-
-// Mobile drawer navigasi
-(function () {
-  var toggle = document.getElementById('nav-toggle');
-  if (toggle) {
-    document.querySelectorAll('.sidebar a').forEach(function (a) {
-      a.addEventListener('click', function () { toggle.checked = false; });
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') toggle.checked = false;
+  function setSidebar(open) {
+    body.classList.toggle('sidebar-open', open);
+    document.querySelectorAll('.topbar__toggle').forEach(function (btn) {
+      btn.setAttribute('aria-expanded', String(open));
     });
   }
+
+  document.querySelectorAll('[data-sidebar-toggle]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      setSidebar(!body.classList.contains('sidebar-open'));
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setSidebar(false);
+  });
+
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+    if (e.matches) setSidebar(false);
+  });
+
+  // ----- Submenu (Master Data) -----
+  document.querySelectorAll('[data-submenu-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var group = btn.closest('.nav__group');
+      var open = group.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
 })();
 
 // SweetAlert2 konfirmasi toggle status UKM

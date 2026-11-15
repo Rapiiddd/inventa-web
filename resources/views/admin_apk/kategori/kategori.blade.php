@@ -86,11 +86,16 @@
         <div class="sidebar__user">
             <div class="user-card">
                 @php
-                    $authName = auth()->user()->nama ?? 'Super Admin';
+                    $authUser = auth()->user();
+                    $authName = $authUser->nama ?? 'Super Admin';
                     $nameParts = explode(' ', trim($authName));
                     $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
                 @endphp
-                <span class="user-card__avatar">{{ $authInitials }}</span>
+                @if($authUser && $authUser->foto_profil && \Illuminate\Support\Facades\Storage::disk('public')->exists($authUser->foto_profil))
+                    <img class="user-card__avatar" src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+                @else
+                    <span class="user-card__avatar">{{ $authInitials }}</span>
+                @endif
                 <div class="user-card__info">
                     <p class="user-card__name">{{ $authName }}</p>
                     <p class="user-card__status"><span class="dot"></span>Aktif</p>
@@ -127,7 +132,7 @@
                         <label class="search search--card">
                             <svg class="icon search__icon"><use href="#i-search"/></svg>
                             <input type="search" id="searchKategori" name="search" value="{{ request('search', request('q', '')) }}"
-                                   placeholder="Cari kategori atau deskripsi alat..." aria-label="Cari kategori atau atribut alat">
+                                   placeholder="Cari kategori, deskripsi atau nama alat..." aria-label="Cari kategori atau atribut alat">
                         </label>
                     </form>
                 </div>

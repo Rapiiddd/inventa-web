@@ -28,6 +28,7 @@ class Pengguna extends Authenticatable
         'role_id',
         'last_login_at',
         'tampil',
+        'prodi_id',
     ];
 
     protected $hidden = [
@@ -57,5 +58,10 @@ class Pengguna extends Authenticatable
     public function ukm()
     {
         return $this->hasOne(Ukm::class, 'admin_id');
+    }
+
+    public function prodi()
+    {
+        return $this->belongsTo(Prodi::class, 'prodi_id');
     }
 }

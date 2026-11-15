@@ -21,6 +21,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::get('/prodi', [\App\Http\Controllers\Api\RegisterController::class, 'getProdi']);
 Route::post('/register', [\App\Http\Controllers\Api\RegisterController::class, 'register']);
 
 Route::post('/register/resend', [\App\Http\Controllers\Api\RegisterController::class, 'resend'])->middleware('throttle:5,1');

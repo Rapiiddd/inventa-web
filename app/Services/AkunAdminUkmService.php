@@ -36,6 +36,14 @@ class AkunAdminUkmService
     }
 
     /**
+     * Mengambil seluruh daftar UKM untuk opsi filter.
+     */
+    public function getAllUkms(): Collection
+    {
+        return Ukm::orderBy('nama_ukm', 'asc')->get();
+    }
+
+    /**
      * Mengambil daftar akun admin UKM (role_id = 2, tampil = true)
      * dengan paginasi 5 data per halaman dan query string filter/search/sort.
      */
@@ -51,7 +59,17 @@ class AkunAdminUkmService
             $query->where(function ($q) use ($keyword) {
                 $q->where('nama', 'ILIKE', $keyword)
                   ->orWhere('nim', 'ILIKE', $keyword)
-                  ->orWhere('email', 'ILIKE', $keyword);
+                  ->orWhere('email', 'ILIKE', $keyword)
+                  ->orWhereHas('ukm', function ($sub) use ($keyword) {
+                      $sub->where('nama_ukm', 'ILIKE', $keyword);
+                  });
+            });
+        }
+
+        // Filter UKM berdasarkan ID UKM
+        if (!empty($filters['ukm_id'])) {
+            $query->whereHas('ukm', function ($q) use ($filters) {
+                $q->where('id', $filters['ukm_id']);
             });
         }
 
@@ -64,11 +82,11 @@ class AkunAdminUkmService
             }
         }
 
-        // Sort: terbaru (default) | terlama | nama_asc | nama_desc
+        // Sort: terbaru (default) | terlama | nama_asc | nama_desc (terbaru dan terlama diurutkan berdasarkan last_login_at)
         $sort = $filters['sort'] ?? 'terbaru';
         switch ($sort) {
             case 'terlama':
-                $query->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+                $query->orderByRaw('last_login_at ASC NULLS LAST')->orderBy('id', 'asc');
                 break;
             case 'nama_asc':
                 $query->orderBy('nama', 'asc')->orderBy('id', 'asc');
@@ -78,7 +96,7 @@ class AkunAdminUkmService
                 break;
             case 'terbaru':
             default:
-                $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+                $query->orderByRaw('last_login_at DESC NULLS LAST')->orderBy('id', 'desc');
                 break;
         }
 

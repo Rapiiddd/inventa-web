@@ -63,11 +63,16 @@
         <div class="sidebar__bottom">
             <div class="profile">
                 @php
-                    $authName = auth()->user()->nama ?? 'Admin';
+                    $authUser = auth()->user();
+                    $authName = $authUser->nama ?? 'Admin';
                     $nameParts = explode(' ', trim($authName));
                     $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
                 @endphp
-                <div class="profile__avatar">{{ $authInitials }}</div>
+                @if($authUser && $authUser->foto_profil && \Illuminate\Support\Facades\Storage::disk('public')->exists($authUser->foto_profil))
+                    <img class="profile__avatar" src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+                @else
+                    <div class="profile__avatar">{{ $authInitials }}</div>
+                @endif
                 <div class="profile__info">
                     <span class="profile__name">{{ $authName }}</span>
                     <span class="profile__status"><svg aria-hidden="true" focusable="false" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="6" height="6" rx="3" fill="#6FFBBE"/></svg>Aktif</span>

@@ -31,6 +31,20 @@ class RegisterController extends Controller
         Mail::html($html, fn ($m) => $m->to($email)->subject('Kode OTP INVENTA'));
     }
 
+    public function getProdi()
+    {
+        $prodi = DB::table('prodi')
+            ->where('status', true)
+            ->orderBy('nama', 'asc')
+            ->select('id', 'nama')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'data'   => $prodi,
+        ]);
+    }
+
     public function register(Request $request)
     {
         $d = $request->validate([
@@ -39,6 +53,7 @@ class RegisterController extends Controller
             'email'    => ['required','email','max:255','regex:/^[^@\s]+@mhs\.polines\.ac\.id$/i','unique:pengguna,email'],
             'no_hp'    => 'nullable|string|max:20',
             'password' => 'required|string|min:8',
+            'prodi_id' => 'required|integer|exists:prodi,id',
         ]);
 
         try {
@@ -96,6 +111,7 @@ class RegisterController extends Controller
             'email'         => $d['email'],
             'no_hp'         => $d['no_hp'] ?? null,
             'password_hash' => Hash::make($d['password']),
+            'prodi_id'      => $d['prodi_id'] ?? null,
             'role_id'       => 3,
             'aktif'         => true,
             'created_at'    => now(),

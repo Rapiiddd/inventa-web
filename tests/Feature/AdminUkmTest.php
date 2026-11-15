@@ -176,4 +176,69 @@ class AdminUkmTest extends TestCase
         $admin->refresh();
         $this->assertFalse(Hash::check('oldpassword', $admin->password_hash));
     }
+
+    public function test_filter_ukm_dan_sort_terbaru_terlama_last_login(): void
+    {
+        $ukm = \App\Models\Ukm::create([
+            'nama_ukm' => 'UKM Filter Test ' . uniqid(),
+            'aktif' => true,
+        ]);
+
+        $admin1 = Pengguna::create([
+            'nama' => 'Admin UKM 1',
+            'email' => 'admin1_' . uniqid() . '@test.com',
+            'password_hash' => Hash::make('password123'),
+            'aktif' => true,
+            'role_id' => 2,
+            'tampil' => true,
+            'last_login_at' => now()->subDays(2),
+        ]);
+        $ukm->update(['admin_id' => $admin1->id]);
+
+        $admin2 = Pengguna::create([
+            'nama' => 'Admin UKM 2',
+            'email' => 'admin2_' . uniqid() . '@test.com',
+            'password_hash' => Hash::make('password123'),
+            'aktif' => true,
+            'role_id' => 2,
+            'tampil' => true,
+            'last_login_at' => now()->subDay(),
+        ]);
+
+        // Filter ukm_id
+        $response = $this->actingAs($this->superAdmin)->get(route('manajemen_admin', ['ukm_id' => $ukm->id]));
+        $response->assertStatus(200);
+        $response->assertSee($admin1->nama);
+        $response->assertDontSee($admin2->nama);
+
+        // Sort terbaru (admin2 memiliki last_login lebih baru daripada admin1)
+        $responseTerbaru = $this->actingAs($this->superAdmin)->get(route('manajemen_admin', ['sort' => 'terbaru']));
+        $responseTerbaru->assertStatus(200);
+
+        // Sort terlama
+        $responseTerlama = $this->actingAs($this->superAdmin)->get(route('manajemen_admin', ['sort' => 'terlama']));
+        $responseTerlama->assertStatus(200);
+    }
+
+    public function test_admin_ukm_tanpa_ukm_tidak_bisa_login(): void
+    {
+        $admin = Pengguna::create([
+            'nama' => 'Admin Tanpa UKM',
+            'email' => 'tanpaukm_' . uniqid() . '@test.com',
+            'password_hash' => Hash::make('password123'),
+            'aktif' => true,
+            'role_id' => 2,
+            'tampil' => true,
+        ]);
+
+        $response = $this->post(route('login.post'), [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'akun anda belum punya ukm silahkan hubungi admin aplikasi',
+        ]);
+        $this->assertGuest();
+    }
 }

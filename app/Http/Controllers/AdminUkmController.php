@@ -22,16 +22,18 @@ class AdminUkmController extends Controller
     public function index(Request $request)
     {
         $stats = $this->service->getSummaryStats();
+        $ukms = $this->service->getAllUkms();
 
         $filters = [
             'search' => $request->query('search'),
+            'ukm_id' => $request->query('ukm_id'),
             'status' => $request->query('status'),
             'sort' => $request->query('sort', 'terbaru'),
         ];
 
         $admins = $this->service->getPaginatedAdmins($filters);
 
-        return view('admin_apk.manajemen_admin.manajemen_admin', compact('stats', 'admins', 'filters'));
+        return view('admin_apk.manajemen_admin.manajemen_admin', compact('stats', 'admins', 'filters', 'ukms'));
     }
 
     /**

@@ -60,6 +60,8 @@ class AuthController extends Controller
                 'nim' => $user->nim,
                 'no_hp' => $user->no_hp,
                 'foto_profil' => $user->foto_profil,
+                'prodi_id' => $user->prodi_id,
+                'program_studi' => $user->prodi?->nama,
                 'role_id' => $user->role_id,
             ]
         ], 200);
