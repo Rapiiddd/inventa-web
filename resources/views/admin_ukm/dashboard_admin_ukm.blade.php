@@ -341,7 +341,7 @@
             <select class="pa-select-filter" name="kategori" onchange="this.form.submit()">
               <option value="">Semua Kategori</option>
               @foreach($kategoris ?? [] as $kat)
-                <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>{{ $kat->nama_kategori }}</option>
+                <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>{{ $kat->nama }}</option>
               @endforeach
             </select>
             <button type="submit" class="pa-btn pa-btn-outline" style="height: 38px; padding: 0 14px;">Cari</button>

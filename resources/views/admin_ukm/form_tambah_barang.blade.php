@@ -198,7 +198,7 @@
                 <select name="kategori_id" class="pa-select" required>
                   <option value="" disabled selected>Pilih Kategori</option>
                   @foreach($kategoris ?? [] as $kat)
-                    <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                    <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
                   @endforeach
                 </select>
               </div>

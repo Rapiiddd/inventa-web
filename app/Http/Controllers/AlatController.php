@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alat;
-use App\Models\Kategori; // Jangan lupa import model Kategori jika ada
+use App\Models\Kategori;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,16 +14,11 @@ class AlatController extends Controller
     {
         $query = Alat::query();
 
-        // Fitur Pencarian
+        // Fitur Pencarian berdasarkan nama alat atau deskripsi
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where('nama_alat', 'like', "%{$search}%")
-                  ->orWhere('kode_aset', 'like', "%{$search}%");
-        }
-
-        // Filter Status
-        if ($request->has('status') && $request->status != '') {
-            $query->where('status', $request->status);
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
         }
 
         // Filter Kategori
@@ -32,14 +27,16 @@ class AlatController extends Controller
         }
 
         $alats = $query->latest()->paginate(10)->withQueryString();
-        $kategoris = Kategori::all(); // Ambil data kategori untuk dropdown filter
+        
+        // Mengambil kategori yang aktif saja untuk dropdown filter
+        $kategoris = Kategori::where('aktif', true)->get();
 
-        // Menghitung Statistik untuk 4 Kotak Atas
+        // Menghitung Statistik (menggunakan total count karena belum ada kolom status)
         $stats = (object) [
             'total_aset'     => Alat::count(),
-            'tersedia'       => Alat::where('status', 'tersedia')->count(),
-            'tidak_tersedia' => Alat::where('status', 'tidak_tersedia')->count(),
-            'perbaikan'      => Alat::where('status', 'perbaikan')->count(),
+            'tersedia'       => Alat::count(), 
+            'tidak_tersedia' => 0,
+            'perbaikan'      => 0,
         ];
 
         return view('admin_ukm.manajemen_inventaris', compact('alats', 'stats', 'kategoris'));
@@ -48,61 +45,42 @@ class AlatController extends Controller
     // 2. Menampilkan Form Tambah Barang
     public function create()
     {
-        $kategoris = Kategori::all();
+        // Mengambil kategori aktif untuk ditampilkan di form tambah barang
+        $kategoris = Kategori::where('aktif', true)->get();
         return view('admin_ukm.form_tambah_barang', compact('kategoris'));
     }
 
     // 3. Menyimpan Data Barang Baru dari Form (CREATE)
-   public function store(Request $request)
+    public function store(Request $request)
     {
-        // Tangkap semua error validasi jika ada yang gagal
         try {
             $request->validate([
-                'nama_barang'  => 'required|string|max:255',
-                'kategori_id'  => 'required',
-                'foto'         => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-                'biaya_pinjam' => 'nullable|numeric|min:0'
+                'nama_barang' => 'required|string|max:255',
+                'kategori_id' => 'required',
+                'deskripsi'   => 'nullable|string',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Tampilkan error validasi apa yang gagal di layar
             dd($e->errors());
         }
 
-        $fotoPath = null;
-        if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('inventaris', 'public');
-        }
-
-        $kodeAset = 'DKM-ALT-' . rand(100, 999);
-        $ukmId = auth()->user()->ukm_id ?? 1;
-
         try {
-           Alat::create([
-            'kode_aset'    => $kodeAset,
-            'nama_alat'    => $request->nama_barang,
-            'deskripsi'    => $request->deskripsi,
-            'foto'         => $fotoPath,
-            'kategori_id'  => $request->kategori_id,
-            'biaya_pinjam' => $request->biaya_pinjam ?? 0,
-            'status'       => 'tersedia',
-            
-        ]);
+            // Menyimpan data sesuai kolom yang ada di database tabel alat
+            Alat::create([
+                'nama_alat'   => $request->nama_barang,
+                'deskripsi'   => $request->deskripsi,
+                'kategori_id' => $request->kategori_id,
+            ]);
         } catch (\Exception $e) {
             dd($e->getMessage());
         }
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil ditambahkan!');
     }
+
     // 4. Menghapus Data Barang (DELETE)
     public function destroy($id)
     {
         $alat = Alat::findOrFail($id);
-
-        // Hapus file foto fisik jika ada di storage
-        if ($alat->foto && Storage::disk('public')->exists($alat->foto)) {
-            Storage::disk('public')->delete($alat->foto);
-        }
-
         $alat->delete();
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil dihapus!');

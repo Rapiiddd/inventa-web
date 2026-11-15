@@ -13,7 +13,6 @@ class LoginController extends Controller
     {
         // 1. Cek keberadaan Email di Database (hanya akun yang tampil = true)
         $user = Pengguna::where('email', $request->email)
-            ->where('tampil', true)
             ->first();
 
         if (!$user) {
