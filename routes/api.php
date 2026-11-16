@@ -32,3 +32,7 @@ Route::post('/register', [\App\Http\Controllers\Api\RegisterController::class, '
 
 Route::post('/register/resend', [\App\Http\Controllers\Api\RegisterController::class, 'resend'])->middleware('throttle:5,1');
 Route::post('/register/verify', [\App\Http\Controllers\Api\RegisterController::class, 'verify'])->middleware('throttle:10,1');
+
+Route::middleware('auth:sanctum')->group(function () { Route::get('/kategori', [\App\Http\Controllers\Api\KatalogController::class, 'kategori']); Route::get('/alat', [\App\Http\Controllers\Api\KatalogController::class, 'alat']); Route::get('/alat/{id}', [\App\Http\Controllers\Api\KatalogController::class, 'detail']); });
+
+Route::middleware('auth:sanctum')->group(function () { Route::post('/peminjaman', [\App\Http\Controllers\Api\PeminjamanController::class, 'store']); Route::get('/peminjaman', [\App\Http\Controllers\Api\PeminjamanController::class, 'index']); });
