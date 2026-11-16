@@ -12,7 +12,7 @@ use App\Http\Controllers\DashboardAdminUkmController;
 use App\Http\Controllers\AlatController;
 use App\Http\Controllers\ProfilUkmController;
 
-//  HALAMAN LOGIN UTAMA (URL: /) 
+// HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
     return view('login');
 })->name('login');
@@ -94,9 +94,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('pengaturan_admin_apk/foto', [PengaturanAdminApkController::class, 'updateFoto'])->name('pengaturan_admin_apk.update_foto');
     Route::match(['post', 'put'], 'pengaturan_admin_apk/password', [PengaturanAdminApkController::class, 'updatePassword'])->name('pengaturan_admin_apk.update_password');
 
-
-
-  // --- DASHBOARD ADMIN UKM & APPROVAL ---
+    // --- DASHBOARD ADMIN UKM & APPROVAL ---
     Route::get('/dashboard_admin_ukm', [DashboardAdminUkmController::class, 'index'])->name('dashboard_admin_ukm');
 
     // Route Aksi untuk Tombol Setujui & Tolak di Modal
@@ -111,16 +109,23 @@ Route::middleware(['auth'])->group(function () {
         return view('admin_ukm/peminjaman_aktif');
     })->name('peminjaman_aktif');
 
-    // --- MANAJEMEN INVENTARIS & FORM TAMBAH BARANG (CRUD) ---
+    // --- MANAJEMEN INVENTARIS, QR, DETAIL & EDIT BARANG ---
     Route::get('manajemen_inventaris', [AlatController::class, 'index'])->name('manajemen_inventaris');
     Route::get('/form_tambah_barang', [AlatController::class, 'create'])->name('form_tambah_barang');
     Route::post('/manajemen_inventaris/store', [AlatController::class, 'store'])->name('alat.store');
+
+    Route::get('/inventaris/cetak-semua-qr', [AlatController::class, 'cetakSemuaQr'])->name('alat.cetak_semua_qr');
+    Route::get('/inventaris/{id}/cetak-qr', [AlatController::class, 'cetakQr'])->name('alat.cetak_qr');
+
+    Route::get('/manajemen_inventaris/{id}', [AlatController::class, 'show'])->name('alat.show');
+    Route::get('/manajemen_inventaris/{id}/edit', [AlatController::class, 'edit'])->name('alat.edit');
+    Route::put('/manajemen_inventaris/{id}', [AlatController::class, 'update'])->name('alat.update');
     Route::delete('/manajemen_inventaris/{id}', [AlatController::class, 'destroy'])->name('alat.destroy');
 
-    // --- PROFIL UKM & EDIT PROFIL (Dihandle oleh ProfilUkmController) ---
+    // --- PROFIL UKM & EDIT PROFIL ---
     Route::get('profil_ukm', [ProfilUkmController::class, 'show'])->name('profil_ukm');
     Route::get('/edit_profile', [ProfilUkmController::class, 'edit'])->name('edit_profile');
-    Route::get('/profil-ukm/edit', [ProfilUkmController::class, 'edit'])->name('profil_ukm.edit'); // Cadangan jika dipanggil dengan nama ini
+    Route::get('/profil-ukm/edit', [ProfilUkmController::class, 'edit'])->name('profil_ukm.edit');
     Route::put('/profil_ukm', [ProfilUkmController::class, 'update'])->name('profil_ukm.update');
 
     // --- ROUTE ALIASES UNTUK KOMPATIBILITAS ADMIN UKM ---
@@ -140,7 +145,6 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('profil_ukm');
     })->name('admin-ukm.profil.show');
 
-   
     // --- LOGOUT ---
     Route::post('/logout', function () {
         Auth::logout();
