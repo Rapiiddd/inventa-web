@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Antrian Approval Peminjaman - INVENTA</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,6 +112,7 @@
     .pa-user-info-col { display: flex; align-items: center; gap: 14px; }
     .pa-avatar-img-wrap { position: relative; flex-shrink: 0; }
     .pa-avatar-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .pa-avatar-initials { width: 48px; height: 48px; border-radius: 50%; background: #3755C3; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 15px; }
     .pa-avatar-status-icon { position: absolute; bottom: -2px; right: -2px; width: 16px; height: 16px; border-radius: 50%; background: #009951; border: 2px solid #FFFFFF; display: grid; place-items: center; }
 
     .pa-badge-subtext { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-top: 6px; }
@@ -227,10 +229,15 @@
       </div>
     </div>
     <div class="pa-user-brief">
+      @php
+        $authName = auth()->user()->nama ?? 'Admin UKM';
+        $nameParts = explode(' ', trim($authName));
+        $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+      @endphp
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:var(--pa-green-accent); border-radius:12px;"></span> Aktif
           </div>
@@ -259,10 +266,10 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
@@ -270,12 +277,12 @@
     <div class="pa-content">
       <h1 class="pa-page-title">Antrian Approval Peminjaman</h1>
 
-      <!-- 4 KARTU STATISTIK -->
+      <!-- 4 KARTU STATISTIK (Dinamis dari Database) -->
       <div class="pa-stats-grid">
         <div class="pa-stat-card">
           <div class="pa-stat-info">
             <span class="pa-stat-label">Approval Peminjaman</span>
-            <div class="pa-stat-value" style="color:#9D4300;">3 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
+            <div class="pa-stat-value" style="color:#9D4300;">{{ $stats->approval_peminjaman ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
           </div>
           <div class="pa-stat-icon-box" style="background: #FFECD6;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9D4300" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -285,7 +292,7 @@
         <div class="pa-stat-card">
           <div class="pa-stat-info">
             <span class="pa-stat-label">Sedang Dipinjam</span>
-            <div class="pa-stat-value" style="color:var(--pa-primary);">14 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
+            <div class="pa-stat-value" style="color:var(--pa-primary);">{{ $stats->sedang_dipinjam ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
           </div>
           <div class="pa-stat-icon-box" style="background: #E2E7FF;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -295,7 +302,7 @@
         <div class="pa-stat-card">
           <div class="pa-stat-info">
             <span class="pa-stat-label">Approval Pengembalian</span>
-            <div class="pa-stat-value" style="color:var(--pa-green-dark);">4 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
+            <div class="pa-stat-value" style="color:var(--pa-green-dark);">{{ $stats->approval_pengembalian ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Unit</span></div>
           </div>
           <div class="pa-stat-icon-box" style="background: rgba(0, 86, 58, 0.12);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003D27" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -305,7 +312,7 @@
         <div class="pa-stat-card">
           <div class="pa-stat-info">
             <span class="pa-stat-label">Pengembalian Terlambat</span>
-            <div class="pa-stat-value" style="color:var(--pa-red-btn);">1 <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
+            <div class="pa-stat-value" style="color:var(--pa-red-btn);">{{ $stats->terlambat ?? 0 }} <span style="font-size:13px; font-weight:500; color:var(--pa-text-muted);">Pengajuan</span></div>
           </div>
           <div class="pa-stat-icon-box" style="background: #FFDAD6;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -315,178 +322,101 @@
 
       <!-- TAB FILTER -->
       <div class="pa-filter-tabs">
-        <button type="button" class="pa-tab-btn active">Semua Antrian <span class="pa-tab-badge">7</span></button>
-        <button type="button" class="pa-tab-btn">Proses / Sewa <span class="pa-tab-badge">3</span></button>
-        <button type="button" class="pa-tab-btn">Pengembalian <span class="pa-tab-badge">3</span></button>
-        <button type="button" class="pa-tab-btn">Belum Kembali <span class="pa-tab-badge" style="background:#FFDAD6; color:#BA1A1A;">1</span></button>
+        <a href="{{ route('dashboard_admin_ukm') }}" class="pa-tab-btn {{ request('filter') == '' ? 'active' : '' }}">Semua Antrian <span class="pa-tab-badge">{{ $stats->total_antrian ?? 0 }}</span></a>
+        <a href="{{ route('dashboard_admin_ukm', ['filter' => 'sewa']) }}" class="pa-tab-btn {{ request('filter') == 'sewa' ? 'active' : '' }}">Proses / Sewa <span class="pa-tab-badge">{{ $stats->approval_peminjaman ?? 0 }}</span></a>
+        <a href="{{ route('dashboard_admin_ukm', ['filter' => 'pengembalian']) }}" class="pa-tab-btn {{ request('filter') == 'pengembalian' ? 'active' : '' }}">Pengembalian <span class="pa-tab-badge">{{ $stats->approval_pengembalian ?? 0 }}</span></a>
+        <a href="{{ route('dashboard_admin_ukm', ['filter' => 'terlambat']) }}" class="pa-tab-btn {{ request('filter') == 'terlambat' ? 'active' : '' }}">Belum Kembali <span class="pa-tab-badge" style="background:#FFDAD6; color:#BA1A1A;">{{ $stats->terlambat ?? 0 }}</span></a>
       </div>
 
       <!-- TOOLBAR SEARCH & DROPDOWN FILTER -->
-      <div class="pa-filter-bar">
-        <div class="pa-search-input-wrap">
-          <div class="pa-search-icon-pos">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <form method="GET" action="{{ route('dashboard_admin_ukm') }}">
+        <div class="pa-filter-bar">
+          <div class="pa-search-input-wrap">
+            <div class="pa-search-icon-pos">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama peminjam, NIM, atau nama alat...">
           </div>
-          <input type="text" placeholder="Cari nama peminjam, NIM, atau nama alat...">
+          <div class="pa-select-group">
+            <select class="pa-select-filter" name="kategori" onchange="this.form.submit()">
+              <option value="">Semua Kategori</option>
+              @foreach($kategoris ?? [] as $kat)
+                <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>{{ $kat->nama }}</option>
+              @endforeach
+            </select>
+            <button type="submit" class="pa-btn pa-btn-outline" style="height: 38px; padding: 0 14px;">Cari</button>
+          </div>
         </div>
-        <div class="pa-select-group">
-          <button type="button" class="pa-select-filter" style="display:flex; align-items:center; gap:6px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Rentang: 26 - 30 Sep 2024 ▾
-          </button>
-          <select class="pa-select-filter">
-            <option value="">Semua Kategori (Kamera, Lensa, Tripod)</option>
-            <option value="kamera">Kamera</option>
-            <option value="lensa">Lensa</option>
-            <option value="tripod">Tripod</option>
-          </select>
-          <button type="button" class="pa-btn-icon-only" title="Filter Tambahan">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          </button>
-        </div>
-      </div>
+      </form>
 
-      <!-- ITEM LIST 1: RINA AMELIA -->
-      <div class="pa-list-card">
-        <div class="pa-user-info-col">
-          <div class="pa-avatar-img-wrap">
-            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Rina Amelia" class="pa-avatar-img">
-            <div class="pa-avatar-status-icon">
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      <!-- DINAMIS LIST PENGAMBILAN DATA DARI DATABASE (GANTI DUMMY) -->
+      @forelse ($peminjamans as $item)
+        @php
+          $namaUser = $item->user->nama ?? 'Mahasiswa';
+          $nameParts = explode(' ', trim($namaUser));
+          $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+        @endphp
+        <div class="pa-list-card">
+          <div class="pa-user-info-col">
+            <div class="pa-avatar-img-wrap">
+              @if (!empty($item->user->foto_profil) && Storage::disk('public')->exists($item->user->foto_profil))
+                <img src="{{ asset('storage/' . $item->user->foto_profil) }}" alt="{{ $namaUser }}" class="pa-avatar-img">
+              @else
+                <div class="pa-avatar-initials">{{ $initials }}</div>
+              @endif
+              <div class="pa-avatar-status-icon">
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">{{ $namaUser }}</div>
+              <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
+                <strong style="color:var(--pa-primary);">NIM: {{ $item->user->nim ?? '-' }}</strong>
+              </div>
+              <span class="pa-badge-subtext pa-badge-pending">
+                <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> {{ ucfirst($item->status ?? 'Menunggu Approval') }}
+              </span>
             </div>
           </div>
-          <div>
-            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Rina Amelia</div>
-            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 21041110038</strong>
-            
-            </div>
-            <span class="pa-badge-subtext pa-badge-pending">
-              <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
-            </span>
-          </div>
-        </div>
 
-        <div class="pa-item-info-col">
-          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Kamera DSLR Canon EOS 80D</div>
-          <span class="pa-qty-pill">1 Unit</span>
-          <div class="pa-meta-detail">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <div><strong>Keperluan:</strong> Proyek Dokudrama</div>
-          </div>
-        </div>
-
-        <div class="pa-btn-action-group">
-          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-            Tolak Permohonan
-          </button>
-          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
-          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Setujui Pengajuan
-          </button>
-        </div>
-      </div>
-
-      <!-- ITEM LIST 2: BUDI SANTOSO -->
-      <div class="pa-list-card">
-        <div class="pa-user-info-col">
-          <div class="pa-avatar-img-wrap">
-            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Budi Santoso" class="pa-avatar-img">
-            <div class="pa-avatar-status-icon">
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          <div class="pa-item-info-col">
+            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">{{ $item->alat->nama_alat ?? 'Nama Alat' }}</div>
+            <span class="pa-qty-pill">{{ $item->jumlah ?? 1 }} Unit</span>
+            <div class="pa-meta-detail">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <div><strong>Keperluan:</strong> {{ $item->keperluan ?? '-' }}</div>
             </div>
           </div>
-          <div>
-            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Budi Santoso</div>
-            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 22053460982</strong>
-            
-            </div>
-            <span class="pa-badge-subtext pa-badge-pending">
-              <span style="width:5px; height:5px; border-radius:50%; background:#9D4300;"></span> Menunggu Approval
-            </span>
+
+          <div class="pa-btn-action-group">
+            <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('{{ $namaUser }}', '{{ $item->alat->nama_alat ?? 'Alat' }}', '{{ route('peminjaman.tolak', $item->id) }}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              Tolak Permohonan
+            </button>
+            <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+            <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('{{ $namaUser }}', '{{ $item->alat->nama_alat ?? 'Alat' }}', '{{ route('peminjaman.setuju', $item->id) }}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Setujui Pengajuan
+            </button>
           </div>
         </div>
-
-        <div class="pa-item-info-col">
-          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Tripod Heavy Duty Manfrotto</div>
-          <span class="pa-qty-pill">1 Unit</span>
-          <div class="pa-meta-detail">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <div><strong>Keperluan:</strong> Liputan Acara Kampus</div>
-          </div>
+      @empty
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 40px; text-align: center; color: var(--pa-text-muted);">
+          Tidak ada antrian approval peminjaman saat ini.
         </div>
-
-        <div class="pa-btn-action-group">
-          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Budi Santoso', 'Tripod Heavy Duty Manfrotto')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-            Tolak Permohonan
-          </button>
-          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
-          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Budi Santoso', 'Tripod Heavy Duty Manfrotto')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Setujui Pengajuan
-          </button>
-        </div>
-      </div>
-
-      <!-- ITEM LIST 3: SITI NURHALIZA -->
-      <div class="pa-list-card">
-        <div class="pa-user-info-col">
-          <div class="pa-avatar-img-wrap">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Siti Nurhaliza" class="pa-avatar-img">
-            <div class="pa-avatar-status-icon" style="background:#9D4300;">
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            </div>
-          </div>
-          <div>
-            <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Siti Nurhaliza</div>
-            <div style="font-size:12px; color:var(--pa-text-muted); margin-top:2px;">
-              <strong style="color:var(--pa-primary);">NIM: 2101538012</strong>
-            
-            </div>
-            <span class="pa-badge-subtext pa-badge-warning">
-              <span style="width:5px; height:5px; border-radius:50%; background:#BA1A1A;"></span> Perlu Konfirmasi Jaminan
-            </span>
-          </div>
-        </div>
-
-        <div class="pa-item-info-col">
-          <div style="font-weight:700; font-size:15px; color:var(--pa-text-dark);">Lensa Sony FE 85mm f/1.8</div>
-          <span class="pa-qty-pill">1 Unit</span>
-          <div class="pa-meta-detail">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <div><strong>Keperluan:</strong> Sesi Foto Buku Tahunan</div>
-          </div>
-        </div>
-
-        <div class="pa-btn-action-group">
-          <button type="button" class="pa-btn pa-btn-red" onclick="openTolakModal('Siti Nurhaliza', 'Lensa Sony FE 85mm f/1.8')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-            Tolak Permohonan
-          </button>
-          <a href="{{ route('peminjaman_aktif') }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
-          <button type="button" class="pa-btn pa-btn-green" onclick="openSetujuModal('Siti Nurhaliza', 'Lensa Sony FE 85mm f/1.8')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Setujui Pengajuan
-          </button>
-        </div>
-      </div>
+      @endforelse
 
       <!-- PAGINATION FOOTER -->
-      <div class="pa-pagination">
-        <div>
-          Menampilkan <strong style="color:var(--pa-text-dark);">1 - 3</strong> dari <strong style="color:var(--pa-text-dark);">7</strong> total pengajuan aktif
+      @if(method_exists($peminjamans, 'links'))
+        <div class="pa-pagination">
+          <div>
+            Menampilkan <strong style="color:var(--pa-text-dark);">{{ $peminjamans->firstItem() ?? 0 }} - {{ $peminjamans->lastItem() ?? 0 }}</strong> dari <strong style="color:var(--pa-text-dark);">{{ $peminjamans->total() ?? 0 }}</strong> total pengajuan aktif
+          </div>
+          <div>
+            {{ $peminjamans->links('partials.pagination') }}
+          </div>
         </div>
-        <div class="pa-page-numbers">
-          <button class="pa-page-btn" disabled>‹</button>
-          <button class="pa-page-btn active">1</button>
-          <button class="pa-page-btn">2</button>
-          <button class="pa-page-btn">›</button>
-        </div>
-      </div>
+      @endif
 
     </div>
   </div>
@@ -505,7 +435,8 @@
       <p class="pa-modal-desc">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('logoutModal')">Batal</button>
-        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+        <form action="{{ route('logout') }}" method="POST" style="flex:1;">
+          @csrf
           <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
         </form>
       </div>
@@ -528,7 +459,11 @@
       </p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakModal')">Batal</button>
-        <button type="button" class="pa-modal-btn pa-modal-confirm-red" onclick="closeModal('tolakModal'); alert('Permohonan berhasil ditolak.');">Ya, Tolak</button>
+        <form id="formTolakAction" method="POST" style="flex:1;">
+          @csrf
+          @method('PATCH')
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Tolak</button>
+        </form>
       </div>
     </div>
   </div>
@@ -547,7 +482,11 @@
       </p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('setujuModal')">Batal</button>
-        <button type="button" class="pa-modal-btn pa-modal-confirm-green" onclick="closeModal('setujuModal'); alert('Pengajuan berhasil disetujui.');">Ya, Setujui</button>
+        <form id="formSetujuAction" method="POST" style="flex:1;">
+          @csrf
+          @method('PATCH')
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-green" style="width:100%;">Ya, Setujui</button>
+        </form>
       </div>
     </div>
   </div>
@@ -558,15 +497,17 @@
       document.getElementById('logoutModal').classList.add('active');
     }
 
-    function openTolakModal(namaUser, namaAlat) {
+    function openTolakModal(namaUser, namaAlat, actionUrl) {
       document.getElementById('tolakNamaUser').innerText = namaUser;
       document.getElementById('tolakNamaAlat').innerText = namaAlat;
+      document.getElementById('formTolakAction').action = actionUrl;
       document.getElementById('tolakModal').classList.add('active');
     }
 
-    function openSetujuModal(namaUser, namaAlat) {
+    function openSetujuModal(namaUser, namaAlat, actionUrl) {
       document.getElementById('setujuNamaUser').innerText = namaUser;
       document.getElementById('setujuNamaAlat').innerText = namaAlat;
+      document.getElementById('formSetujuAction').action = actionUrl;
       document.getElementById('setujuModal').classList.add('active');
     }
 

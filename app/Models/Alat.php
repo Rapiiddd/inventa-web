@@ -12,16 +12,18 @@ class Alat extends Model
 
     protected $table = 'alat';
 
+    // Sesuaikan hanya dengan kolom yang ada di database saat ini
     protected $fillable = [
         'ukm_id',
         'kategori_id',
         'nama_alat',
         'deskripsi',
+        'kode_aset',
+        'foto',
+        'biaya_pinjam',
+        'status',
         'aktif',
-    ];
 
-    protected $casts = [
-        'aktif' => 'boolean',
     ];
 
     public function kategori(): BelongsTo
@@ -29,9 +31,8 @@ class Alat extends Model
         return $this->belongsTo(Kategori::class, 'kategori_id');
     }
 
-    public function ukm(): BelongsTo
+     public function ukm(): BelongsTo
     {
         return $this->belongsTo(Ukm::class, 'ukm_id');
     }
 }
-

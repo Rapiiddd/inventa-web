@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Detail Pengajuan Peminjaman - INVENTA</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +79,7 @@
     /* IDENTITAS PEMINJAM */
     .pa-user-card-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
     .pa-user-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+    .pa-avatar-initials { width: 56px; height: 56px; border-radius: 50%; background: #3755C3; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 18px; flex-shrink: 0; }
     .pa-user-info-name { font-size: 16px; font-weight: 700; color: var(--pa-text-dark); }
     .pa-user-info-sub { font-size: 12px; color: var(--pa-text-muted); margin-top: 2px; }
     .pa-user-contact { display: flex; gap: 16px; font-size: 12px; color: var(--pa-text-muted); margin-top: 6px; }
@@ -154,7 +156,13 @@
   </style>
 </head>
 <body>
-  <!-- SIDEBAR (KONSISTEN) -->
+  @php
+    $authName = auth()->user()->nama ?? 'Admin UKM';
+    $nameParts = explode(' ', trim($authName));
+    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+  @endphp
+
+  <!-- SIDEBAR -->
   <aside class="pa-aside">
     <div>
       <div class="pa-brand">
@@ -206,9 +214,9 @@
     </div>
     <div class="pa-user-brief">
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:var(--pa-green-accent); border-radius:12px;"></span> Aktif
           </div>
@@ -236,17 +244,17 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
     <div class="pa-content">
       <a href="{{ route('dashboard_admin_ukm') }}" class="pa-back-link">‹ Antrian Approval</a>
       <h1 class="pa-page-title">Detail Pengajuan Peminjaman</h1>
-      <span class="pa-status-tag">● MENUNGGU APPROVAL</span>
+      <span class="pa-status-tag">● {{ strtoupper($peminjaman->status ?? 'MENUNGGU APPROVAL') }}</span>
 
       <div class="pa-grid-layout">
         <!-- KOLOM KIRI -->
@@ -261,19 +269,27 @@
               <span style="background:rgba(0, 86, 58, 0.15); color:var(--pa-green-dark); font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; letter-spacing:0.5px;">VERIFIKASI SISTEM AKTIF</span>
             </div>
             
+            @php
+              $namaPeminjam = $peminjaman->user->nama ?? 'Nama Peminjam';
+              $userParts = explode(' ', trim($namaPeminjam));
+              $userInitials = strtoupper(substr($userParts[0], 0, 1) . (isset($userParts[1]) ? substr($userParts[1], 0, 1) : ''));
+            @endphp
             <div class="pa-user-card-top">
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Rina Amelia" class="pa-user-avatar">
+              @if (!empty($peminjaman->user->foto_profil) && Storage::disk('public')->exists($peminjaman->user->foto_profil))
+                <img src="{{ asset('storage/' . $peminjaman->user->foto_profil) }}" alt="{{ $namaPeminjam }}" class="pa-user-avatar">
+              @else
+                <div class="pa-avatar-initials">{{ $userInitials }}</div>
+              @endif
               <div style="flex:1;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                   <div>
-                    <div class="pa-user-info-name">Rina Amelia</div>
-                    <div class="pa-user-info-sub"></div>
+                    <div class="pa-user-info-name">{{ $namaPeminjam }}</div>
                   </div>
-                  <span class="pa-nim-badge">NIM: 21041110038</span>
+                  <span class="pa-nim-badge">NIM: {{ $peminjaman->user->nim ?? '-' }}</span>
                 </div>
                 <div class="pa-user-contact">
-                  <span>💬 +62 812-9843-2210</span>
-                  <span>✉️ rina.amelia@student.ac.id</span>
+                  <span>💬 {{ $peminjaman->user->no_hp ?? '-' }}</span>
+                  <span>✉️ {{ $peminjaman->user->email ?? '-' }}</span>
                 </div>
               </div>
             </div>
@@ -282,7 +298,7 @@
               <div style="width:24px; height:24px; background:var(--pa-green-dark); color:#FFF; border-radius:50%; display:grid; place-items:center; font-size:11px; flex-shrink:0;">✓</div>
               <div>
                 <strong style="font-size:12px; color:var(--pa-green-dark);">Reputasi Inventaris Peminjam</strong>
-                <p>3 kali peminjaman sebelumnya (100% tepat waktu, tanpa denda)</p>
+                <p>Status akun terverifikasi dan memenuhi syarat peminjaman unit.</p>
               </div>
             </div>
 
@@ -290,23 +306,19 @@
             <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin:16px 0 8px 0;">DOKUMEN VERIFIKASI KAMPUS</div>
             <div class="pa-doc-grid">
               <div class="pa-doc-item">
-                <div class="pa-doc-thumb">
-                  <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=100&auto=format&fit=crop&q=80" alt="KTM Digital">
-                </div>
+                <div class="pa-doc-thumb" style="display:grid; place-items:center; background:#E2E7FF; color:var(--pa-primary); font-size:11px; font-weight:700;">KTM</div>
                 <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital <span style="color:#009951;"></span></div>
-                  <a href="#" style="font-size:11px; color:var(--pa-primary); font-weight:600; text-decoration:none;">Buka Pratinjau</a>
+                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
+                  <span style="font-size:11px; color:var(--pa-text-muted);">Terverifikasi Sistem</span>
                 </div>
               </div>
 
               <div class="pa-doc-item">
                 <div class="pa-doc-thumb" style="background:#FFDAD6; display:grid; place-items:center; color:#BA1A1A; font-weight:700; font-size:11px;">PDF</div>
                 <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Surat_Izin_Dokumentasi.pdf</div>
-                  <div style="font-size:11px; color:var(--pa-text-muted);">1.4 MB</div>
+                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Surat_Izin.pdf</div>
+                  <div style="font-size:11px; color:var(--pa-text-muted);">Lampiran Keperluan</div>
                 </div>
-                <button type="button" style="border:none; background:transparent; cursor:pointer; color:var(--pa-primary); font-size:14px;">👁</button>
-                <button type="button" style="border:none; background:transparent; cursor:pointer; color:var(--pa-primary); font-size:14px;">📥</button>
               </div>
             </div>
           </div>
@@ -319,38 +331,23 @@
             </div>
             
             <div class="pa-item-banner">
-              <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=200&auto=format&fit=crop&q=80" alt="Canon EOS 80D" class="pa-item-img">
-              <span class="pa-asset-code-badge">DKM-CAM-001</span>
+              @if (!empty($peminjaman->alat->foto) && Storage::disk('public')->exists($peminjaman->alat->foto))
+                <img src="{{ asset('storage/' . $peminjaman->alat->foto) }}" alt="{{ $peminjaman->alat->nama_alat ?? '' }}" class="pa-item-img">
+              @else
+                <div class="pa-item-img" style="display:grid; place-items:center; color:#64748B; font-size:11px; font-weight:600;">No Image</div>
+              @endif
+              <span class="pa-asset-code-badge">{{ $peminjaman->alat->kode_aset ?? 'AST-001' }}</span>
               <div>
-                <span class="pa-item-tag">KAMERA UTAMA</span>
-                <div style="font-size:15px; font-weight:700; color:var(--pa-text-dark); line-height:20px;">Kamera DSLR Canon EOS 80D Body Only + Kit EF-S 18–135mm IS USM</div>
-                <div style="font-size:12px; color:var(--pa-text-dark); font-weight:600; margin-top:8px;">● Kondisi: 100% Layak Pakai & Berfungsi Optimal</div>
-                <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Terakhir dikalibrasi & sensor dibersihkan pada 12 September 2024 oleh Lab Fotografi.</div>
+                <span class="pa-item-tag">{{ $peminjaman->alat->kategori->nama_kategori ?? 'INVENTARIS' }}</span>
+                <div style="font-size:15px; font-weight:700; color:var(--pa-text-dark); line-height:20px;">{{ $peminjaman->alat->nama_alat ?? 'Nama Alat' }}</div>
+                <div style="font-size:12px; color:var(--pa-text-dark); font-weight:600; margin-top:8px;">● Kondisi: {{ $peminjaman->alat->kondisi ?? 'Baik' }}</div>
+                <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Jumlah dipinjam: {{ $peminjaman->jumlah ?? 1 }} Unit</div>
               </div>
             </div>
 
-            <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">PAKET AKSESORIS WAJIB DISERAHKAN</div>
-            <div class="pa-bundle-grid">
-              <div class="pa-bundle-item">
-                <div class="pa-check-icon">✓</div>
-                <div>1x Body Kamera & Tutup Sensor Front Cap</div>
-              </div>
-              <div class="pa-bundle-item">
-                <div class="pa-check-icon">✓</div>
-                <div>1x Lensa 18-135mm + Lens Hood & Filter UV</div>
-              </div>
-              <div class="pa-bundle-item">
-                <div class="pa-check-icon">✓</div>
-                <div>2x Baterai LP-E6N Original + 1x Desktop Charger</div>
-              </div>
-              <div class="pa-bundle-item">
-                <div class="pa-check-icon">✓</div>
-                <div>1x SD Card SanDisk Extreme Pro 64GB 170MB/s</div>
-              </div>
-              <div class="pa-bundle-item" style="grid-column: span 2;">
-                <div class="pa-check-icon">✓</div>
-                <div>1x Tas Kamera Eiger Selempang Anti Air + Pouch Rain Cover</div>
-              </div>
+            <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">KEPERLUAN PEMINJAMAN</div>
+            <div style="background:var(--pa-blue-box); border-radius:6px; padding:12px; font-size:13px; color:var(--pa-text-dark); font-weight:500;">
+              "{{ $peminjaman->keperluan ?? '-' }}"
             </div>
           </div>
 
@@ -358,24 +355,21 @@
           <div class="pa-card">
             <div class="pa-card-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pa-primary)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              Jadwal & Keperluan Peminjaman
+              Jadwal & Durasi Peminjaman
             </div>
             
             <div class="pa-schedule-grid">
               <div class="pa-schedule-box">
-                <div class="pa-schedule-label">Jadwal Pengambilan (Mulai)</div>
-                <div class="pa-schedule-date">Jumat, 27 Sep 2024</div>
-                <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">🕒 08:30 WIB</div>
+                <div class="pa-schedule-label">Jadwal Pengambilan</div>
+                <div class="pa-schedule-date">{{ $peminjaman->tanggal_mulai ? \Carbon\Carbon::parse($peminjaman->tanggal_mulai)->translatedFormat('d M Y') : '-' }}</div>
               </div>
               <div class="pa-schedule-box">
-                <div class="pa-schedule-label">Batas Waktu Pengembalian</div>
-                <div class="pa-schedule-date" style="color:var(--pa-orange-text);">Minggu, 29 Sep 2024</div>
-                <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">🕒 17:00 WIB</div>
+                <div class="pa-schedule-label">Batas Pengembalian</div>
+                <div class="pa-schedule-date" style="color:var(--pa-orange-text);">{{ $peminjaman->tanggal_selesai ? \Carbon\Carbon::parse($peminjaman->tanggal_selesai)->translatedFormat('d M Y') : '-' }}</div>
               </div>
               <div class="pa-schedule-box">
-                <div class="pa-schedule-label">Total Rentang Waktu</div>
-                <div style="font-size:18px; font-weight:800; color:var(--pa-text-dark);">3 Hari</div>
-                <div style="font-size:11px; color:#009951; font-weight:600; margin-top:2px;">Bebas Biaya Operasional</div>
+                <div class="pa-schedule-label">Status Waktu</div>
+                <div style="font-size:16px; font-weight:800; color:var(--pa-text-dark); margin-top:2px;">Aktif</div>
               </div>
             </div>
           </div>
@@ -394,38 +388,36 @@
             </div>
 
             <div class="pa-admin-notes">
-              <strong style="font-size:11px; color:var(--pa-text-dark); display:block; margin-bottom:2px;">Catatan Khusus Petugas:</strong>
-              Tambahkan catatan khusus pengembalian, pengecekan memori card atau sensor sebelum serah terima...
+              <strong style="font-size:11px; color:var(--pa-text-dark); display:block; margin-bottom:2px;">Catatan Petugas:</strong>
+              Pastikan kelengkapan unit diperiksa bersama peminjam saat serah terima fisik di sekretariat.
             </div>
 
             <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">PERSYARATAN SERAH TERIMA FISIK</div>
             <div class="pa-checklist-group">
               <label class="pa-checklist-item">
-                <input type="checkbox" checked>
+                <input type="checkbox" checked disabled>
                 <span>Identitas KTM fisik asli wajib ditinggal di loker arsip UKM</span>
               </label>
               <label class="pa-checklist-item">
-                <input type="checkbox" checked>
-                <span>Unit dites fungsi autofocus & sensor bersama peminjam saat serah terima</span>
-              </label>
-              <label class="pa-checklist-item">
-                <input type="checkbox" checked>
-                <span>Bersedia denda kompensasi keterlambatan Rp 25.000 / hari</span>
+                <input type="checkbox" checked disabled>
+                <span>Unit dites fungsi bersama peminjam saat serah terima</span>
               </label>
             </div>
 
             <div class="pa-btn-group">
-              <button class="pa-btn pa-btn-green" type="button" onclick="openSetujuModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
+              <button class="pa-btn pa-btn-green" type="button" onclick="openSetujuModal('{{ $namaPeminjam }}', '{{ $peminjaman->alat->nama_alat ?? 'Alat' }}', '{{ route('peminjaman.setuju', $peminjaman->id) }}')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 Setujui Permohonan
               </button>
-              <button class="pa-btn pa-btn-red" type="button" onclick="openTolakModal('Rina Amelia', 'Kamera DSLR Canon EOS 80D')">
+              <button class="pa-btn pa-btn-red" type="button" onclick="openTolakModal('{{ $namaPeminjam }}', '{{ route('peminjaman.tolak', $peminjaman->id) }}')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                 Tolak Permohonan (Isi Alasan)
               </button>
-              <button class="pa-btn pa-btn-wa" type="button" onclick="window.open('https://wa.me/6281298432210', '_blank')">
-                💬 Kirim Pesan WhatsApp
-              </button>
+              @if(!empty($peminjaman->user->no_hp))
+                <button class="pa-btn pa-btn-wa" type="button" onclick="window.open('https://wa.me/{{ preg_replace('/[^0-9]/', '', $peminjaman->user->no_hp) }}', '_blank')">
+                  💬 Kirim Pesan WhatsApp
+                </button>
+              @endif
             </div>
           </div>
 
@@ -437,27 +429,9 @@
                 <span class="pa-log-dot"></span>
                 <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
                   <span>Peminjaman Diajukan</span>
-                  <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">26 Sep • 11:40</span>
+                  <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">{{ $peminjaman->created_at ? $peminjaman->created_at->format('d M • H:i') : '-' }}</span>
                 </div>
-                <div style="color:var(--pa-text-muted); margin-top:2px;">Rina Amelia submit formulir lengkap melalui Portal Peminjaman Mahasiswa.</div>
-              </div>
-
-              <div class="pa-log-item">
-                <span class="pa-log-dot green"></span>
-                <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
-                  <span>Validasi Sistem Otomatis</span>
-                  <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">26 Sep • 11:42</span>
-                </div>
-                <div style="color:var(--pa-text-muted); margin-top:2px;">Status Aktif dikonfirmasi & ketiadaan blacklist tercatat pada database.</div>
-              </div>
-
-              <div class="pa-log-item">
-                <span class="pa-log-dot orange"></span>
-                <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
-                  <span>Review Operator UKM</span>
-                  <span style="color:var(--pa-orange-text); font-size:11px; font-weight:700;">26 Sep • 14:00</span>
-                </div>
-                <div style="color:var(--pa-text-muted); margin-top:2px;">Ditugaskan ke Achmad Hanafi (Admin UKM Fotografi) untuk validasi ketersediaan fisik barang.</div>
+                <div style="color:var(--pa-text-muted); margin-top:2px;">{{ $namaPeminjam }} mengajukan formulir peminjaman melalui sistem.</div>
               </div>
             </div>
           </div>
@@ -480,7 +454,8 @@
       <p class="pa-modal-desc" style="text-align:center;">Apakah Anda yakin ingin keluar dari sistem INVENTA?</p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('logoutModal')">Batal</button>
-        <form action="{{ url('/') }}" method="GET" style="flex:1;">
+        <form action="{{ route('logout') }}" method="POST" style="flex:1;">
+          @csrf
           <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Keluar</button>
         </form>
       </div>
@@ -497,16 +472,20 @@
       </div>
       <h3 class="pa-modal-title">Setujui Permohonan</h3>
       <p class="pa-modal-desc" style="text-align:center;">
-        Konfirmasi persetujuan peminjaman <strong id="setujuNamaAlat">Kamera DSLR Canon EOS 80D</strong> untuk mahasiswa <strong id="setujuNamaUser">Rina Amelia</strong>.
+        Konfirmasi persetujuan peminjaman <strong id="setujuNamaAlat"></strong> untuk mahasiswa <strong id="setujuNamaUser"></strong>.
       </p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('setujuModal')">Batal</button>
-        <button type="button" class="pa-modal-btn pa-modal-confirm-green" onclick="closeModal('setujuModal'); alert('Permohonan berhasil disetujui!');">Ya, Setujui</button>
+        <form id="formSetujuAction" method="POST" style="flex:1;">
+          @csrf
+          @method('PATCH')
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-green" style="width:100%;">Ya, Setujui</button>
+        </form>
       </div>
     </div>
   </div>
 
-  <!-- 3. MODAL POPUP TOLAK PERMOHONAN (ISAL ALASAN) -->
+  <!-- 3. MODAL POPUP TOLAK PERMOHONAN (ISI ALASAN) -->
   <div class="pa-modal-overlay" id="tolakModal">
     <div class="pa-modal-box">
       <div class="pa-modal-icon red">
@@ -518,13 +497,17 @@
       </div>
       <h3 class="pa-modal-title">Tolak Permohonan</h3>
       <p class="pa-modal-desc">
-        Apakah Anda yakin ingin menolak permohonan dari <strong id="tolakNamaUser">Rina Amelia</strong>? Silakan berikan alasan penolakan:
+        Apakah Anda yakin ingin menolak permohonan dari <strong id="tolakNamaUser"></strong>? Silakan berikan alasan penolakan:
       </p>
-      <textarea class="pa-textarea-reason" placeholder="Contoh: Alat sedang dalam perawatan berkala / Jadwal bentrok dengan acara resmi UKM..."></textarea>
-      <div class="pa-modal-actions" style="margin-top:16px;">
-        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakModal')">Batal</button>
-        <button type="button" class="pa-modal-btn pa-modal-confirm-red" onclick="closeModal('tolakModal'); alert('Permohonan ditolak beserta catatan alasan.');">Ya, Tolak Permohonan</button>
-      </div>
+      <form id="formTolakAction" method="POST">
+        @csrf
+        @method('PATCH')
+        <textarea name="alasan_penolakan" class="pa-textarea-reason" placeholder="Contoh: Alat sedang dalam perawatan berkala..." required></textarea>
+        <div class="pa-modal-actions" style="margin-top:16px;">
+          <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakModal')">Batal</button>
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red">Ya, Tolak Permohonan</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -534,14 +517,16 @@
       document.getElementById('logoutModal').classList.add('active');
     }
 
-    function openSetujuModal(namaUser, namaAlat) {
+    function openSetujuModal(namaUser, namaAlat, actionUrl) {
       document.getElementById('setujuNamaUser').innerText = namaUser;
       document.getElementById('setujuNamaAlat').innerText = namaAlat;
+      document.getElementById('formSetujuAction').action = actionUrl;
       document.getElementById('setujuModal').classList.add('active');
     }
 
-    function openTolakModal(namaUser, namaAlat) {
+    function openTolakModal(namaUser, actionUrl) {
       document.getElementById('tolakNamaUser').innerText = namaUser;
+      document.getElementById('formTolakAction').action = actionUrl;
       document.getElementById('tolakModal').classList.add('active');
     }
 

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Edit Profil UKM - INVENTA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,7 +153,13 @@
 </head>
 <body>
 
-  <!-- SIDEBAR (Presisi 256px - Navigasi Aktif: Profil UKM & Pengaturan) -->
+  @php
+    $authName = auth()->user()->nama ?? 'Admin UKM';
+    $nameParts = explode(' ', trim($authName));
+    $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+  @endphp
+
+  <!-- SIDEBAR -->
   <aside class="pa-aside">
     <div>
       <div class="pa-brand">
@@ -172,7 +179,6 @@
       <div class="pa-menu-group">
         <div class="pa-menu-label">MENU UTAMA</div>
         
-        <!-- Menu Antrian Approval -->
         <a href="{{ route('dashboard_admin_ukm') }}" class="pa-nav-link">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -181,7 +187,6 @@
           <div>Antrian<br/>Approval</div>
         </a>
 
-        <!-- Menu Manajemen Inventaris -->
         <a href="{{ route('manajemen_inventaris') }}" class="pa-nav-link">
           <svg width="16" height="13" viewBox="0 0 24 24" fill="none" stroke="#DDE1FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -192,7 +197,6 @@
 
         <div style="height:1px; background:#1E40AF; margin: 8px 0;"></div>
 
-        <!-- Menu Active: Profil UKM & Pengaturan -->
         <a href="{{ route('profil_ukm') }}" class="pa-nav-link active">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -213,9 +217,9 @@
     <!-- User Profile Footer Sidebar -->
     <div class="pa-user-brief">
       <div class="pa-user-brief-inner">
-        <div class="pa-avatar-sm">SA</div>
+        <div class="pa-avatar-sm">{{ $authInitials }}</div>
         <div style="flex:1;">
-          <div style="color:white; font-size:13px; font-weight:600;">Admin UKM</div>
+          <div style="color:white; font-size:13px; font-weight:600;">{{ $authName }}</div>
           <div style="color:#B8C4FF; font-size:11px; display:flex; align-items:center; gap:4px;">
             <span style="width:6px; height:6px; background:#6FFBBE; border-radius:12px;"></span> Aktif
           </div>
@@ -237,10 +241,10 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">Achmad<br/>Hanafi</div>
+          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
           <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
         </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">AH</div>
+        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
       </div>
     </header>
 
@@ -259,27 +263,27 @@
               <!-- Nama UKM -->
               <div class="pa-form-group">
                 <label class="pa-form-label">Nama UKM</label>
-                <input type="text" name="nama_ukm" class="pa-input" value="UKM Fotografi & Videografi" placeholder="Masukkan nama UKM" required>
+                <input type="text" name="nama_ukm" class="pa-input" value="{{ $ukm->nama ?? '' }}" placeholder="Masukkan nama UKM" required>
               </div>
 
               <!-- Deskripsi -->
               <div class="pa-form-group">
                 <label class="pa-form-label">Deskripsi</label>
-                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi">UKM Fotografi & Videografi berfokus pada pengembangan literasi visual, sinematografi mahasiswa, serta pengelolaan laboratorium foto kampus.</textarea>
+                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi">{{ $ukm->deskripsi ?? '' }}</textarea>
               </div>
 
               <!-- Foto Profil -->
               <div class="pa-form-group">
-                <label class="pa-form-label">Foto Profil</label>
+                <label class="pa-form-label">Foto Profil / Logo</label>
                 <div class="pa-upload-box" onclick="document.getElementById('fotoProfilInput').click()">
                   <div class="pa-upload-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </div>
                   <div>
-                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoProfil">Unggah foto profil</div>
+                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoProfil">Unggah foto profil baru</div>
                     <div style="font-size:12px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
                   </div>
-                  <input type="file" id="fotoProfilInput" name="foto_profil" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewText(this, 'textFotoProfil')">
+                  <input type="file" id="fotoProfilInput" name="logo" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewText(this, 'textFotoProfil')">
                 </div>
               </div>
             </div>
@@ -288,19 +292,19 @@
             <div>
               <!-- Alamat / Lokasi -->
               <div class="pa-form-group">
-                <label class="pa-form-label">Alamat/Lokasi</label>
-                <input type="text" name="lokasi" class="pa-input" value="PKM Lt. 2 R.204" placeholder="Masukkan alamat/lokasi" required>
+                <label class="pa-form-label">Alamat / Lokasi Sekretariat</label>
+                <input type="text" name="lokasi" class="pa-input" value="{{ $ukm->lokasi ?? '' }}" placeholder="Masukkan alamat/lokasi" required>
               </div>
 
               <!-- Foto Sampul -->
               <div class="pa-form-group" style="margin-top: 16px;">
-                <label class="pa-form-label">Foto Sampul</label>
+                <label class="pa-form-label">Foto Sampul Banner</label>
                 <div class="pa-upload-box" onclick="document.getElementById('fotoSampulInput').click()">
                   <div class="pa-upload-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </div>
                   <div>
-                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoSampul">Unggah foto sampul</div>
+                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoSampul">Unggah foto sampul baru</div>
                     <div style="font-size:12px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
                   </div>
                   <input type="file" id="fotoSampulInput" name="foto_sampul" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewText(this, 'textFotoSampul')">
@@ -312,7 +316,7 @@
           <!-- FOOTER ACTIONS -->
           <div class="pa-form-actions">
             <a href="{{ route('profil_ukm') }}" class="pa-btn-cancel">Kembali</a>
-            <button type="submit" class="pa-btn-submit">Simpan</button>
+            <button type="submit" class="pa-btn-submit">Simpan Perubahan</button>
           </div>
         </form>
       </div>
