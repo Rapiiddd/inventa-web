@@ -128,12 +128,19 @@
                 <h2 id="judul-tabel" class="sr-only">Daftar kategori alat</h2>
 
                 <div class="toolbar">
-                    <form id="searchForm" method="GET" action="{{ route('kategori') }}" style="margin: 0; width: 100%;">
-                        <label class="search search--card">
+                    <form id="searchForm" method="GET" action="{{ route('kategori') }}" style="margin: 0; width: 100%; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                        <label class="search search--card" style="flex: 1; min-width: 200px;">
                             <svg class="icon search__icon"><use href="#i-search"/></svg>
                             <input type="search" id="searchKategori" name="search" value="{{ request('search', request('q', '')) }}"
                                    placeholder="Cari kategori, deskripsi atau nama alat..." aria-label="Cari kategori atau atribut alat">
                         </label>
+                        <select name="status" id="filterStatus" aria-label="Filter status kategori"
+                                onchange="this.form.submit()"
+                                style="padding: 0 14px; height: 40px; border: 1.5px solid var(--border, #e2e4ee); border-radius: 10px; background: var(--surface, #fff); color: var(--text, #1a1a2e); font-size: 0.875rem; font-family: inherit; cursor: pointer; outline: none; min-width: 140px;">
+                            <option value="">Semua Status</option>
+                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Aktif</option>
+                            <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
                     </form>
                 </div>
 

@@ -10,11 +10,14 @@ Route::post('/login', [AuthController::class, 'login']);
 // Endpoint Terproteksi Token Sanctum
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
-    
-    // Contoh endpoint ambil data profil
+
+    // Ambil data profil pengguna yang sedang login
     Route::get('/me', function (Request $request) {
         return $request->user();
     });
+
+    // Update foto KTM mahasiswa
+    Route::post('/update-foto-ktm', [AuthController::class, 'updateFotoKtm']);
 });
 
 Route::get('/user', function (Request $request) {

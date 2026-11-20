@@ -22,11 +22,13 @@ class KategoriController extends Controller
     public function index(Request $request): View
     {
         $search = $request->input('search', $request->input('q', ''));
+        $status = $request->input('status', '');
         $kategoris = $this->kategoriService->getPaginatedKategoris([
             'search' => $search,
+            'status' => $status,
         ]);
 
-        return view('admin_apk.kategori.kategori', compact('kategoris', 'search'));
+        return view('admin_apk.kategori.kategori', compact('kategoris', 'search', 'status'));
     }
 
     public function create(): View

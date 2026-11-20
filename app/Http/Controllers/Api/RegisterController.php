@@ -54,7 +54,32 @@ class RegisterController extends Controller
             'no_hp'    => 'nullable|string|max:20',
             'password' => 'required|string|min:8',
             'prodi_id' => 'required|integer|exists:prodi,id',
+            'foto_ktm' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
         ]);
+
+        $targetDir = public_path('images/foto_ktm');
+        if (!file_exists($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        // Hapus file temp lama jika ada pendaftaran sebelumnya dengan email sama yang belum diverifikasi
+        $prev = $this->store()->get('reg:' . strtolower($d['email']));
+        if ($prev && !empty($prev['data']['temp_ktm'])) {
+            $oldTemp = $targetDir . '/' . $prev['data']['temp_ktm'];
+            if (file_exists($oldTemp)) {
+                @unlink($oldTemp);
+            }
+        }
+
+        if ($request->hasFile('foto_ktm')) {
+            $file = $request->file('foto_ktm');
+            $ext = $file->getClientOriginalExtension() ?: 'jpg';
+            $tempName = 'temp_' . uniqid() . '_' . time() . '.' . $ext;
+            $file->move($targetDir, $tempName);
+            $d['temp_ktm'] = $tempName;
+            $d['ktm_ext']  = $ext;
+        }
+        unset($d['foto_ktm']);
 
         try {
             $this->kirimOtp($d['email'], $d);
@@ -117,8 +142,31 @@ class RegisterController extends Controller
             'created_at'    => now(),
             'updated_at'    => now(),
         ]);
+
+        $fotoKtmNama = null;
+        if (!empty($d['temp_ktm'])) {
+            $targetDir = public_path('images/foto_ktm');
+            $ext = $d['ktm_ext'] ?? 'jpg';
+            $finalName = "{$id}_" . time() . ".{$ext}";
+            $tempPath = $targetDir . '/' . $d['temp_ktm'];
+            $finalPath = $targetDir . '/' . $finalName;
+
+            if (file_exists($tempPath)) {
+                if (rename($tempPath, $finalPath)) {
+                    $fotoKtmNama = $finalName;
+                    DB::table('pengguna')->where('id', $id)->update([
+                        'foto_ktm' => $finalName,
+                    ]);
+                }
+            }
+        }
+
         $this->store()->forget($key);
 
-        return response()->json(['message' => 'Pendaftaran berhasil', 'id' => $id], 201);
+        return response()->json([
+            'message'  => 'Pendaftaran berhasil',
+            'id'       => $id,
+            'foto_ktm' => $fotoKtmNama,
+        ], 201);
     }
 }

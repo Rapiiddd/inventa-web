@@ -24,6 +24,7 @@ class Pengguna extends Authenticatable
         'password_hash',
         'no_hp',
         'foto_profil',
+        'foto_ktm',
         'aktif',
         'role_id',
         'last_login_at',
@@ -63,5 +64,13 @@ class Pengguna extends Authenticatable
     public function prodi()
     {
         return $this->belongsTo(Prodi::class, 'prodi_id');
+    }
+
+    public function getFotoKtmUrlAttribute(): ?string
+    {
+        if (!$this->foto_ktm) {
+            return null;
+        }
+        return asset('images/foto_ktm/' . $this->foto_ktm);
     }
 }

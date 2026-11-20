@@ -32,6 +32,10 @@ class KategoriService
             });
         }
 
+        if (isset($filters['status']) && $filters['status'] !== '') {
+            $query->where('aktif', (bool) $filters['status']);
+        }
+
         $query->orderBy('id', 'desc');
 
         $paginator = $query->paginate(5)->withQueryString();
