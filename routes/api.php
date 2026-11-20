@@ -18,6 +18,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Update foto KTM mahasiswa
     Route::post('/update-foto-ktm', [AuthController::class, 'updateFotoKtm']);
+
+    // Update foto profil mahasiswa
+    Route::post('/update-foto-profil', [AuthController::class, 'updateFotoProfil']);
 });
 
 Route::get('/user', function (Request $request) {

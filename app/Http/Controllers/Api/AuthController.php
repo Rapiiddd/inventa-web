@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
 {
@@ -119,6 +120,54 @@ class AuthController extends Controller
             'status'    => true,
             'message'   => 'Foto KTM berhasil diperbarui',
             'foto_ktm'  => $newName,
+        ], 200);
+    }
+
+    /**
+     * Update foto profil pengguna (mahasiswa) yang sedang login.
+     * POST /api/update-foto-profil (auth:sanctum)
+     * Format nama file: {role_id}_{id_pengguna}_{timestamp}.{ext}
+     * Disimpan di folder: storage/app/public/profil/
+     */
+    public function updateFotoProfil(Request $request)
+    {
+        $request->validate([
+            'foto_profil' => 'required|image|mimes:jpeg,jpg,png|max:2048',
+        ]);
+
+        /** @var \App\Models\Pengguna $user */
+        $user = $request->user();
+
+        // Hapus foto lama jika ada
+        if ($user->foto_profil) {
+            $oldPath = 'profil/' . $user->foto_profil;
+            if (Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            if (Storage::disk('public')->exists($user->foto_profil)) {
+                Storage::disk('public')->delete($user->foto_profil);
+            }
+        }
+
+        $file    = $request->file('foto_profil');
+        $ext     = $file->getClientOriginalExtension() ?: 'jpg';
+        // Format: {role_id}_{id_pengguna}_{timestamp}.ext
+        $newName = $user->role_id . '_' . $user->id . '_' . time() . '.' . $ext;
+
+        // Simpan file ke direktori storage/app/public/profil
+        $file->storeAs('profil', $newName, 'public');
+
+        DB::table('pengguna')
+            ->where('id', $user->id)
+            ->update([
+                'foto_profil' => $newName,
+                'updated_at'  => now(),
+            ]);
+
+        return response()->json([
+            'status'      => true,
+            'message'     => 'Foto profil berhasil diperbarui',
+            'foto_profil' => $newName,
         ], 200);
     }
 }

@@ -18,6 +18,10 @@
 /public/index.css
 /public/index.html
 /public/storage
+/public/images/foto_ktm/*
+!/public/images/foto_ktm/.gitkeep
+/public/images/inventaris/*
+!/public/images/inventaris/.gitkeep
 /storage/*.key
 /storage/pail
 /vendor
