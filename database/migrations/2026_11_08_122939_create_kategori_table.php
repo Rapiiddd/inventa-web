@@ -8,12 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('kategori', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_kategori'); // atau nama kategori sesuai kebutuhan aplikasi INVENTA
-            $table->text('deskripsi')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('kategori')) {
+            Schema::create('kategori', function (Blueprint $table) {
+                $table->id();
+                $table->string('nama_kategori'); // atau nama kategori sesuai kebutuhan aplikasi INVENTA
+                $table->text('deskripsi')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

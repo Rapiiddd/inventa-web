@@ -94,20 +94,21 @@ Route::middleware(['auth'])->group(function () {
     Route::post('pengaturan_admin_apk/foto', [PengaturanAdminApkController::class, 'updateFoto'])->name('pengaturan_admin_apk.update_foto');
     Route::match(['post', 'put'], 'pengaturan_admin_apk/password', [PengaturanAdminApkController::class, 'updatePassword'])->name('pengaturan_admin_apk.update_password');
 
-    // --- DASHBOARD ADMIN UKM & APPROVAL ---
+    // --- DASHBOARD ADMIN UKM & APPROVAL & PENGAMBILAN BARANG ---
     Route::get('/dashboard_admin_ukm', [DashboardAdminUkmController::class, 'index'])->name('dashboard_admin_ukm');
 
-    // Route Aksi untuk Tombol Setujui & Tolak di Modal
+    // Route Aksi untuk Tombol Setujui, Tolak, Konfirmasi Pengambilan & Pengembalian
     Route::patch('/peminjaman/{id}/setuju', [DashboardAdminUkmController::class, 'setuju'])->name('peminjaman.setuju');
     Route::patch('/peminjaman/{id}/tolak', [DashboardAdminUkmController::class, 'tolak'])->name('peminjaman.tolak');
+    Route::patch('/peminjaman/{id}/konfirmasi-pengambilan', [DashboardAdminUkmController::class, 'konfirmasiPengambilan'])->name('peminjaman.konfirmasi_pengambilan');
+    Route::patch('/peminjaman/{id}/konfirmasi-pengembalian', [DashboardAdminUkmController::class, 'konfirmasiPengembalian'])->name('peminjaman.konfirmasi_pengembalian');
 
     Route::get('/approval_page', function () {
         return redirect()->route('dashboard_admin_ukm');
     })->name('approval_page');
 
-    Route::get('peminjaman_aktif', function () {
-        return view('admin_ukm/peminjaman_aktif');
-    })->name('peminjaman_aktif');
+    Route::get('peminjaman_aktif', [DashboardAdminUkmController::class, 'detail'])->name('peminjaman_aktif');
+    Route::get('peminjaman_aktif/{id}', [DashboardAdminUkmController::class, 'detail'])->name('peminjaman_aktif.detail');
 
     // --- MANAJEMEN INVENTARIS, QR, DETAIL & EDIT BARANG ---
     Route::get('manajemen_inventaris', [AlatController::class, 'index'])->name('manajemen_inventaris');

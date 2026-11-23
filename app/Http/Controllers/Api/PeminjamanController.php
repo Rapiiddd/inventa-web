@@ -62,6 +62,40 @@ class PeminjamanController extends Controller
         return response()->json(['message' => 'Pengajuan terkirim', 'id' => $id], 201);
     }
 
+    public function kembali(Request $request, $id)
+    {
+        $row = DB::table('peminjaman')
+            ->where('id', (int) $id)
+            ->where('pengguna_id', $request->user()->id)
+            ->first();
+
+        if (!$row) {
+            return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
+        }
+        if ($row->status !== 'sudah_diambil') {
+            return response()->json(['message' => 'Alat ini belum bisa diajukan pengembaliannya'], 422);
+        }
+
+        DB::table('peminjaman')->where('id', $row->id)->update([
+            'status'     => 'menunggu_pengembalian',
+            'updated_at' => now(),
+        ]);
+
+        $adminId = DB::table('ukm')->where('id', $row->ukm_id)->value('admin_id');
+        if ($adminId && DB::table('pengguna')->where('id', $adminId)->exists() && Schema::hasTable('notifikasi')) {
+            $nama = DB::table('alat')->where('id', $row->alat_id)->value('nama_alat');
+            DB::table('notifikasi')->insert([
+                'pengguna_id'   => $adminId,
+                'judul'         => 'Pengajuan pengembalian',
+                'pesan'         => $request->user()->nama . ' mengajukan pengembalian ' . $nama,
+                'tipe'          => 'pengajuan_kembali',
+                'peminjaman_id' => $row->id,
+                'created_at'    => now(),
+            ]);
+        }
+
+        return response()->json(['message' => 'Pengajuan pengembalian terkirim']);
+    }
     public function index(Request $request)
     {
         $rows = DB::table('peminjaman')
