@@ -36,7 +36,12 @@ class PengaturanAdminApkController extends Controller
         /** @var \App\Models\Pengguna $user */
         $user = Auth::user();
 
-        $this->pengaturanService->updateProfil($user, $request->validated());
+        $this->pengaturanService->updateProfil(
+            $user,
+            $request->validated(),
+            $request->ip(),
+            $request->userAgent()
+        );
 
         return redirect()->route('pengaturan.index')->with('success', 'Informasi profil berhasil diperbarui.');
     }
@@ -64,11 +69,16 @@ class PengaturanAdminApkController extends Controller
         /** @var \App\Models\Pengguna $user */
         $user = Auth::user();
 
-        $this->pengaturanService->updatePassword($user, $request->input('password_baru'));
+        $this->pengaturanService->updatePassword(
+            $user,
+            $request->input('password_baru'),
+            $request->ip(),
+            $request->userAgent()
+        );
 
         // Regenerasi session agar tetap aman dan pengguna tetap login
         $request->session()->regenerate();
 
-        return redirect()->route('pengaturan.index')->with('success', 'Password berhasil diperbarui.');
+        return redirect()->route('pengaturan.index')->with('success', 'Password berhasil diperbarui. Konfirmasi telah dikirim ke email Anda (periksa juga folder Spam/Junk jika belum muncul di Kotak Masuk).');
     }
 }

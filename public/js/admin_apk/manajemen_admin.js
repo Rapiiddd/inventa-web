@@ -106,7 +106,7 @@
         if (typeof Swal !== 'undefined') {
           Swal.fire({
             title: 'Reset Kata Sandi?',
-            text: 'Kata sandi baru acak akan dibuat untuk ' + adminName + '.',
+            text: 'Kata sandi baru akan dibuat dan dikirim langsung ke email ' + adminName + '.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#1e40af',
