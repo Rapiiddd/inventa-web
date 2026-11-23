@@ -11,17 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('alat', function (Blueprint $table) {
-            $table->id();
-            $table->string('kode_aset')->unique(); // Tambahan untuk kode & QR aset
-            $table->string('nama_alat');
-            $table->unsignedBigInteger('kategori_id')->nullable(); // Disesuaikan jadi unsignedBigInteger agar rapi
-            $table->text('deskripsi')->nullable();
-            $table->string('foto')->nullable(); // Tambahan untuk menyimpan path foto barang
-            $table->decimal('biaya_pinjam', 12, 2)->default(0); // Tambahan untuk biaya pinjam (opsional)
-            $table->enum('status', ['tersedia', 'tidak_tersedia', 'perbaikan'])->default('tersedia'); // Tambahan status ketersediaan
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('alat')) {
+            Schema::create('alat', function (Blueprint $table) {
+                $table->id();
+                $table->string('kode_aset')->unique(); // Tambahan untuk kode & QR aset
+                $table->string('nama_alat');
+                $table->unsignedBigInteger('kategori_id')->nullable(); // Disesuaikan jadi unsignedBigInteger agar rapi
+                $table->text('deskripsi')->nullable();
+                $table->string('foto')->nullable(); // Tambahan untuk menyimpan path foto barang
+                $table->decimal('biaya_pinjam', 12, 2)->default(0); // Tambahan untuk biaya pinjam (opsional)
+                $table->enum('status', ['tersedia', 'tidak_tersedia', 'perbaikan'])->default('tersedia'); // Tambahan status ketersediaan
+                $table->timestamps();
+            });
+        }
     }
 
     /**
