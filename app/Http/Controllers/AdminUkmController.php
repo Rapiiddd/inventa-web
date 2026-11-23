@@ -79,7 +79,9 @@ class AdminUkmController extends Controller
         $this->service->updateAdmin(
             $admin,
             $request->validated(),
-            $request->file('foto_profil')
+            $request->file('foto_profil'),
+            $request->ip(),
+            $request->userAgent()
         );
 
         return redirect()->route('manajemen_admin')->with('success', 'Data akun Admin UKM berhasil diperbarui.');
@@ -117,8 +119,9 @@ class AdminUkmController extends Controller
         $newPassword = $this->service->resetPassword($admin);
 
         return back()->with([
-            'success' => "Kata sandi untuk {$admin->nama} berhasil direset.",
+            'success' => "Kata sandi untuk {$admin->nama} berhasil direset dan telah dikirim ke email {$admin->email}.",
             'reset_password_value' => $newPassword,
+            'reset_user_email' => $admin->email,
         ]);
     }
 }

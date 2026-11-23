@@ -76,7 +76,9 @@ class MahasiswaController extends Controller
         $this->service->updateMahasiswa(
             $mahasiswa,
             $request->validated(),
-            $request->file('foto_profil')
+            $request->file('foto_profil'),
+            $request->ip(),
+            $request->userAgent()
         );
 
         return redirect()->route('mahasiswa.index')
@@ -121,8 +123,9 @@ class MahasiswaController extends Controller
         $newPassword = $this->service->resetPassword($mahasiswa);
 
         return back()->with([
-            'success'              => "Kata sandi untuk {$mahasiswa->nama} berhasil direset.",
+            'success'              => "Kata sandi untuk {$mahasiswa->nama} berhasil direset dan telah dikirim ke email {$mahasiswa->email}.",
             'reset_password_value' => $newPassword,
+            'reset_user_email'     => $mahasiswa->email,
         ]);
     }
 }

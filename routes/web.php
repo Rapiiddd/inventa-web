@@ -18,6 +18,7 @@ Route::get('/', function () {
 })->name('login');
 
 Route::post('/', [LoginController::class, 'authenticate'])->name('login.post');
+Route::post('/lupa-password', [LoginController::class, 'forgotPassword'])->name('password.forgot');
 
 // Redirect (/login) ke (/) jika ada yang mengakses URL /login secara manual
 Route::redirect('/login', '/');

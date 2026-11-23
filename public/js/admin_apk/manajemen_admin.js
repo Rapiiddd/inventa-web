@@ -41,6 +41,17 @@
     });
   }
 
+  // ----- Submenu (Master Data) -----
+  document.querySelectorAll('[data-submenu-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var group = btn.closest('.nav__group');
+      if (group) {
+        var open = group.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+      }
+    });
+  });
+
   /* ---------------- SweetAlert2 Aksi Tabel ---------------- */
   document.addEventListener('DOMContentLoaded', function () {
     // 1. Toggle Status Aktif / Nonaktif
@@ -95,7 +106,7 @@
         if (typeof Swal !== 'undefined') {
           Swal.fire({
             title: 'Reset Kata Sandi?',
-            text: 'Kata sandi baru acak akan dibuat untuk ' + adminName + '.',
+            text: 'Kata sandi baru akan dibuat dan dikirim langsung ke email ' + adminName + '.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#1e40af',

@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>INVENTA - Campus Asset & Logistics Portal</title>
     <!-- CSS -->
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+    @vite(['resources/js/app.js'])
 </head>
 <body>
   <header class="header">
@@ -63,7 +65,7 @@
         <div class="field-group">
             <div class="field-label-row">
             <label class="field-label" for="password">Kata Sandi</label>
-            <a href="#" class="forgot-link">Lupa Kata Sandi?</a>
+            <a href="javascript:void(0)" class="forgot-link" id="btn-forgot-password">Lupa Kata Sandi?</a>
             </div>
             <div class="input-wrapper">
             <span class="input-icon">
@@ -101,5 +103,79 @@
   </main>
 
     @vite(['resources/js/auth.js'])
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const forgotBtn = document.getElementById('btn-forgot-password');
+        if (forgotBtn) {
+          forgotBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            if (typeof Swal === 'undefined') {
+              const email = prompt('Masukkan alamat email akun Anda:');
+              if (email) submitForgotPassword(email);
+              return;
+            }
+
+            Swal.fire({
+              title: 'Lupa Kata Sandi?',
+              text: 'Masukkan alamat email akun Anda untuk menerima kata sandi baru:',
+              input: 'email',
+              inputPlaceholder: 'nama@domain.com',
+              showCancelButton: true,
+              confirmButtonText: 'Kirim Kata Sandi Baru',
+              cancelButtonText: 'Batal',
+              confirmButtonColor: '#1e40af',
+              cancelButtonColor: '#6c757d',
+              showLoaderOnConfirm: true,
+              preConfirm: function (email) {
+                if (!email) {
+                  Swal.showValidationMessage('Alamat email harus diisi');
+                  return false;
+                }
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                return fetch('{{ route('password.forgot') }}', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                  },
+                  body: JSON.stringify({ email: email })
+                })
+                .then(function (response) {
+                  return response.json().then(function (data) {
+                    if (!response.ok) {
+                      throw new Error(data.message || 'Terjadi kesalahan saat memproses.');
+                    }
+                    return data;
+                  });
+                })
+                .catch(function (error) {
+                  Swal.showValidationMessage(error.message);
+                });
+              },
+              allowOutsideClick: function () { return !Swal.isLoading(); }
+            }).then(function (result) {
+              if (result.isConfirmed && result.value) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Email Terkirim!',
+                  html: `
+                    <p style="margin-bottom: 10px; font-size: 14px; color: #424752;">
+                      ${result.value.message}
+                    </p>
+                    <div style="background-color: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 10px 12px; text-align: left; font-size: 13px; color: #92400e; line-height: 1.4;">
+                      <strong>Catatan:</strong> Jika email belum muncul di Kotak Masuk (Inbox), silakan periksa folder <strong>Spam</strong> atau <strong>Junk</strong>.
+                    </div>
+                  `,
+                  confirmButtonColor: '#1e40af',
+                  confirmButtonText: 'Mengerti'
+                });
+              }
+            });
+          });
+        }
+      });
+    </script>
 </body>
 </html>
