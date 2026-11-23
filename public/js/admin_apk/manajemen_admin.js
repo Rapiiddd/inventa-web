@@ -41,6 +41,17 @@
     });
   }
 
+  // ----- Submenu (Master Data) -----
+  document.querySelectorAll('[data-submenu-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var group = btn.closest('.nav__group');
+      if (group) {
+        var open = group.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+      }
+    });
+  });
+
   /* ---------------- SweetAlert2 Aksi Tabel ---------------- */
   document.addEventListener('DOMContentLoaded', function () {
     // 1. Toggle Status Aktif / Nonaktif
