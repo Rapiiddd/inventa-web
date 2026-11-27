@@ -55,7 +55,7 @@
                     <ul class="nav__sub">
                         <li><a href="{{ route('manajemen_admin') }}" class="nav__link"><svg class="icon"><use href="#i-admin-ukm"/></svg><span>Admin UKM</span></a></li>
                         <li><a href="{{ route('manajemen_user') }}" class="nav__link"><svg class="icon"><use href="#i-users"/></svg><span>User Mahasiswa</span></a></li>
-                        <li><a href="{{ route('ukm_masterdata') }}" class="nav__link"><svg class="icon"><use href="#i-ukm"/></svg><span>UKM</span></a></li>
+                        <li><a href="{{ route('ukm.index') }}" class="nav__link"><svg class="icon"><use href="#i-ukm"/></svg><span>UKM</span></a></li>
                         <li><a href="{{ route('kategori') }}" class="nav__link is-active" aria-current="page"><svg class="icon"><use href="#i-kategori"/></svg><span>Kategori</span></a></li>
                     </ul>
                 </div>
@@ -69,12 +69,14 @@
             <div class="profile">
                 @php
                     $authUser = auth()->user();
-                    $authName = $authUser->nama ?? 'Super Admin';
+                    $authName = $authUser->nama ?? 'Admin';
                     $nameParts = explode(' ', trim($authName));
                     $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
                 @endphp
                 @if($authUser && $authUser->foto_profil && \Illuminate\Support\Facades\Storage::disk('public')->exists($authUser->foto_profil))
-                    <img class="avatar" src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+                    <div class="avatar" style="width:36px;height:36px;border-radius:8px;overflow:hidden;padding:0;flex:none;display:grid;place-items:center;">
+                        <img src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">
+                    </div>
                 @else
                     <span class="avatar avatar--initials">{{ $authInitials }}</span>
                 @endif

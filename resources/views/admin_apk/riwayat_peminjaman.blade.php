@@ -15,22 +15,28 @@
 
   @include('admin_apk/partials.icons')
 
-  <!-- Overlay untuk menutup sidebar di layar kecil -->
-  <div class="sidebar-backdrop" id="sidebarBackdrop" data-sidebar-toggle></div>
+  {{-- ===================== TOPBAR (hanya tampil di tablet/mobile) ===================== --}}
+  <header class="topbar">
+    <button type="button" class="topbar__toggle" data-sidebar-toggle aria-label="Buka menu" aria-controls="sidebar">
+      <svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <span class="topbar__brand">INVENTA</span>
+  </header>
+
+  <div class="backdrop" data-sidebar-toggle></div>
 
   <!-- ===================== SIDEBAR ===================== -->
   <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="sidebar__top">
-      <div class="brand">
-        <div class="brand__logo"><svg class="icon icon--lg"><use href="#i-logo"/></svg></div>
-        <div class="brand__text">
-          <span class="brand__name">INVENTA</span>
-          <span class="brand__role">Admin Aplikasi</span>
-        </div>
-        <button class="sidebar__close" id="sidebarClose" type="button" aria-label="Tutup menu">&times;</button>
-      </div>
+      <a href="#" class="brand">
+        <span class="brand__logo"><svg class="icon icon--lg"><use href="#i-logo"/></svg></span>
+        <span class="brand__text">
+          <strong>INVENTA</strong>
+          <small>Admin Aplikasi</small>
+        </span>
+      </a>
 
-      <div class="nav-label">Menu Utama</div>
+      <p class="sidebar__label">Menu Utama</p>
 
       <nav class="nav">
         <div class="nav__group is-open">
@@ -42,7 +48,7 @@
           <ul class="nav__sub">
             <li><a href="{{ route('manajemen_admin') }}" class="nav__link"><svg class="icon"><use href="#i-admin-ukm"/></svg><span>Admin UKM</span></a></li>
             <li><a href="{{ route('manajemen_user') }}" class="nav__link"><svg class="icon"><use href="#i-users"/></svg><span>User Mahasiswa</span></a></li>
-            <li><a href="{{ route('ukm_masterdata') }}" class="nav__link"><svg class="icon"><use href="#i-ukm"/></svg><span>UKM</span></a></li>
+            <li><a href="{{ route('ukm.index') }}" class="nav__link"><svg class="icon"><use href="#i-ukm"/></svg><span>UKM</span></a></li>
             <li><a href="{{ route('kategori') }}" class="nav__link"><svg class="icon"><use href="#i-kategori"/></svg><span>Kategori</span></a></li>
           </ul>
         </div>
@@ -68,17 +74,19 @@
           $authInitials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
         @endphp
         @if($authUser && $authUser->foto_profil && \Illuminate\Support\Facades\Storage::disk('public')->exists($authUser->foto_profil))
-          <img class="profile__avatar" src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;">
+          <div class="avatar" style="width:36px;height:36px;border-radius:8px;overflow:hidden;padding:0;flex:none;display:grid;place-items:center;">
+            <img src="{{ asset('storage/' . $authUser->foto_profil) }}" alt="{{ $authName }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">
+          </div>
         @else
-          <div class="profile__avatar">{{ $authInitials }}</div>
+          <span class="avatar avatar--initials">{{ $authInitials }}</span>
         @endif
         <div class="profile__info">
-          <div class="profile__name">{{ $authName }}</div>
-          <div class="profile__status"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="6" height="6" rx="3" fill="#6FFBBE"/></svg><span>Aktif</span></div>
+          <strong>{{ $authName }}</strong>
+          <span class="profile__status"><i class="dot dot--online"></i>Aktif</span>
         </div>
-        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+        <form action="{{ route('logout') }}" method="POST">
           @csrf
-          <button type="submit" class="profile__logout" title="Keluar" aria-label="Keluar" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;">
+          <button type="submit" class="profile__logout" aria-label="Keluar">
             <svg class="icon"><use href="#i-logout"/></svg>
           </button>
         </form>
@@ -88,14 +96,6 @@
 
   <!-- ===================== KONTEN ===================== -->
   <div class="layout">
-
-    <!-- Topbar (hanya tampil di layar kecil) -->
-    <header class="topbar">
-      <button class="topbar__toggle" id="sidebarToggle" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <span class="topbar__title">INVENTA</span>
-    </header>
 
     <main class="main">
 
@@ -294,23 +294,32 @@
 
   <script>
     (function () {
-      var body = document.body;
-      var toggle = document.getElementById('sidebarToggle');
-      var closeBtn = document.getElementById('sidebarClose');
-      var backdrop = document.getElementById('sidebarBackdrop');
+      'use strict';
 
-      function setOpen(open) {
+      var body = document.body;
+
+      function setSidebar(open) {
         body.classList.toggle('sidebar-open', open);
-        if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.querySelectorAll('.topbar__toggle').forEach(function (btn) {
+          btn.setAttribute('aria-expanded', String(open));
+        });
       }
 
-      if (toggle) toggle.addEventListener('click', function () { setOpen(!body.classList.contains('sidebar-open')); });
-      if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
-      if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-      window.addEventListener('resize', function () { if (window.innerWidth > 1024) setOpen(false); });
+      document.querySelectorAll('[data-sidebar-toggle]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          setSidebar(!body.classList.contains('sidebar-open'));
+        });
+      });
 
-      // Submenu toggle (Master Data)
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setSidebar(false);
+      });
+
+      window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) {
+        if (e.matches) setSidebar(false);
+      });
+
+      // ----- Submenu (Master Data) -----
       document.querySelectorAll('[data-submenu-toggle]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var group = btn.closest('.nav__group');
