@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Mail\AccountActivatedMail;
+use App\Mail\AccountDeactivatedMail;
 use App\Mail\ResetPasswordMail;
 use App\Mail\SecurityAlertMail;
 use App\Models\Pengguna;
@@ -261,6 +263,20 @@ class AkunAdminUkmService
 
         if (!$admin->aktif) {
             $this->revokeUserAccess($admin);
+
+            if (!empty($admin->email)) {
+                try {
+                    Mail::to($admin->email)->send(new AccountDeactivatedMail($admin));
+                } catch (\Throwable $e) {
+                    Log::warning('Gagal mengirim email penonaktifan akun admin UKM: ' . $e->getMessage());
+                }
+            }
+        } elseif (!empty($admin->email)) {
+            try {
+                Mail::to($admin->email)->send(new AccountActivatedMail($admin));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email pengaktifan akun admin UKM: ' . $e->getMessage());
+            }
         }
 
         return $admin->aktif;

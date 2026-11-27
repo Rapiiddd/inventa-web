@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Mail\AccountActivatedMail;
+use App\Mail\AccountDeactivatedMail;
 use App\Mail\ResetPasswordMail;
 use App\Mail\SecurityAlertMail;
 use App\Models\Pengguna;
@@ -205,6 +207,20 @@ class AkunMahasiswaService
 
         if (!$mhs->aktif) {
             $this->revokeUserAccess($mhs);
+
+            if (!empty($mhs->email)) {
+                try {
+                    Mail::to($mhs->email)->send(new AccountDeactivatedMail($mhs));
+                } catch (\Throwable $e) {
+                    Log::warning('Gagal mengirim email penonaktifan akun mahasiswa: ' . $e->getMessage());
+                }
+            }
+        } elseif (!empty($mhs->email)) {
+            try {
+                Mail::to($mhs->email)->send(new AccountActivatedMail($mhs));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email pengaktifan akun mahasiswa: ' . $e->getMessage());
+            }
         }
 
         return $mhs->aktif;

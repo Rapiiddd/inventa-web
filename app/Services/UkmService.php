@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Mail\UkmAdminChangedMail;
+use App\Mail\UkmDeactivatedMail;
 use App\Models\Pengguna;
 use App\Models\Ukm;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -209,12 +213,16 @@ class UkmService
      */
     public function updateUkm(Ukm $ukm, array $data, $logoFile = null): Ukm
     {
+        $oldAdminId = $ukm->admin_id;
+        $oldAdmin = $oldAdminId ? $ukm->admin : null;
+        $newAdminId = !empty($data['admin_id']) ? (int) $data['admin_id'] : null;
+
         $updateData = [
             'nama_ukm' => $data['nama_ukm'],
             'email_ukm' => $data['email_ukm'],
             'no_telepon' => $data['no_telepon'] ?? null,
             'lokasi' => $data['lokasi'] ?? null,
-            'admin_id' => !empty($data['admin_id']) ? $data['admin_id'] : null,
+            'admin_id' => $newAdminId,
         ];
 
         if ($logoFile && $logoFile->isValid()) {
@@ -225,6 +233,15 @@ class UkmService
         }
 
         $ukm->update($updateData);
+
+        if ($oldAdmin && (int) $oldAdminId !== $newAdminId && !empty($oldAdmin->email)) {
+            $newAdmin = $newAdminId ? Pengguna::find($newAdminId) : null;
+            try {
+                Mail::to($oldAdmin->email)->send(new UkmAdminChangedMail($ukm, $oldAdmin, $newAdmin));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email pergantian admin UKM: ' . $e->getMessage());
+            }
+        }
 
         return $ukm;
     }
@@ -263,6 +280,15 @@ class UkmService
 
             $ukm->aktif = false;
             $ukm->save();
+
+            $admin = $ukm->admin;
+            if ($admin && !empty($admin->email)) {
+                try {
+                    Mail::to($admin->email)->send(new UkmDeactivatedMail($ukm, $admin));
+                } catch (\Throwable $e) {
+                    Log::warning('Gagal mengirim email penonaktifan UKM: ' . $e->getMessage());
+                }
+            }
 
             return [
                 'success' => true,
