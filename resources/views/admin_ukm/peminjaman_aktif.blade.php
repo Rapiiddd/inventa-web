@@ -254,7 +254,35 @@
     <div class="pa-content">
       <a href="{{ route('dashboard_admin_ukm') }}" class="pa-back-link">‹ Antrian Approval</a>
       <h1 class="pa-page-title">Detail Pengajuan Peminjaman</h1>
-      <span class="pa-status-tag">● {{ strtoupper($peminjaman->status ?? 'MENUNGGU APPROVAL') }}</span>
+      @php
+        $status = strtolower($peminjaman->status ?? 'menunggu');
+      @endphp
+      @if (in_array($status, ['menunggu', 'pending', 'menunggu_approval']))
+        <span class="pa-status-tag" style="background:var(--pa-orange-bg); color:var(--pa-orange-text);">● MENUNGGU APPROVAL</span>
+      @elseif (in_array($status, ['menunggu_pengambilan', 'disetujui']))
+        <span class="pa-status-tag" style="background:#FFE8B2; color:#9D4300; border:1px solid #FFD072;">● MENUNGGU PENGAMBILAN</span>
+      @elseif (in_array($status, ['sudah_diambil', 'dipinjam']))
+        <span class="pa-status-tag" style="background:#E2E7FF; color:#00288E;">● SEDANG DIPINJAM (SUDAH DIAMBIL)</span>
+      @elseif (in_array($status, ['menunggu_pengembalian', 'pengembalian']))
+        <span class="pa-status-tag" style="background:#E0F2FE; color:#0369A1;">● MENUNGGU PENGEMBALIAN</span>
+      @elseif (in_array($status, ['sudah_dikembalikan', 'selesai']))
+        <span class="pa-status-tag" style="background:rgba(0, 86, 58, 0.15); color:var(--pa-green-dark);">● SUDAH DIKEMBALIKAN (SELESAI)</span>
+      @elseif ($status === 'ditolak')
+        <span class="pa-status-tag" style="background:#FFDAD6; color:#BA1A1A;">● DITOLAK</span>
+      @else
+        <span class="pa-status-tag">● {{ strtoupper($status) }}</span>
+      @endif
+
+      @if (session('success'))
+        <div style="background: rgba(0, 86, 58, 0.12); border: 1px solid rgba(0, 86, 58, 0.3); color: var(--pa-green-dark); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; font-weight: 600;">
+          {{ session('success') }}
+        </div>
+      @endif
+      @if (session('error'))
+        <div style="background: #FFDAD6; border: 1px solid rgba(186, 26, 26, 0.3); color: #BA1A1A; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; font-weight: 600;">
+          {{ session('error') }}
+        </div>
+      @endif
 
       <div class="pa-grid-layout">
         <!-- KOLOM KIRI -->
@@ -351,25 +379,55 @@
             </div>
           </div>
 
-          <!-- 3. JADWAL & KEPERLUAN -->
+          <!-- 3. JADWAL & RIWAYAT STATUS -->
           <div class="pa-card">
             <div class="pa-card-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pa-primary)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              Jadwal & Durasi Peminjaman
+              Jadwal & Riwayat Peminjaman
             </div>
             
             <div class="pa-schedule-grid">
               <div class="pa-schedule-box">
                 <div class="pa-schedule-label">Jadwal Pengambilan</div>
-                <div class="pa-schedule-date">{{ $peminjaman->tanggal_mulai ? \Carbon\Carbon::parse($peminjaman->tanggal_mulai)->translatedFormat('d M Y') : '-' }}</div>
+                <div class="pa-schedule-date">{{ $peminjaman->tanggal_pinjam ? \Carbon\Carbon::parse($peminjaman->tanggal_pinjam)->translatedFormat('d M Y') : '-' }}</div>
+                @if($peminjaman->tanggal_diambil)
+                  <div style="font-size:11px; color:var(--pa-green-dark); font-weight:600; margin-top:2px;">
+                    Diambil: {{ \Carbon\Carbon::parse($peminjaman->tanggal_diambil)->translatedFormat('d M Y, H:i') }}
+                  </div>
+                @else
+                  <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Belum diambil fisik</div>
+                @endif
               </div>
+
               <div class="pa-schedule-box">
-                <div class="pa-schedule-label">Batas Pengembalian</div>
-                <div class="pa-schedule-date" style="color:var(--pa-orange-text);">{{ $peminjaman->tanggal_selesai ? \Carbon\Carbon::parse($peminjaman->tanggal_selesai)->translatedFormat('d M Y') : '-' }}</div>
+                <div class="pa-schedule-label">Batas Waktu Pengembalian</div>
+                <div class="pa-schedule-date" style="color:var(--pa-orange-text);">{{ $peminjaman->tanggal_kembali ? \Carbon\Carbon::parse($peminjaman->tanggal_kembali)->translatedFormat('d M Y') : '-' }}</div>
+                @if($peminjaman->tanggal_dikembalikan)
+                  <div style="font-size:11px; color:var(--pa-green-dark); font-weight:600; margin-top:2px;">
+                    Kembali: {{ \Carbon\Carbon::parse($peminjaman->tanggal_dikembalikan)->translatedFormat('d M Y, H:i') }}
+                  </div>
+                @else
+                  <div style="font-size:11px; color:var(--pa-text-muted); margin-top:2px;">Belum dikembalikan</div>
+                @endif
               </div>
+
               <div class="pa-schedule-box">
-                <div class="pa-schedule-label">Status Waktu</div>
-                <div style="font-size:16px; font-weight:800; color:var(--pa-text-dark); margin-top:2px;">Aktif</div>
+                <div class="pa-schedule-label">Status Alur</div>
+                <div style="font-size:14px; font-weight:700; color:var(--pa-primary); margin-top:2px;">
+                  @if (in_array($status, ['menunggu', 'pending', 'menunggu_approval']))
+                    Menunggu Approval
+                  @elseif (in_array($status, ['menunggu_pengambilan', 'disetujui']))
+                    Siap Diambil
+                  @elseif (in_array($status, ['sudah_diambil', 'dipinjam']))
+                    Sedang Digunakan
+                  @elseif (in_array($status, ['menunggu_pengembalian', 'pengembalian']))
+                    Menunggu Verifikasi Kembali
+                  @elseif (in_array($status, ['sudah_dikembalikan', 'selesai']))
+                    Telah Selesai
+                  @else
+                    {{ ucfirst($status) }}
+                  @endif
+                </div>
               </div>
             </div>
           </div>
@@ -382,49 +440,81 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
               <div class="pa-card-title" style="margin-bottom:0;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pa-primary)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Keputusan Admin
+                Keputusan & Aksi Admin
               </div>
-              <span style="font-size:11px; font-weight:600; color:var(--pa-text-muted);">Tahap Akhir</span>
+              <span style="font-size:11px; font-weight:600; color:var(--pa-text-muted);">Aksi</span>
             </div>
 
             <div class="pa-admin-notes">
-              <strong style="font-size:11px; color:var(--pa-text-dark); display:block; margin-bottom:2px;">Catatan Petugas:</strong>
-              Pastikan kelengkapan unit diperiksa bersama peminjam saat serah terima fisik di sekretariat.
+              <strong style="font-size:11px; color:var(--pa-text-dark); display:block; margin-bottom:2px;">Catatan Prosedur:</strong>
+              Pastikan kelengkapan unit diperiksa bersama peminjam saat serah terima fisik di sekretariat UKM.
             </div>
 
             <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">PERSYARATAN SERAH TERIMA FISIK</div>
             <div class="pa-checklist-group">
               <label class="pa-checklist-item">
                 <input type="checkbox" checked disabled>
-                <span>Identitas KTM fisik asli wajib ditinggal di loker arsip UKM</span>
+                <span>Identitas KTM fisik asli wajib ditunjukkan/ditinggal di loker arsip UKM</span>
               </label>
               <label class="pa-checklist-item">
                 <input type="checkbox" checked disabled>
-                <span>Unit dites fungsi bersama peminjam saat serah terima</span>
+                <span>Unit dites fungsi dan kondisi aksesoris bersama peminjam saat serah terima</span>
               </label>
             </div>
 
-            <div class="pa-btn-group">
-              <button class="pa-btn pa-btn-green" type="button" onclick="openSetujuModal('{{ $namaPeminjam }}', '{{ $peminjaman->alat->nama_alat ?? 'Alat' }}', '{{ route('peminjaman.setuju', $peminjaman->id) }}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                Setujui Permohonan
-              </button>
-              <button class="pa-btn pa-btn-red" type="button" onclick="openTolakModal('{{ $namaPeminjam }}', '{{ route('peminjaman.tolak', $peminjaman->id) }}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                Tolak Permohonan (Isi Alasan)
-              </button>
+            <div class="pa-btn-group" style="margin-top:16px;">
+              @if (in_array($status, ['menunggu', 'pending', 'menunggu_approval']))
+                <button class="pa-btn pa-btn-green" type="button" onclick="openSetujuModal('{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.setuju', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Setujui Permohonan
+                </button>
+                <button class="pa-btn pa-btn-red" type="button" onclick="openTolakModal('{{ addslashes($namaPeminjam) }}', '{{ route('peminjaman.tolak', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  Tolak Permohonan
+                </button>
+
+              @elseif (in_array($status, ['menunggu_pengambilan', 'disetujui']))
+                <button class="pa-btn pa-btn-green" type="button" onclick="openPengambilanModal({{ $peminjaman->id }}, '{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->user->nim ?? '-') }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', {{ $peminjaman->jumlah ?? 1 }}, '{{ $peminjaman->tanggal_pinjam ? \Carbon\Carbon::parse($peminjaman->tanggal_pinjam)->format('Y-m-d') : date('Y-m-d') }}', '{{ route('peminjaman.konfirmasi_pengambilan', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                  Konfirmasi Pengambilan Barang
+                </button>
+
+              @elseif (in_array($status, ['sudah_diambil', 'dipinjam']))
+                <button class="pa-btn pa-btn-green" type="button" onclick="openPengembalianModal({{ $peminjaman->id }}, '{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  Konfirmasi Pengembalian Barang
+                </button>
+
+              @elseif (in_array($status, ['menunggu_pengembalian', 'pengembalian']))
+                <button class="pa-btn pa-btn-green" type="button" onclick="openPengembalianModal({{ $peminjaman->id }}, '{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  Terima Pengembalian Barang
+                </button>
+
+              @elseif (in_array($status, ['sudah_dikembalikan', 'selesai']))
+                <div style="background:rgba(0, 86, 58, 0.12); color:var(--pa-green-dark); padding:10px; border-radius:6px; font-size:12px; font-weight:600; text-align:center;">
+                  ✓ Peminjaman telah selesai dan fisik barang telah diterima kembali.
+                </div>
+
+              @else
+                <div style="background:#FFDAD6; color:#BA1A1A; padding:10px; border-radius:6px; font-size:12px; font-weight:600; text-align:center;">
+                  Permohonan peminjaman ini telah ditolak.
+                </div>
+              @endif
+
               @if(!empty($peminjaman->user->no_hp))
                 <button class="pa-btn pa-btn-wa" type="button" onclick="window.open('https://wa.me/{{ preg_replace('/[^0-9]/', '', $peminjaman->user->no_hp) }}', '_blank')">
-                  💬 Kirim Pesan WhatsApp
+                  💬 Hubungi via WhatsApp
                 </button>
               @endif
             </div>
           </div>
 
-          <!-- RIWAYAT LOG TIKET -->
+          <!-- RIWAYAT LOG TIKET WORKFLOW LENGKAP -->
           <div class="pa-card">
             <div class="pa-card-title">Riwayat Log Tiket</div>
             <div class="pa-log-list">
+              <!-- Log 1: Diajukan -->
               <div class="pa-log-item">
                 <span class="pa-log-dot"></span>
                 <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
@@ -433,6 +523,56 @@
                 </div>
                 <div style="color:var(--pa-text-muted); margin-top:2px;">{{ $namaPeminjam }} mengajukan formulir peminjaman melalui sistem.</div>
               </div>
+
+              <!-- Log 2: Disetujui -->
+              @if ($peminjaman->tanggal_disetujui || in_array($status, ['menunggu_pengambilan', 'disetujui', 'sudah_diambil', 'dipinjam', 'menunggu_pengembalian', 'pengembalian', 'sudah_dikembalikan', 'selesai']))
+                <div class="pa-log-item">
+                  <span class="pa-log-dot" style="background:#009951;"></span>
+                  <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
+                    <span>Pengajuan Disetujui</span>
+                    <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">{{ $peminjaman->tanggal_disetujui ? \Carbon\Carbon::parse($peminjaman->tanggal_disetujui)->format('d M • H:i') : '-' }}</span>
+                  </div>
+                  <div style="color:var(--pa-text-muted); margin-top:2px;">Admin UKM menyetujui pengajuan. Status berpindah ke Menunggu Pengambilan.</div>
+                </div>
+              @endif
+
+              <!-- Log 3: Diambil Fisik -->
+              @if ($peminjaman->tanggal_diambil || in_array($status, ['sudah_diambil', 'dipinjam', 'menunggu_pengembalian', 'pengembalian', 'sudah_dikembalikan', 'selesai']))
+                <div class="pa-log-item">
+                  <span class="pa-log-dot" style="background:#00288E;"></span>
+                  <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
+                    <span>Barang Telah Diambil</span>
+                    <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">{{ $peminjaman->tanggal_diambil ? \Carbon\Carbon::parse($peminjaman->tanggal_diambil)->format('d M • H:i') : '-' }}</span>
+                  </div>
+                  <div style="color:var(--pa-text-muted); margin-top:2px;">Admin mengonfirmasi serah terima fisik barang. Status: Sedang Dipinjam.</div>
+                </div>
+              @endif
+
+              <!-- Log 4: Pengembalian -->
+              @if ($peminjaman->tanggal_dikembalikan || in_array($status, ['sudah_dikembalikan', 'selesai']))
+                <div class="pa-log-item">
+                  <span class="pa-log-dot" style="background:#009951;"></span>
+                  <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
+                    <span>Barang Telah Dikembalikan</span>
+                    <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">{{ $peminjaman->tanggal_dikembalikan ? \Carbon\Carbon::parse($peminjaman->tanggal_dikembalikan)->format('d M • H:i') : '-' }}</span>
+                  </div>
+                  <div style="color:var(--pa-text-muted); margin-top:2px;">Peminjaman dinyatakan selesai. Unit kembali ke inventaris aktif.</div>
+                </div>
+              @endif
+
+              <!-- Log 5: Ditolak -->
+              @if ($status === 'ditolak')
+                <div class="pa-log-item">
+                  <span class="pa-log-dot" style="background:#BA1A1A;"></span>
+                  <div style="display:flex; justify-content:space-between; font-weight:700; color:var(--pa-text-dark);">
+                    <span>Permohonan Ditolak</span>
+                    <span style="color:var(--pa-text-muted); font-size:11px; font-weight:400;">{{ $peminjaman->updated_at ? $peminjaman->updated_at->format('d M • H:i') : '-' }}</span>
+                  </div>
+                  <div style="color:var(--pa-text-muted); margin-top:2px;">
+                    Alasan: {{ $peminjaman->catatan_admin ?? 'Tidak memenuhi syarat peminjaman.' }}
+                  </div>
+                </div>
+              @endif
             </div>
           </div>
         </div>
@@ -472,7 +612,7 @@
       </div>
       <h3 class="pa-modal-title">Setujui Permohonan</h3>
       <p class="pa-modal-desc" style="text-align:center;">
-        Konfirmasi persetujuan peminjaman <strong id="setujuNamaAlat"></strong> untuk mahasiswa <strong id="setujuNamaUser"></strong>.
+        Konfirmasi persetujuan peminjaman <strong id="setujuNamaAlat"></strong> untuk mahasiswa <strong id="setujuNamaUser"></strong>. Data akan otomatis masuk ke tab <strong>Pengambilan Barang</strong>.
       </p>
       <div class="pa-modal-actions">
         <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('setujuModal')">Batal</button>
@@ -485,7 +625,7 @@
     </div>
   </div>
 
-  <!-- 3. MODAL POPUP TOLAK PERMOHONAN (ISI ALASAN) -->
+  <!-- 3. MODAL POPUP TOLAK PERMOHONAN -->
   <div class="pa-modal-overlay" id="tolakModal">
     <div class="pa-modal-box">
       <div class="pa-modal-icon red">
@@ -502,10 +642,84 @@
       <form id="formTolakAction" method="POST">
         @csrf
         @method('PATCH')
-        <textarea name="alasan_penolakan" class="pa-textarea-reason" placeholder="Contoh: Alat sedang dalam perawatan berkala..." required></textarea>
+        <textarea name="alasan" class="pa-textarea-reason" placeholder="Contoh: Alat sedang dalam perawatan berkala..." style="width:100%; height:80px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none;" required></textarea>
         <div class="pa-modal-actions" style="margin-top:16px;">
           <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakModal')">Batal</button>
           <button type="submit" class="pa-modal-btn pa-modal-confirm-red">Ya, Tolak Permohonan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. MODAL KONFIRMASI PENGAMBILAN BARANG (FITUR BARU) -->
+  <div class="pa-modal-overlay" id="pengambilanModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon" style="background:#E2E7FF; color:#00288E;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Konfirmasi Pengambilan Barang</h3>
+      <p class="pa-modal-desc" style="text-align:center;">
+        Pastikan mahasiswa telah menerima fisik barang secara lengkap sebelum mengonfirmasi serah terima.
+      </p>
+
+      <form id="formPengambilanAction" method="POST">
+        @csrf
+        @method('PATCH')
+
+        <div style="background:var(--pa-blue-box); border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13px;">
+          <div style="margin-bottom:6px;">
+            <span style="color:var(--pa-text-muted);">Peminjam:</span> 
+            <strong id="pengambilanNamaUser">[Nama]</strong> 
+            (<span id="pengambilanNimUser" style="font-family:'JetBrains Mono'; font-weight:600;">[NIM]</span>)
+          </div>
+          <div>
+            <span style="color:var(--pa-text-muted);">Barang:</span> 
+            <strong id="pengambilanNamaAlat">[Nama Alat]</strong> 
+            • <span id="pengambilanJumlahAlat" style="font-weight:700; color:var(--pa-primary);">1</span> Unit
+          </div>
+        </div>
+
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Tanggal Pengambilan:</label>
+        <input type="date" name="tanggal_diambil" id="pengambilanTanggal" style="width:100%; height:38px; border:1px solid var(--pa-border); border-radius:6px; padding:0 12px; font-size:13px; margin-bottom:12px;" required>
+
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Catatan Serah Terima (Opsional):</label>
+        <textarea name="catatan_admin" style="width:100%; height:72px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none; margin-bottom:16px;" placeholder="Contoh: Unit diserahkan dalam kondisi baik beserta aksesoris lengkap..."></textarea>
+
+        <div class="pa-modal-actions">
+          <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('pengambilanModal')">Batal</button>
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-green">Konfirmasi Pengambilan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. MODAL KONFIRMASI PENGEMBALIAN BARANG -->
+  <div class="pa-modal-overlay" id="pengembalianModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon green">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Konfirmasi Penerimaan Kembali</h3>
+      <p class="pa-modal-desc" style="text-align:center;">
+        Konfirmasi bahwa barang <strong id="pengembalianNamaAlat">[Alat]</strong> telah dikembalikan oleh <strong id="pengembalianNamaUser">[User]</strong> dalam kondisi baik.
+      </p>
+
+      <form id="formPengembalianAction" method="POST">
+        @csrf
+        @method('PATCH')
+
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Catatan Kondisi Barang (Opsional):</label>
+        <textarea name="catatan_admin" style="width:100%; height:72px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none; margin-bottom:16px;" placeholder="Contoh: Barang dikembalikan tepat waktu, bersih, fungsi normal..."></textarea>
+
+        <div class="pa-modal-actions">
+          <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('pengembalianModal')">Batal</button>
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-green">Terima Pengembalian</button>
         </div>
       </form>
     </div>
@@ -528,6 +742,23 @@
       document.getElementById('tolakNamaUser').innerText = namaUser;
       document.getElementById('formTolakAction').action = actionUrl;
       document.getElementById('tolakModal').classList.add('active');
+    }
+
+    function openPengambilanModal(id, namaUser, nimUser, namaAlat, jumlah, tanggalPinjam, actionUrl) {
+      document.getElementById('pengambilanNamaUser').innerText = namaUser;
+      document.getElementById('pengambilanNimUser').innerText = nimUser;
+      document.getElementById('pengambilanNamaAlat').innerText = namaAlat;
+      document.getElementById('pengambilanJumlahAlat').innerText = jumlah;
+      document.getElementById('pengambilanTanggal').value = tanggalPinjam || new Date().toISOString().split('T')[0];
+      document.getElementById('formPengambilanAction').action = actionUrl;
+      document.getElementById('pengambilanModal').classList.add('active');
+    }
+
+    function openPengembalianModal(id, namaUser, namaAlat, actionUrl) {
+      document.getElementById('pengembalianNamaUser').innerText = namaUser;
+      document.getElementById('pengembalianNamaAlat').innerText = namaAlat;
+      document.getElementById('formPengembalianAction').action = actionUrl;
+      document.getElementById('pengembalianModal').classList.add('active');
     }
 
     function closeModal(modalId) {
