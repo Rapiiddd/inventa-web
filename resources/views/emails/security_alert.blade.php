@@ -23,7 +23,11 @@
                         <td style="padding: 32px 28px;">
                             <h2 style="font-size: 18px; color: #0f172a; margin-top: 0; margin-bottom: 12px;">Halo, {{ $user->nama }}</h2>
                             <p style="font-size: 14px; line-height: 1.6; color: #475569; margin-bottom: 20px;">
-                                Kami menginformasikan bahwa data akun INVENTA Anda pada bagian <strong>{{ $changeType === 'email' ? 'Alamat Email' : 'Kata Sandi' }}</strong> telah berhasil diperbarui.
+                                @if(!empty($byAdmin))
+                                    Kami menginformasikan bahwa <strong>Kata Sandi</strong> akun INVENTA Anda telah diubah oleh <strong>Admin Aplikasi</strong>.
+                                @else
+                                    Kami menginformasikan bahwa data akun INVENTA Anda pada bagian <strong>{{ $changeType === 'email' ? 'Alamat Email' : 'Kata Sandi' }}</strong> telah berhasil diperbarui.
+                                @endif
                             </p>
 
                             <!-- Detail Rincian Aktivitas -->
@@ -65,7 +69,11 @@
                             @endif
 
                             <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; margin-bottom: 24px; font-size: 13px; color: #475569; line-height: 1.5;">
-                                Jika Anda yang melakukan pembaruan ini, tidak ada tindakan lebih lanjut yang diperlukan. Namun jika Anda merasa tidak melakukannya, silakan segera hubungi pihak Administrator INVENTA.
+                                @if(!empty($byAdmin))
+                                    Jika Anda memiliki pertanyaan atau merasa tidak meminta perubahan ini, silahkan hubungi admin aplikasi.
+                                @else
+                                    Jika Anda yang melakukan pembaruan ini, tidak ada tindakan lebih lanjut yang diperlukan. Namun jika Anda merasa tidak melakukannya, silakan segera hubungi pihak Administrator INVENTA.
+                                @endif
                             </div>
 
                             <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">

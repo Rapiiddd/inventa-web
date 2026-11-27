@@ -163,7 +163,8 @@ class AkunMahasiswaService
             'no_hp' => $data['no_hp'] ?? null,
         ];
 
-        if (!empty($data['password'])) {
+        $isPasswordChanged = !empty($data['password']);
+        if ($isPasswordChanged) {
             $updateData['password_hash'] = Hash::make($data['password']);
         }
 
@@ -191,6 +192,25 @@ class AkunMahasiswaService
                 ));
             } catch (\Throwable $e) {
                 Log::error("Gagal mengirim notifikasi perubahan email ke email lama {$emailLama}: " . $e->getMessage());
+            }
+        }
+
+        if ($isPasswordChanged && !empty($mhs->email)) {
+            $location = $location ?? $this->resolveLocation($ip);
+            $time = $time ?? (now()->translatedFormat('d F Y, H:i') . ' WIB');
+
+            try {
+                Mail::to($mhs->email)->send(new SecurityAlertMail(
+                    user: $mhs,
+                    changeType: 'password',
+                    time: $time,
+                    ipAddress: $ip,
+                    location: $location,
+                    device: $userAgent,
+                    byAdmin: true
+                ));
+            } catch (\Throwable $e) {
+                Log::error("Gagal mengirim notifikasi perubahan password ke {$mhs->email}: " . $e->getMessage());
             }
         }
 

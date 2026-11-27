@@ -23,6 +23,7 @@ class SecurityAlertMail extends Mailable
     public ?string $device;
     public ?string $oldEmail;
     public ?string $newEmail;
+    public bool $byAdmin;
 
     /**
      * Create a new message instance.
@@ -35,7 +36,8 @@ class SecurityAlertMail extends Mailable
         ?string $location = null,
         ?string $device = null,
         ?string $oldEmail = null,
-        ?string $newEmail = null
+        ?string $newEmail = null,
+        bool $byAdmin = false
     ) {
         $this->user = $user;
         $this->changeType = $changeType;
@@ -45,6 +47,7 @@ class SecurityAlertMail extends Mailable
         $this->device = $device;
         $this->oldEmail = $oldEmail;
         $this->newEmail = $newEmail;
+        $this->byAdmin = $byAdmin;
     }
 
     /**

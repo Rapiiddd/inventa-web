@@ -228,9 +228,11 @@
                                         </form>
                                     </td>
                                     <td class="cell-actions">
+                                        {{--
                                         <a href="{{ route('mahasiswa.edit', $mhs->id) }}" class="btn-icon" aria-label="Edit {{ $mhs->nama }}" title="Edit">
                                             <svg class="icon"><use href="#i-edit"/></svg>
                                         </a>
+                                        --}}
 
                                         <form id="reset-form-{{ $mhs->id }}" action="{{ route('mahasiswa.reset_password', $mhs->id) }}" method="POST" style="display: inline;">
                                             @csrf
