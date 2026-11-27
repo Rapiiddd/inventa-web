@@ -152,10 +152,6 @@ class AkunMahasiswaService
      */
     public function updateMahasiswa(Pengguna $mhs, array $data, $fotoProfil = null, ?string $ip = null, ?string $userAgent = null): Pengguna
     {
-        $emailLama = $mhs->email;
-        $emailBaru = $data['email'] ?? $emailLama;
-        $isEmailChanged = !empty($emailLama) && strtolower(trim($emailLama)) !== strtolower(trim($emailBaru));
-
         $updateData = [
             'nama'  => $data['nama'],
             'nim'   => !empty($data['nim']) ? $data['nim'] : null,
@@ -163,8 +159,7 @@ class AkunMahasiswaService
             'no_hp' => $data['no_hp'] ?? null,
         ];
 
-        $isPasswordChanged = !empty($data['password']);
-        if ($isPasswordChanged) {
+        if (!empty($data['password'])) {
             $updateData['password_hash'] = Hash::make($data['password']);
         }
 
@@ -176,43 +171,6 @@ class AkunMahasiswaService
         }
 
         $mhs->update($updateData);
-
-        if ($isEmailChanged) {
-            $location = $this->resolveLocation($ip);
-            $time = now()->translatedFormat('d F Y, H:i') . ' WIB';
-
-            try {
-                Mail::to($emailLama)->send(new SecurityAlertMail(
-                    user: $mhs,
-                    changeType: 'email',
-                    time: $time,
-                    ipAddress: $ip,
-                    location: $location,
-                    device: $userAgent
-                ));
-            } catch (\Throwable $e) {
-                Log::error("Gagal mengirim notifikasi perubahan email ke email lama {$emailLama}: " . $e->getMessage());
-            }
-        }
-
-        if ($isPasswordChanged && !empty($mhs->email)) {
-            $location = $location ?? $this->resolveLocation($ip);
-            $time = $time ?? (now()->translatedFormat('d F Y, H:i') . ' WIB');
-
-            try {
-                Mail::to($mhs->email)->send(new SecurityAlertMail(
-                    user: $mhs,
-                    changeType: 'password',
-                    time: $time,
-                    ipAddress: $ip,
-                    location: $location,
-                    device: $userAgent,
-                    byAdmin: true
-                ));
-            } catch (\Throwable $e) {
-                Log::error("Gagal mengirim notifikasi perubahan password ke {$mhs->email}: " . $e->getMessage());
-            }
-        }
 
         return $mhs;
     }
