@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // Endpoint Publik untuk Login
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 
 // Endpoint Terproteksi Token Sanctum
 Route::middleware('auth:sanctum')->group(function () {
@@ -21,6 +22,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Update foto profil mahasiswa
     Route::post('/update-foto-profil', [AuthController::class, 'updateFotoProfil']);
+
+    // Update kata sandi & profil mahasiswa
+    Route::post('/update-password', [AuthController::class, 'updatePassword']);
+    Route::post('/update-profil', [AuthController::class, 'updateProfil']);
 });
 
 Route::get('/user', function (Request $request) {

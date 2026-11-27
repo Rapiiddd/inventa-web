@@ -7,7 +7,9 @@ use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -168,6 +170,128 @@ class AuthController extends Controller
             'status'      => true,
             'message'     => 'Foto profil berhasil diperbarui',
             'foto_profil' => $newName,
+        ], 200);
+    }
+
+    /**
+     * Update kata sandi pengguna yang sedang login.
+     * POST /api/update-password (auth:sanctum)
+     */
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required|string',
+            'new_password'     => 'required|string|min:8',
+        ]);
+
+        /** @var \App\Models\Pengguna $user */
+        $user = $request->user();
+
+        if (!Hash::check($request->current_password, $user->password_hash)) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Kata sandi saat ini tidak sesuai.',
+            ], 422);
+        }
+
+        DB::table('pengguna')
+            ->where('id', $user->id)
+            ->update([
+                'password_hash' => Hash::make($request->new_password),
+                'updated_at'    => now(),
+            ]);
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Kata sandi berhasil diperbarui.',
+        ], 200);
+    }
+
+    /**
+     * Update data profil pengguna yang sedang login.
+     * POST /api/update-profil (auth:sanctum)
+     */
+    public function updateProfil(Request $request)
+    {
+        /** @var \App\Models\Pengguna $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'nama'  => 'sometimes|required|string|max:255',
+            'no_hp' => 'sometimes|nullable|string|max:20',
+            'email' => 'sometimes|required|email|unique:pengguna,email,' . $user->id,
+        ]);
+
+        if (!empty($validated)) {
+            $validated['updated_at'] = now();
+            DB::table('pengguna')
+                ->where('id', $user->id)
+                ->update($validated);
+        }
+
+        $freshUser = Pengguna::with('prodi')->find($user->id);
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Profil berhasil diperbarui.',
+            'user'    => [
+                'id'            => $freshUser->id,
+                'nama'          => $freshUser->nama,
+                'email'         => $freshUser->email,
+                'nim'           => $freshUser->nim,
+                'no_hp'         => $freshUser->no_hp,
+                'foto_profil'   => $freshUser->foto_profil,
+                'foto_ktm'      => $freshUser->foto_ktm,
+                'prodi_id'      => $freshUser->prodi_id,
+                'program_studi' => $freshUser->prodi?->nama,
+                'role_id'       => $freshUser->role_id,
+            ],
+        ], 200);
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $email = strtolower(trim($request->input('email')));
+        $user = Pengguna::where('email', $email)
+            ->where('aktif', true)
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Email tidak ditemukan atau akun tidak aktif.',
+            ], 404);
+        }
+
+        $newPassword = Str::random(10);
+
+        try {
+            $html = '<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px">'
+                  . '<h2 style="color:#0b4f9c;margin:0 0 12px">INVENTA</h2>'
+                  . '<p>Halo ' . e($user->nama) . ',</p>'
+                  . '<p>Berikut adalah kata sandi baru Anda untuk masuk ke aplikasi INVENTA:</p>'
+                  . '<p style="font-size:24px;font-weight:bold;letter-spacing:2px;margin:16px 0">' . e($newPassword) . '</p>'
+                  . '<p style="color:#6b7280;font-size:13px">Segera ubah kata sandi Anda setelah berhasil masuk.</p>'
+                  . '</div>';
+
+            Mail::html($html, fn ($m) => $m->to($email)->subject('Reset Kata Sandi INVENTA'));
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Gagal mengirim email reset password.',
+            ], 500);
+        }
+
+        $user->password_hash = Hash::make($newPassword);
+        $user->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Password baru telah dikirim ke email Anda.',
         ], 200);
     }
 }
