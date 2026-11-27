@@ -217,9 +217,10 @@ class AuthController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'nama'  => 'sometimes|required|string|max:255',
-            'no_hp' => 'sometimes|nullable|string|max:20',
-            'email' => 'sometimes|required|email|unique:pengguna,email,' . $user->id,
+            'nama'     => 'sometimes|required|string|max:255',
+            'no_hp'    => 'sometimes|nullable|string|max:20',
+            'email'    => 'sometimes|required|email|unique:pengguna,email,' . $user->id,
+            'prodi_id' => 'sometimes|nullable|integer|exists:prodi,id',
         ]);
 
         if (!empty($validated)) {
@@ -275,6 +276,7 @@ class AuthController extends Controller
                   . '<p>Halo ' . e($user->nama) . ',</p>'
                   . '<p>Berikut adalah kata sandi baru Anda untuk masuk ke aplikasi INVENTA:</p>'
                   . '<p style="font-size:24px;font-weight:bold;letter-spacing:2px;margin:16px 0">' . e($newPassword) . '</p>'
+                  . '<p style="color:#dc2626;font-size:13px;font-weight:bold">Jangan bagikan kata sandi baru Anda kepada siapa pun, termasuk admin INVENTA.</p>'
                   . '<p style="color:#6b7280;font-size:13px">Segera ubah kata sandi Anda setelah berhasil masuk.</p>'
                   . '</div>';
 
