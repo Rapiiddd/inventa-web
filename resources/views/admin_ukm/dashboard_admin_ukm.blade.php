@@ -861,6 +861,9 @@
           <div id="pengembalianMetaText" style="font-size:12px; color:var(--pa-text-muted); background:#F8FAFC; padding:8px 10px; border-radius:6px; border:1px solid #E2E8F0;"></div>
         </div>
 
+        <label class="pa-modal-label">Nominal Denda Keterlambatan / Kerusakan (Rp, Opsional):</label>
+        <input type="number" name="denda" min="0" step="500" class="pa-modal-input" placeholder="0 (isi jika ada denda sesuai aturan UKM)">
+
         <label class="pa-modal-label">Catatan Kondisi Barang Saat Kembali (Opsional):</label>
         <textarea name="catatan_admin" class="pa-modal-textarea" placeholder="Contoh: Barang dikembalikan tepat waktu, bersih, fungsi normal..."></textarea>
 

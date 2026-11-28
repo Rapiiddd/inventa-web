@@ -186,11 +186,19 @@ class DashboardAdminUkmController extends Controller
      */
     public function konfirmasiPengembalian(Request $request, $id)
     {
+        $request->validate([
+            'denda'         => 'nullable|numeric|min:0',
+            'catatan_admin' => 'nullable|string|max:500',
+        ]);
+
         $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'sudah_dikembalikan';
         $peminjaman->status_pengembalian = true;
         $peminjaman->tanggal_dikembalikan = now();
+        if ($request->filled('denda')) {
+            $peminjaman->denda = (float) $request->denda;
+        }
         if ($request->filled('catatan_admin')) {
             $peminjaman->catatan_admin = $request->catatan_admin;
         }

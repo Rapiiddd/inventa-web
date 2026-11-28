@@ -750,6 +750,9 @@
           <div id="pengembalianMetaText" style="font-size:12px; color:var(--pa-text-muted); background:#F8FAFC; padding:8px 10px; border-radius:6px; border:1px solid #E2E8F0;"></div>
         </div>
 
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Nominal Denda (Rp, Opsional):</label>
+        <input type="number" name="denda" min="0" step="500" style="width:100%; height:38px; border:1px solid var(--pa-border); border-radius:6px; padding:0 12px; font-size:13px; margin-bottom:12px;" placeholder="0 (isi jika ada denda sesuai aturan UKM)">
+
         <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Catatan Kondisi Barang (Opsional):</label>
         <textarea name="catatan_admin" style="width:100%; height:72px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none; margin-bottom:16px;" placeholder="Contoh: Barang dikembalikan tepat waktu, bersih, fungsi normal..."></textarea>
 
