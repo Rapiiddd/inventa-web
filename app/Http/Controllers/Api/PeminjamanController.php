@@ -33,6 +33,27 @@ class PeminjamanController extends Controller
 
         $user = $request->user();
 
+        // Blokir pengajuan baru jika mahasiswa masih punya peminjaman yang terlambat
+        $today = now()->toDateString();
+        $overdue = DB::table('peminjaman')
+            ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
+            ->where('peminjaman.pengguna_id', $user->id)
+            ->where(function ($q) use ($today) {
+                $q->whereIn('peminjaman.status', ['terlambat', 'belum_kembali', 'late', 'overdue'])
+                  ->orWhere(function ($q2) use ($today) {
+                      $q2->whereIn('peminjaman.status', ['sudah_diambil', 'dipinjam'])
+                         ->whereDate('peminjaman.tanggal_kembali', '<', $today);
+                  });
+            })
+            ->first(['peminjaman.id', 'alat.nama_alat']);
+
+        if ($overdue) {
+            $namaOverdue = $overdue->nama_alat ?? 'alat sebelumnya';
+            return response()->json([
+                'message' => "Pengajuan diblokir: Anda masih memiliki peminjaman yang terlambat ({$namaOverdue}). Kembalikan terlebih dahulu sebelum meminjam alat lain.",
+            ], 422);
+        }
+
         $id = DB::transaction(function () use ($d, $alat, $user) {
             $payload = [
                 'ukm_id'          => $alat->ukm_id,
@@ -104,7 +125,7 @@ class PeminjamanController extends Controller
         if (!$row) {
             return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
         }
-        if (!in_array(strtolower((string) $row->status), ['sudah_diambil', 'dipinjam'], true)) {
+        if (!in_array(strtolower((string) $row->status), ['sudah_diambil', 'dipinjam', 'terlambat', 'belum_kembali'], true)) {
             return response()->json(['message' => 'Alat ini belum bisa diajukan pengembaliannya'], 422);
         }
 
@@ -177,9 +198,26 @@ class PeminjamanController extends Controller
             ->get([
                 'peminjaman.id', 'peminjaman.status', 'peminjaman.jumlah',
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
-                'peminjaman.keperluan', 'peminjaman.catatan_admin', 'peminjaman.created_at',
+                'peminjaman.keperluan', 'peminjaman.catatan_admin',
+                'peminjaman.denda', 'peminjaman.created_at',
                 'alat.nama_alat', 'ukm.nama_ukm as ukm',
             ]);
+
+        $today = \Carbon\Carbon::today();
+        foreach ($rows as $row) {
+            $statusLower = strtolower((string) $row->status);
+            $row->hari_terlambat = 0;
+
+            if ($row->tanggal_kembali) {
+                $batas = \Carbon\Carbon::parse($row->tanggal_kembali)->startOfDay();
+                if ($today->gt($batas) && in_array($statusLower, ['sudah_diambil', 'dipinjam', 'terlambat', 'belum_kembali'], true)) {
+                    $row->hari_terlambat = (int) $batas->diffInDays($today);
+                    if (in_array($statusLower, ['sudah_diambil', 'dipinjam'], true)) {
+                        $row->status = 'terlambat';
+                    }
+                }
+            }
+        }
 
         return response()->json(['data' => $rows]);
     }
