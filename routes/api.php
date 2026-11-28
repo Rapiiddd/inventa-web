@@ -43,3 +43,5 @@ Route::middleware('auth:sanctum')->group(function () { Route::get('/kategori', [
 Route::middleware('auth:sanctum')->group(function () { Route::post('/peminjaman', [\App\Http\Controllers\Api\PeminjamanController::class, 'store']); Route::get('/peminjaman', [\App\Http\Controllers\Api\PeminjamanController::class, 'index']); });
 
 Route::middleware('auth:sanctum')->post('/peminjaman/{id}/kembali', [\App\Http\Controllers\Api\PeminjamanController::class, 'kembali']);
+Route::middleware('auth:sanctum')->post('/peminjaman/{id}/pengembalian', [\App\Http\Controllers\Api\PeminjamanController::class, 'kembali']);
+Route::middleware('auth:sanctum')->post('/peminjaman/{id}/batal', [\App\Http\Controllers\Api\PeminjamanController::class, 'batal']);

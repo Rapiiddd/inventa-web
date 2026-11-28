@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PeminjamanController extends Controller
 {
@@ -32,7 +33,7 @@ class PeminjamanController extends Controller
         $user = $request->user();
 
         $id = DB::transaction(function () use ($d, $alat, $user) {
-            $id = DB::table('peminjaman')->insertGetId([
+            $payload = [
                 'ukm_id'          => $alat->ukm_id,
                 'status'          => 'menunggu',
                 'pengguna_id'     => $user->id,
@@ -43,7 +44,13 @@ class PeminjamanController extends Controller
                 'keperluan'       => $d['keperluan'],
                 'created_at'      => now(),
                 'updated_at'      => now(),
-            ]);
+            ];
+
+            if (Schema::hasColumn('peminjaman', 'peminjam_id')) {
+                $payload['peminjam_id'] = $user->id;
+            }
+
+            $id = DB::table('peminjaman')->insertGetId($payload);
 
             if ($alat->admin_id && DB::table('pengguna')->where('id', $alat->admin_id)->exists()) {
                 DB::table('notifikasi')->insert([
@@ -111,5 +118,31 @@ class PeminjamanController extends Controller
             ]);
 
         return response()->json(['data' => $rows]);
+    }
+
+    public function batal(Request $request, $id)
+    {
+        $row = DB::table('peminjaman')
+            ->where('id', (int) $id)
+            ->where('pengguna_id', $request->user()->id)
+            ->first();
+
+        if (!$row) {
+            return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
+        }
+
+        $status = strtolower(trim((string) $row->status));
+        if (!in_array($status, ['menunggu', 'pending', 'diajukan', 'menunggu_approval'], true)) {
+            return response()->json([
+                'message' => 'Peminjaman ini tidak dapat dibatalkan karena sudah diproses admin.',
+            ], 422);
+        }
+
+        DB::table('peminjaman')->where('id', $row->id)->update([
+            'status'     => 'dibatalkan',
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'Pengajuan peminjaman berhasil dibatalkan']);
     }
 }
