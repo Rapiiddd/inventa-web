@@ -45,3 +45,9 @@ Route::middleware('auth:sanctum')->group(function () { Route::post('/peminjaman'
 Route::middleware('auth:sanctum')->post('/peminjaman/{id}/kembali', [\App\Http\Controllers\Api\PeminjamanController::class, 'kembali']);
 Route::middleware('auth:sanctum')->post('/peminjaman/{id}/pengembalian', [\App\Http\Controllers\Api\PeminjamanController::class, 'kembali']);
 Route::middleware('auth:sanctum')->post('/peminjaman/{id}/batal', [\App\Http\Controllers\Api\PeminjamanController::class, 'batal']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifikasi', [\App\Http\Controllers\Api\NotifikasiController::class, 'index']);
+    Route::post('/notifikasi/read-all', [\App\Http\Controllers\Api\NotifikasiController::class, 'markAllRead']);
+    Route::post('/notifikasi/{id}/read', [\App\Http\Controllers\Api\NotifikasiController::class, 'markRead']);
+});
