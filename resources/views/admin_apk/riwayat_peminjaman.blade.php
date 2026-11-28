@@ -102,49 +102,62 @@
       <!-- Header + statistik -->
       <section class="card card--header">
         <div class="card__glow"></div>
-        <h1 class="page-title">Riwayat Peminjaman</h1>
+        <div class="page-head">
+          <h1 class="page-title">Riwayat Peminjaman</h1>
+          <p class="page-sub">Pantau seluruh aktivitas peminjaman alat dari semua UKM.</p>
+        </div>
 
         <div class="stats">
           <div class="stat">
-            <div class="stat__head"><span class="stat__label">Total Peminjaman</span><svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.5 15C1.0875 15 0.734375 14.8531 0.440625 14.5594C0.146875 14.2656 0 13.9125 0 13.5V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H2.25V0H3.75V1.5H9.75V0H11.25V1.5H12C12.4125 1.5 12.7656 1.64687 13.0594 1.94062C13.3531 2.23438 13.5 2.5875 13.5 3V13.5C13.5 13.9125 13.3531 14.2656 13.0594 14.5594C12.7656 14.8531 12.4125 15 12 15H1.5V15M1.5 13.5H12V13.5V13.5V6H1.5V13.5V13.5V13.5V13.5M1.5 4.5H12V3V3V3H1.5V3V3V4.5V4.5M1.5 4.5V3V3V3V3V3V3V4.5V4.5V4.5M3 9V7.5H10.5V9H3V9M3 12V10.5H8.25V12H3V12" fill="#00288E"/></svg></div>
-            <div class="stat__value">1.248</div>
+            <div class="stat__head"><span class="stat__label">Total Peminjaman</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00288E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <div class="stat__value">{{ number_format($stats->total, 0, ',', '.') }}</div>
           </div>
           <div class="stat">
-            <div class="stat__head"><span class="stat__label">Approval</span><svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5.7 15.75L4.275 13.35L1.575 12.75L1.8375 9.975L0 7.875L1.8375 5.775L1.575 3L4.275 2.4L5.7 0L8.25 1.0875L10.8 0L12.225 2.4L14.925 3L14.6625 5.775L16.5 7.875L14.6625 9.975L14.925 12.75L12.225 13.35L10.8 15.75L8.25 14.6625L5.7 15.75V15.75M6.3375 13.8375L8.25 13.0125L10.2 13.8375L11.25 12.0375L13.3125 11.55L13.125 9.45L14.5125 7.875L13.125 6.2625L13.3125 4.1625L11.25 3.7125L10.1625 1.9125L8.25 2.7375L6.3 1.9125L5.25 3.7125L3.1875 4.1625L3.375 6.2625L1.9875 7.875L3.375 9.45L3.1875 11.5875L5.25 12.0375L6.3375 13.8375V13.8375M8.25 7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875V7.875M7.4625 10.5375L11.7 6.3L10.65 5.2125L7.4625 8.4L5.85 6.825L4.8 7.875L7.4625 10.5375V10.5375" fill="#00563A"/></svg></div>
-            <div class="stat__value">342</div>
+            <div class="stat__head"><span class="stat__label">Disetujui</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00563A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></div>
+            <div class="stat__value">{{ number_format($stats->disetujui, 0, ',', '.') }}</div>
           </div>
           <div class="stat">
-            <div class="stat__head"><span class="stat__label">Pending</span><svg width="17" height="15" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 14.25L8.25 0L16.5 14.25H0V14.25M2.5875 12.75H13.9125L8.25 3L2.5875 12.75V12.75M8.25 12C8.4625 12 8.64062 11.9281 8.78438 11.7844C8.92813 11.6406 9 11.4625 9 11.25C9 11.0375 8.92813 10.8594 8.78438 10.7156C8.64062 10.5719 8.4625 10.5 8.25 10.5C8.0375 10.5 7.85938 10.5719 7.71562 10.7156C7.57187 10.8594 7.5 11.0375 7.5 11.25C7.5 11.4625 7.57187 11.6406 7.71562 11.7844C7.85938 11.9281 8.0375 12 8.25 12V12M7.5 9.75H9V6H7.5V9.75V9.75M8.25 7.875V7.875V7.875V7.875V7.875" fill="#9D4300"/></svg></div>
-            <div class="stat__value">14</div>
+            <div class="stat__head"><span class="stat__label">Pending</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9D4300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div>
+            <div class="stat__value">{{ number_format($stats->pending, 0, ',', '.') }}</div>
           </div>
           <div class="stat">
             <div class="stat__head"><span class="stat__label">Belum Kembali</span><span class="stat__alert">!</span></div>
-            <div class="stat__value">1</div>
+            <div class="stat__value">{{ number_format($stats->belum_kembali, 0, ',', '.') }}</div>
           </div>
-        </details>
+        </div>
       </section>
 
       <!-- Pencarian & filter -->
       <section class="card card--filters">
-        <div class="toolbar">
-          <label class="search">
-            <span class="search__icon"><svg width="14" height="18" viewBox="0 0 14 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.45 13.5L7.725 8.775C7.35 9.075 6.91875 9.3125 6.43125 9.4875C5.94375 9.6625 5.425 9.75 4.875 9.75C3.5125 9.75 2.35938 9.27813 1.41562 8.33438C0.471875 7.39063 0 6.2375 0 4.875C0 3.5125 0.471875 2.35938 1.41562 1.41562C2.35938 0.471875 3.5125 0 4.875 0C6.2375 0 7.39063 0.471875 8.33438 1.41562C9.27813 2.35938 9.75 3.5125 9.75 4.875C9.75 5.425 9.6625 5.94375 9.4875 6.43125C9.3125 6.91875 9.075 7.35 8.775 7.725L13.5 12.45L12.45 13.5V13.5M4.875 8.25C5.8125 8.25 6.60938 7.92188 7.26562 7.26562C7.92188 6.60938 8.25 5.8125 8.25 4.875C8.25 3.9375 7.92188 3.14062 7.26562 2.48438C6.60938 1.82812 5.8125 1.5 4.875 1.5C3.9375 1.5 3.14062 1.82812 2.48438 2.48438C1.82812 3.14062 1.5 3.9375 1.5 4.875C1.5 5.8125 1.82812 6.60938 2.48438 7.26562C3.14062 7.92188 3.9375 8.25 4.875 8.25V8.25" fill="#444653"/></svg></span>
-            <input type="search" class="search__input" placeholder="Cari user,kategori, atau ID Peminjaman...">
-          </label>
-          <button type="button" class="btn-date">
-            <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.5 15C1.0875 15 0.734375 14.8531 0.440625 14.5594C0.146875 14.2656 0 13.9125 0 13.5V3C0 2.5875 0.146875 2.23438 0.440625 1.94062C0.734375 1.64687 1.0875 1.5 1.5 1.5H2.25V0H3.75V1.5H9.75V0H11.25V1.5H12C12.4125 1.5 12.7656 1.64687 13.0594 1.94062C13.3531 2.23438 13.5 2.5875 13.5 3V13.5C13.5 13.9125 13.3531 14.2656 13.0594 14.5594C12.7656 14.8531 12.4125 15 12 15H1.5V15M1.5 13.5H12V13.5V13.5V6H1.5V13.5V13.5V13.5V13.5M1.5 4.5H12V3V3V3H1.5V3V3V4.5V4.5M1.5 4.5V3V3V3V3V3V3V4.5V4.5V4.5" fill="#444653"/></svg>
-            <span>Hari ini (26 Sep 2024)</span>
-            <svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 4.93333L0 0.933333L0.933333 0L4 3.06667L7.06667 0L8 0.933333L4 4.93333V4.93333" fill="#444653"/></svg>
-          </button>
-        </div>
+        <form method="GET" action="{{ route('riwayat_peminjaman') }}" class="filter-form" id="filterForm">
+          @if($grup)<input type="hidden" name="status" value="{{ $grup }}">@endif
+
+          <div class="toolbar">
+            <label class="search">
+              <span class="search__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <input type="search" name="search" value="{{ $search }}" class="search__input" placeholder="Cari peminjam, NIM, alat, UKM, atau ID Peminjaman..." aria-label="Cari riwayat peminjaman">
+            </label>
+
+            <div class="date-range">
+              <label class="date-field"><span>Dari</span><input type="date" name="dari" value="{{ $dari }}" max="{{ $sampai ?: '' }}"></label>
+              <span class="date-range__sep">–</span>
+              <label class="date-field"><span>Sampai</span><input type="date" name="sampai" value="{{ $sampai }}" min="{{ $dari ?: '' }}"></label>
+            </div>
+
+            <button type="submit" class="btn-apply">Terapkan</button>
+            @if($search !== '' || $dari || $sampai || $grup)
+              <a href="{{ route('riwayat_peminjaman') }}" class="btn-reset">Reset</a>
+            @endif
+          </div>
+        </form>
 
         <div class="chips">
-          <span class="chips__label">Filter Kategori:</span>
-          <button type="button" class="chip chip--active">Semua Aktivitas (1,248)</button>
-          <button type="button" class="chip">Approval (342)</button>
-          <button type="button" class="chip">Peminjaman (589)</button>
-          <button type="button" class="chip">Master Data (214)</button>
-          <button type="button" class="chip">Autentikasi &amp; Akun (103)</button>
+          <span class="chips__label">Filter Status:</span>
+          @php $baseQuery = array_filter(['search' => $search, 'dari' => $dari, 'sampai' => $sampai]); @endphp
+          <a href="{{ route('riwayat_peminjaman', $baseQuery) }}" class="chip {{ !$grup ? 'chip--active' : '' }}">Semua ({{ number_format($stats->total, 0, ',', '.') }})</a>
+          @foreach($labelGrup as $key => $label)
+            <a href="{{ route('riwayat_peminjaman', $baseQuery + ['status' => $key]) }}" class="chip {{ $grup === $key ? 'chip--active' : '' }}">{{ $label }} ({{ number_format($jumlahGrup[$key], 0, ',', '.') }})</a>
+          @endforeach
         </div>
       </section>
 
@@ -155,142 +168,174 @@
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Kategori</th>
-                <th>Pengguna</th>
-                <th class="col-desc">Deskripsi Aktivitas &amp; Objek Target</th>
+                <th>Status</th>
+                <th>Peminjam</th>
+                <th class="col-desc">Deskripsi Aktivitas &amp; Alat</th>
                 <th>ID Peminjaman</th>
                 <th class="text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
+              @forelse($riwayat as $p)
+                @php
+                  $status  = strtolower((string) $p->status);
+                  $peminjam = $p->pengguna;
+                  $alat    = $p->alat;
+                  $namaAlat = $alat->nama_alat ?? 'Alat dihapus';
+                  $namaUkm = $alat?->ukm?->nama_ukm;
+                  $kategori = $alat?->kategori?->nama;
+                  $kodeId  = '#PMJ-' . str_pad($p->id, 5, '0', STR_PAD_LEFT);
+                  $alasan  = $p->alasan_penolakan ?? $p->alasan ?? $p->catatan_admin ?? null;
 
-              <!-- Baris 1 -->
-              <tr>
-                <td class="c-waktu" data-label="Waktu">
-                  <span class="mono">26 September 2026</span>
-                </td>
-                <td class="c-kategori" data-label="Kategori">
-                  <span class="badge badge--green"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="6" height="6" rx="3" fill="#00563A"/></svg>Approval</span>
-                </td>
-                <td class="c-user" data-label="Pengguna">
-                  <div class="user__name">Achmad Hanafi</div>
-                  <div class="user__role">Admin UKM Fotografi</div>
-                </td>
-                <td class="c-desc" data-label="Deskripsi">
-                  <p class="desc">Menyetujui pengajuan peminjaman <span class="hl">Kamera DSLR Canon EOS 80D</span> oleh peminjam Raffael Deannova (NIM: 2104111)</p>
-                  <div class="meta">
-                    <span class="meta__item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.75833 8.575L8.575 7.75833L6.41667 5.6V2.91667H5.25V6.06667L7.75833 8.575V8.575M5.83333 11.6667C5.02639 11.6667 4.26806 11.5135 3.55833 11.2073C2.84861 10.901 2.23125 10.4854 1.70625 9.96042C1.18125 9.43542 0.765625 8.81806 0.459375 8.10833C0.153125 7.39861 0 6.64028 0 5.83333C0 5.02639 0.153125 4.26806 0.459375 3.55833C0.765625 2.84861 1.18125 2.23125 1.70625 1.70625C2.23125 1.18125 2.84861 0.765625 3.55833 0.459375C4.26806 0.153125 5.02639 0 5.83333 0C6.64028 0 7.39861 0.153125 8.10833 0.459375C8.81806 0.765625 9.43542 1.18125 9.96042 1.70625C10.4854 2.23125 10.901 2.84861 11.2073 3.55833C11.5135 4.26806 11.6667 5.02639 11.6667 5.83333C11.6667 6.64028 11.5135 7.39861 11.2073 8.10833C10.901 8.81806 10.4854 9.43542 9.96042 9.96042C9.43542 10.4854 8.81806 10.901 8.10833 11.2073C7.39861 11.5135 6.64028 11.6667 5.83333 11.6667V11.6667M5.83333 5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333M5.83333 10.5C7.12639 10.5 8.22743 10.0455 9.13646 9.13646C10.0455 8.22743 10.5 7.12639 10.5 5.83333C10.5 4.54028 10.0455 3.43924 9.13646 2.53021C8.22743 1.62118 7.12639 1.16667 5.83333 1.16667C4.54028 1.16667 3.43924 1.62118 2.53021 2.53021C1.62118 3.43924 1.16667 4.54028 1.16667 5.83333C1.16667 7.12639 1.62118 8.22743 2.53021 9.13646C3.43924 10.0455 4.54028 10.5 5.83333 10.5V10.5" fill="#444653"/></svg>Durasi: 3 Hari (27-30 Sep)</span>
-                    <span class="meta__dot">&bull;</span>
-                    <span class="meta__item"><svg width="11" height="12" viewBox="0 0 11 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.43333 8.77917L8.54583 4.66667L7.72917 3.85L4.43333 7.14583L2.77083 5.48333L1.95417 6.3L4.43333 8.77917V8.77917M1.16667 11.6667C0.845833 11.6667 0.571181 11.5524 0.342708 11.324C0.114236 11.0955 0 10.8208 0 10.5V2.33333C0 2.0125 0.114236 1.73785 0.342708 1.50937C0.571181 1.2809 0.845833 1.16667 1.16667 1.16667H3.61667C3.74306 0.816667 3.95451 0.534722 4.25104 0.320833C4.54757 0.106944 4.88056 0 5.25 0C5.61944 0 5.95243 0.106944 6.24896 0.320833C6.54549 0.534722 6.75694 0.816667 6.88333 1.16667H9.33333C9.65417 1.16667 9.92882 1.2809 10.1573 1.50937C10.3858 1.73785 10.5 2.0125 10.5 2.33333V10.5C10.5 10.8208 10.3858 11.0955 10.1573 11.324C9.92882 11.5524 9.65417 11.6667 9.33333 11.6667H1.16667V11.6667M1.16667 10.5H9.33333V10.5V10.5V2.33333V2.33333V2.33333H1.16667V2.33333V2.33333V10.5V10.5V10.5V10.5M5.25 1.89583C5.37639 1.89583 5.4809 1.85451 5.56354 1.77188C5.64618 1.68924 5.6875 1.58472 5.6875 1.45833C5.6875 1.33194 5.64618 1.22743 5.56354 1.14479C5.4809 1.06215 5.37639 1.02083 5.25 1.02083C5.12361 1.02083 5.0191 1.06215 4.93646 1.14479C4.85382 1.22743 4.8125 1.33194 4.8125 1.45833C4.8125 1.58472 4.85382 1.68924 4.93646 1.77188C5.0191 1.85451 5.12361 1.89583 5.25 1.89583V1.89583M1.16667 10.5V10.5V10.5V2.33333V2.33333V2.33333V2.33333V2.33333V2.33333V10.5V10.5V10.5V10.5V10.5" fill="#444653"/></svg>Status Berkas: Lengkap</span>
-                  </div>
-                </td>
-                <td class="c-id" data-label="ID">
-                  <span class="tag mono">#REQ-2024-0981</span>
-                </td>
-                <td class="c-aksi">
-                  <a href="#" class="btn-detail">Detail <svg width="5" height="8" viewBox="0 0 5 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.06667 4L0 0.933333L0.933333 0L4.93333 4L0.933333 8L0 7.06667L3.06667 4V4" fill="#131B2E"/></svg></a>
-                </td>
-              </tr>
+                  $tglBuat   = $p->created_at?->copy()->locale('id');
+                  $tglPinjam = $p->tanggal_pinjam ? \Illuminate\Support\Carbon::parse($p->tanggal_pinjam)->locale('id') : null;
+                  $tglKembali = $p->tanggal_kembali ? \Illuminate\Support\Carbon::parse($p->tanggal_kembali)->locale('id') : null;
+                  $durasi = ($tglPinjam && $tglKembali) ? max(1, $tglPinjam->copy()->startOfDay()->diffInDays($tglKembali->copy()->startOfDay())) : null;
 
-              <!-- Baris 2 -->
-              <tr>
-                <td class="c-waktu" data-label="Waktu">
-                  <span class="mono">26 September 2026</span>
-                </td>
-                <td class="c-kategori" data-label="Kategori">
-                  <span class="badge badge--blue"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="6" height="6" rx="3" fill="#00288E"/></svg>Pengajuan</span>
-                </td>
-                <td class="c-user" data-label="Pengguna">
-                  <div class="user__name">Raffael Deannova</div>
-                  <div class="user__role">Mahasiswa (NIM: 2104111)</div>
-                </td>
-                <td class="c-desc" data-label="Deskripsi">
-                  <p class="desc">Mengajukan permohonan peminjaman unit <span class="hl">Kamera DSLR &amp; Tripod</span> untuk kegiatan pameran UKM Fotografi</p>
-                  <div class="meta">
-                    <span class="meta__item"><svg width="10" height="12" viewBox="0 0 10 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.33333 9.33333H7V8.16667H2.33333V9.33333V9.33333M2.33333 7H7V5.83333H2.33333V7V7M1.16667 11.6667C0.845833 11.6667 0.571181 11.5524 0.342708 11.324C0.114236 11.0955 0 10.8208 0 10.5V1.16667C0 0.845833 0.114236 0.571181 0.342708 0.342708C0.571181 0.114236 0.845833 0 1.16667 0H5.83333L9.33333 3.5V10.5C9.33333 10.8208 9.2191 11.0955 8.99063 11.324C8.76215 11.5524 8.4875 11.6667 8.16667 11.6667H1.16667V11.6667M5.25 4.08333V1.16667H1.16667V1.16667V1.16667V10.5V10.5V10.5H8.16667V10.5V10.5V4.08333H5.25V4.08333M1.16667 1.16667V1.16667V4.08333V4.08333V1.16667V4.08333V4.08333V10.5V10.5V10.5V10.5V10.5V10.5V1.16667V1.16667V1.16667V1.16667" fill="#444653"/></svg>Surat Rekomendasi Terlampir</span>
-                  </div>
-                </td>
-                <td class="c-id" data-label="ID">
-                  <span class="tag mono">#REQ-2024-0981</span>
-                </td>
-                <td class="c-aksi">
-                  <a href="#" class="btn-detail">Detail <svg width="5" height="8" viewBox="0 0 5 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.06667 4L0 0.933333L0.933333 0L4.93333 4L0.933333 8L0 7.06667L3.06667 4V4" fill="#131B2E"/></svg></a>
-                </td>
-              </tr>
-
-              <!-- Baris 3 -->
-              <tr>
-                <td class="c-waktu" data-label="Waktu">
-                  <span class="mono">22 September 2026</span>
-                </td>
-                <td class="c-kategori" data-label="Kategori">
-                  <span class="badge badge--indigo"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="6" height="6" rx="3" fill="#00288E"/></svg>Inventory</span>
-                </td>
-                <td class="c-user" data-label="Pengguna">
-                  <div class="user__name">Haqqi Raya</div>
-                  <div class="user__role">Admin UKM Musik</div>
-                </td>
-                <td class="c-desc" data-label="Deskripsi">
-                  <p class="desc">Menambahkan unit alat inventaris baru ke katalog UKM Musik: <span class="hl">Sound Mixer Audio Yamaha MG12XU</span> (Total 5 Unit Baru)</p>
-                  <div class="meta">
-                    <span class="meta__item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11.3167 7.14583L7.14583 11.3167C7.02917 11.4333 6.89792 11.5208 6.75208 11.5792C6.60625 11.6375 6.46042 11.6667 6.31458 11.6667C6.16875 11.6667 6.02292 11.6375 5.87708 11.5792C5.73125 11.5208 5.6 11.4333 5.48333 11.3167L0.335417 6.16875C0.228472 6.06181 0.145833 5.93785 0.0875 5.79688C0.0291667 5.6559 0 5.50764 0 5.35208V1.16667C0 0.845833 0.114236 0.571181 0.342708 0.342708C0.571181 0.114236 0.845833 0 1.16667 0H5.35208C5.50764 0 5.65833 0.0315972 5.80417 0.0947917C5.95 0.157986 6.07639 0.243056 6.18333 0.35L11.3167 5.49792C11.4333 5.61458 11.5184 5.74583 11.5719 5.89167C11.6253 6.0375 11.6521 6.18333 11.6521 6.32917C11.6521 6.475 11.6253 6.6184 11.5719 6.75938C11.5184 6.90035 11.4333 7.02917 11.3167 7.14583V7.14583M6.31458 10.5L10.4854 6.32917V6.32917V6.32917L5.3375 1.16667H1.16667V1.16667V1.16667V5.3375V5.3375V5.3375L6.31458 10.5V10.5V10.5V10.5M2.625 3.5C2.86806 3.5 3.07465 3.41493 3.24479 3.24479C3.41493 3.07465 3.5 2.86806 3.5 2.625C3.5 2.38194 3.41493 2.17535 3.24479 2.00521C3.07465 1.83507 2.86806 1.75 2.625 1.75C2.38194 1.75 2.17535 1.83507 2.00521 2.00521C1.83507 2.17535 1.75 2.38194 1.75 2.625C1.75 2.86806 1.83507 3.07465 2.00521 3.24479C2.17535 3.41493 2.38194 3.5 2.625 3.5V3.5M5.83333 5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333V5.83333" fill="#444653"/></svg>Kategori: Audio Pro</span>
-                    <span class="meta__dot">&bull;</span>
-                    <span class="meta__item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.75 9.33333V5.25H2.91667V9.33333H1.75V9.33333M5.25 9.33333V5.25H6.41667V9.33333H5.25V9.33333M0 11.6667V10.5H11.6667V11.6667H0V11.6667M8.75 9.33333V5.25H9.91667V9.33333H8.75V9.33333M0 4.08333V2.91667L5.83333 0L11.6667 2.91667V4.08333H0V4.08333M2.59583 2.91667H5.83333H9.07083H2.59583V2.91667M2.59583 2.91667H9.07083L5.83333 1.3125L2.59583 2.91667V2.91667" fill="#444653"/></svg>Sumber: Hibah Rektorat 2024</span>
-                  </div>
-                </td>
-                <td class="c-id" data-label="ID">
-                  <span class="tag mono">#INV-MUS-042</span>
-                </td>
-                <td class="c-aksi">
-                  <a href="#" class="btn-detail">Detail <svg width="5" height="8" viewBox="0 0 5 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.06667 4L0 0.933333L0.933333 0L4.93333 4L0.933333 8L0 7.06667L3.06667 4V4" fill="#131B2E"/></svg></a>
-                </td>
-              </tr>
-
-              <!-- Baris 4 -->
-              <tr>
-                <td class="c-waktu" data-label="Waktu">
-                  <span class="mono">20 September 2026</span>
-                </td>
-                <td class="c-kategori" data-label="Kategori">
-                  <span class="badge badge--red"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="6" height="6" rx="3" fill="#BA1A1A"/></svg>Penolakan</span>
-                </td>
-                <td class="c-user" data-label="Pengguna">
-                  <div class="user__name">Rafid A.</div>
-                  <div class="user__role">Admin UKM Olahraga</div>
-                </td>
-                <td class="c-desc" data-label="Deskripsi">
-                  <p class="desc">Menolak pengajuan sewa alat <span class="hl">Matras Senam Lantai (Set 8pcs)</span> oleh Siti Nurhaliza</p>
-                  <div class="alert-reason">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 10H7.33333V6H6V10V10M6.66667 4.66667C6.85556 4.66667 7.01389 4.60278 7.14167 4.475C7.26944 4.34722 7.33333 4.18889 7.33333 4C7.33333 3.81111 7.26944 3.65278 7.14167 3.525C7.01389 3.39722 6.85556 3.33333 6.66667 3.33333C6.47778 3.33333 6.31944 3.39722 6.19167 3.525C6.06389 3.65278 6 3.81111 6 4C6 4.18889 6.06389 4.34722 6.19167 4.475C6.31944 4.60278 6.47778 4.66667 6.66667 4.66667V4.66667M6.66667 13.3333C5.74444 13.3333 4.87778 13.1583 4.06667 12.8083C3.25556 12.4583 2.55 11.9833 1.95 11.3833C1.35 10.7833 0.875 10.0778 0.525 9.26667C0.175 8.45555 0 7.58889 0 6.66667C0 5.74444 0.175 4.87778 0.525 4.06667C0.875 3.25556 1.35 2.55 1.95 1.95C2.55 1.35 3.25556 0.875 4.06667 0.525C4.87778 0.175 5.74444 0 6.66667 0C7.58889 0 8.45555 0.175 9.26667 0.525C10.0778 0.875 10.7833 1.35 11.3833 1.95C11.9833 2.55 12.4583 3.25556 12.8083 4.06667C13.1583 4.87778 13.3333 5.74444 13.3333 6.66667C13.3333 7.58889 13.1583 8.45555 12.8083 9.26667C12.4583 10.0778 11.9833 10.7833 11.3833 11.3833C10.7833 11.9833 10.0778 12.4583 9.26667 12.8083C8.45555 13.1583 7.58889 13.3333 6.66667 13.3333V13.3333M6.66667 12C8.15556 12 9.41667 11.4833 10.45 10.45C11.4833 9.41667 12 8.15556 12 6.66667C12 5.17778 11.4833 3.91667 10.45 2.88333C9.41667 1.85 8.15556 1.33333 6.66667 1.33333C5.17778 1.33333 3.91667 1.85 2.88333 2.88333C1.85 3.91667 1.33333 5.17778 1.33333 6.66667C1.33333 8.15556 1.85 9.41667 2.88333 10.45C3.91667 11.4833 5.17778 12 6.66667 12V12M6.66667 6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667" fill="#93000A"/></svg>
-                    <span>Alasan Penolakan: Bentrok Jadwal Kompetisi POMDA Wilayah II</span>
-                  </div>
-                </td>
-                <td class="c-id" data-label="ID">
-                  <span class="tag mono">#REQ-2024-0974</span>
-                </td>
-                <td class="c-aksi">
-                  <a href="#" class="btn-detail">Detail <svg width="5" height="8" viewBox="0 0 5 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.06667 4L0 0.933333L0.933333 0L4.93333 4L0.933333 8L0 7.06667L3.06667 4V4" fill="#131B2E"/></svg></a>
-                </td>
-              </tr>
-
+                  $map = [
+                    'pending'      => ['Pengajuan',    'blue',   '#00288E', 'Mengajukan permohonan peminjaman'],
+                    'disetujui'    => ['Disetujui',    'green',  '#00563A', 'Peminjaman disetujui untuk'],
+                    'menunggu_pengambilan' => ['Menunggu Diambil', 'green', '#00563A', 'Peminjaman disetujui, menunggu pengambilan'],
+                    'menunggu'     => ['Pengajuan',    'blue',   '#00288E', 'Mengajukan permohonan peminjaman'],
+                    'menunggu_approval' => ['Pengajuan', 'blue',  '#00288E', 'Mengajukan permohonan peminjaman'],
+                    'sudah_diambil' => ['Dipinjam',    'green',  '#00563A', 'Sedang dipinjam:'],
+                    'menunggu_pengembalian' => ['Pengembalian', 'indigo', '#00288E', 'Mengajukan pengembalian'],
+                    'sudah_dikembalikan' => ['Dikembalikan', 'teal', '#006874', 'Telah dikembalikan:'],
+                    'dipinjam'     => ['Dipinjam',     'green',  '#00563A', 'Sedang dipinjam:'],
+                    'pengembalian' => ['Pengembalian', 'indigo', '#00288E', 'Mengajukan pengembalian'],
+                    'dikembalikan' => ['Dikembalikan', 'teal',   '#006874', 'Telah dikembalikan:'],
+                    'selesai'      => ['Selesai',      'teal',   '#006874', 'Peminjaman selesai:'],
+                    'terlambat'    => ['Terlambat',    'amber',  '#9D4300', 'Terlambat mengembalikan'],
+                    'ditolak'      => ['Penolakan',    'red',    '#BA1A1A', 'Pengajuan ditolak untuk'],
+                  ];
+                  [$lblStatus, $warna, $dot, $verba] = $map[$status] ?? [ucfirst($status ?: 'Tidak diketahui'), 'indigo', '#00288E', 'Aktivitas peminjaman'];
+                @endphp
+                <tr>
+                  <td class="c-waktu" data-label="Waktu">
+                    <span class="mono">{{ $tglBuat?->translatedFormat('d M Y') ?? '-' }}</span>
+                    <span class="mono mono--sub">{{ $tglBuat?->format('H:i') ?? '' }} WIB</span>
+                  </td>
+                  <td class="c-kategori" data-label="Status">
+                    <span class="badge badge--{{ $warna }}"><svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true"><rect width="6" height="6" rx="3" fill="{{ $dot }}"/></svg>{{ $lblStatus }}</span>
+                  </td>
+                  <td class="c-user" data-label="Peminjam">
+                    <div class="user__name">{{ $peminjam->nama ?? 'Pengguna dihapus' }}</div>
+                    <div class="user__role">{{ $peminjam?->nim ? 'Mahasiswa (NIM: ' . $peminjam->nim . ')' : 'Pengguna' }}</div>
+                  </td>
+                  <td class="c-desc" data-label="Deskripsi">
+                    <p class="desc">{{ $verba }} <span class="hl">{{ $namaAlat }}</span>@if($namaUkm) dari <strong>{{ $namaUkm }}</strong>@endif</p>
+                    <div class="meta">
+                      @if($tglPinjam)
+                        <span class="meta__item">Pinjam: {{ $tglPinjam->translatedFormat('d M Y') }}</span>
+                      @endif
+                      @if($tglKembali)
+                        <span class="meta__dot">&bull;</span>
+                        <span class="meta__item">Kembali: {{ $tglKembali->translatedFormat('d M Y') }}@if($durasi) ({{ $durasi }} hari)@endif</span>
+                      @endif
+                      @if($kategori)
+                        <span class="meta__dot">&bull;</span>
+                        <span class="meta__item">Kategori: {{ $kategori }}</span>
+                      @endif
+                    </div>
+                    @if($status === 'ditolak' && $alasan)
+                      <div class="alert-reason"><span>Alasan Penolakan: {{ $alasan }}</span></div>
+                    @endif
+                  </td>
+                  <td class="c-id" data-label="ID">
+                    <span class="tag mono">{{ $kodeId }}</span>
+                  </td>
+                  <td class="c-aksi">
+                    <button type="button" class="btn-detail js-detail"
+                      data-id="{{ $kodeId }}"
+                      data-status="{{ $lblStatus }}"
+                      data-warna="{{ $warna }}"
+                      data-peminjam="{{ $peminjam->nama ?? '-' }}"
+                      data-nim="{{ $peminjam->nim ?? '-' }}"
+                      data-alat="{{ $namaAlat }}"
+                      data-kode="{{ $alat->kode_aset ?? '-' }}"
+                      data-ukm="{{ $namaUkm ?? '-' }}"
+                      data-kategori="{{ $kategori ?? '-' }}"
+                      data-diajukan="{{ $tglBuat?->translatedFormat('d F Y, H:i') ?? '-' }}"
+                      data-pinjam="{{ $tglPinjam?->translatedFormat('d F Y, H:i') ?? '-' }}"
+                      data-kembali="{{ $tglKembali?->translatedFormat('d F Y, H:i') ?? 'Belum dikembalikan' }}"
+                      data-alasan="{{ $status === 'ditolak' ? ($alasan ?? '-') : '' }}">
+                      Detail &rsaquo;
+                    </button>
+                  </td>
+                </tr>
+              @empty
+                <tr class="row-empty">
+                  <td colspan="6">
+                    <div class="empty">
+                      <div class="empty__title">Belum ada riwayat peminjaman</div>
+                      <div class="empty__text">Tidak ada data yang cocok dengan pencarian atau filter yang dipilih.</div>
+                    </div>
+                  </td>
+                </tr>
+              @endforelse
             </tbody>
           </table>
         </div>
 
-        <!-- Paginasi -->
-        <nav class="pagination" aria-label="Paginasi">
-          <button type="button" class="page-btn page-btn--icon" disabled aria-label="Sebelumnya"><svg width="6" height="9" viewBox="0 0 6 9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.5 9L0 4.5L4.5 0L5.55 1.05L2.1 4.5L5.55 7.95L4.5 9V9" fill="#444653"/></svg></button>
-          <button type="button" class="page-btn page-btn--active" aria-current="page">1</button>
-          <button type="button" class="page-btn">2</button>
-          <button type="button" class="page-btn">3</button>
-          <span class="page-dots">...</span>
-          <button type="button" class="page-btn">208</button>
-          <button type="button" class="page-btn page-btn--icon" aria-label="Berikutnya"><svg width="6" height="9" viewBox="0 0 6 9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.45 4.5L0 1.05L1.05 0L5.55 4.5L1.05 9L0 7.95L3.45 4.5V4.5" fill="#131B2E"/></svg></button>
-        </nav>
+        <!-- Footer & paginasi -->
+        <div class="table-footer">
+          <p class="table-footer__info">Menampilkan {{ $riwayat->firstItem() ?? 0 }} - {{ $riwayat->lastItem() ?? 0 }} dari {{ number_format($riwayat->total(), 0, ',', '.') }} peminjaman</p>
+          @if($riwayat->hasPages())
+            <nav class="pagination" aria-label="Paginasi">
+              @if($riwayat->onFirstPage())
+                <button type="button" class="page-btn page-btn--icon" disabled aria-label="Sebelumnya">&lsaquo;</button>
+              @else
+                <a class="page-btn page-btn--icon" href="{{ $riwayat->previousPageUrl() }}" aria-label="Sebelumnya">&lsaquo;</a>
+              @endif
+
+              @foreach($riwayat->linkCollection()->slice(1, -1) as $link)
+                @if($link['url'] === null)
+                  <span class="page-dots">…</span>
+                @elseif($link['active'])
+                  <span class="page-btn page-btn--active" aria-current="page">{{ $link['label'] }}</span>
+                @else
+                  <a class="page-btn" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+                @endif
+              @endforeach
+
+              @if($riwayat->hasMorePages())
+                <a class="page-btn page-btn--icon" href="{{ $riwayat->nextPageUrl() }}" aria-label="Berikutnya">&rsaquo;</a>
+              @else
+                <button type="button" class="page-btn page-btn--icon" disabled aria-label="Berikutnya">&rsaquo;</button>
+              @endif
+            </nav>
+          @endif
+        </div>
       </section>
 
     </main>
   </div>
+
+  <!-- Modal detail -->
+  <dialog class="modal" id="detailModal" aria-labelledby="modalTitle">
+    <div class="modal__head">
+      <div>
+        <h2 class="modal__title" id="modalTitle">Detail Peminjaman</h2>
+        <span class="tag mono" id="mId"></span>
+      </div>
+      <button type="button" class="modal__close" id="modalClose" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal__body">
+      <div class="modal__status"><span class="badge" id="mStatus"></span></div>
+      <dl class="detail">
+        <div><dt>Peminjam</dt><dd id="mPeminjam"></dd></div>
+        <div><dt>NIM</dt><dd id="mNim"></dd></div>
+        <div><dt>Alat</dt><dd id="mAlat"></dd></div>
+        <div><dt>Kode Aset</dt><dd id="mKode"></dd></div>
+        <div><dt>UKM</dt><dd id="mUkm"></dd></div>
+        <div><dt>Kategori</dt><dd id="mKategori"></dd></div>
+        <div><dt>Diajukan</dt><dd id="mDiajukan"></dd></div>
+        <div><dt>Tanggal Pinjam</dt><dd id="mPinjam"></dd></div>
+        <div class="detail__wide"><dt>Tanggal Kembali</dt><dd id="mKembali"></dd></div>
+      </dl>
+      <div class="alert-reason" id="mAlasanWrap" hidden><span>Alasan Penolakan: <span id="mAlasan"></span></span></div>
+    </div>
+  </dialog>
 
   <script>
     (function () {
@@ -327,6 +372,29 @@
           btn.setAttribute('aria-expanded', String(open));
         });
       });
+    })();
+
+    // Modal detail peminjaman
+    (function () {
+      var modal = document.getElementById('detailModal');
+      var set = function (id, v) { document.getElementById(id).textContent = v; };
+
+      document.querySelectorAll('.js-detail').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var d = btn.dataset;
+          set('mId', d.id); set('mPeminjam', d.peminjam); set('mNim', d.nim);
+          set('mAlat', d.alat); set('mKode', d.kode); set('mUkm', d.ukm);
+          set('mKategori', d.kategori); set('mDiajukan', d.diajukan);
+          set('mPinjam', d.pinjam); set('mKembali', d.kembali);
+          var s = document.getElementById('mStatus');
+          s.textContent = d.status; s.className = 'badge badge--' + d.warna;
+          var wrap = document.getElementById('mAlasanWrap');
+          wrap.hidden = !d.alasan; set('mAlasan', d.alasan);
+          modal.showModal();
+        });
+      });
+      document.getElementById('modalClose').addEventListener('click', function () { modal.close(); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
     })();
   </script>
 </body>
