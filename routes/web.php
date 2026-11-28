@@ -11,6 +11,7 @@ use App\Http\Controllers\PengaturanAdminApkController;
 use App\Http\Controllers\DashboardAdminUkmController;
 use App\Http\Controllers\AlatController;
 use App\Http\Controllers\ProfilUkmController;
+use App\Http\Controllers\RiwayatPeminjamanController;
 
 // HALAMAN LOGIN UTAMA (URL: /) 
 Route::get('/', function () {
@@ -74,9 +75,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/kategori/{id}', [KategoriController::class, 'update'])->name('kategori.update');
     Route::patch('/kategori/{id}/status', [KategoriController::class, 'toggleStatus'])->name('kategori.status');
 
-    Route::get('riwayat_peminjaman', function () {
-        return view('admin_apk/riwayat_peminjaman');
-    })->name('riwayat_peminjaman');
+    Route::get('riwayat_peminjaman', [RiwayatPeminjamanController::class, 'index'])->name('riwayat_peminjaman');
 
     Route::get('log_sistem', function () {
         return redirect()->route('riwayat_peminjaman');
