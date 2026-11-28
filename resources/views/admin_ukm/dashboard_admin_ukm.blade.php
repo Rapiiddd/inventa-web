@@ -305,7 +305,12 @@
             </div>
             <div style="max-height:360px; overflow-y:auto;">
               @forelse ($notifikasiList ?? [] as $notif)
-                <div class="pa-notif-item" onclick="markNotifAsRead({{ $notif->id }}, this)" data-id="{{ $notif->id }}" style="padding:12px 16px; border-bottom:1px solid #F2F3FF; cursor:pointer; background: {{ $notif->dibaca ? '#FFFFFF' : '#F2F3FF' }}; transition: background 0.2s;">
+                @php
+                  $notifUrl = !empty($notif->peminjaman_id)
+                      ? route('peminjaman_aktif.detail', $notif->peminjaman_id)
+                      : '';
+                @endphp
+                <div class="pa-notif-item" onclick="markNotifAsRead({{ $notif->id }}, this, '{{ $notifUrl }}')" data-id="{{ $notif->id }}" style="padding:12px 16px; border-bottom:1px solid #F2F3FF; cursor:pointer; background: {{ $notif->dibaca ? '#FFFFFF' : '#F2F3FF' }}; transition: background 0.2s;">
                   <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">
                     <strong style="font-size:12px; color:var(--pa-text-dark);">{{ $notif->judul }}</strong>
                     @if (!$notif->dibaca)
@@ -647,9 +652,28 @@
 
             @elseif (in_array($status, ['menunggu_pengembalian', 'pengembalian']))
               <!-- STAGE 4: MENUNGGU PENGEMBALIAN -->
+              @php
+                $buktiPath = 'pengembalian/bukti_' . $item->id . '.jpg';
+                $metaPath = 'pengembalian/meta_' . $item->id . '.json';
+                $buktiUrl = \Illuminate\Support\Facades\Storage::disk('public')->exists($buktiPath)
+                    ? asset('storage/' . $buktiPath) . '?v=' . time()
+                    : '';
+                $metaData = \Illuminate\Support\Facades\Storage::disk('public')->exists($metaPath)
+                    ? json_decode(\Illuminate\Support\Facades\Storage::disk('public')->get($metaPath), true)
+                    : null;
+                $metaSummary = $metaData
+                    ? ('Kondisi: ' . strtoupper(str_replace('_', ' ', $metaData['kondisi'] ?? 'baik'))
+                        . (isset($metaData['jarak_meter']) ? ' • Jarak GPS: ' . $metaData['jarak_meter'] . ' m' : '')
+                        . (!empty($metaData['catatan']) ? ' • Catatan: ' . $metaData['catatan'] : ''))
+                    : '';
+              @endphp
               <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
 
-              <button type="button" class="pa-btn pa-btn-green" onclick="openPengembalianModal({{ $item->id }}, '{{ addslashes($namaUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $item->id) }}')">
+              <button type="button" class="pa-btn pa-btn-outline-red" onclick="openTolakPengembalianModal('{{ addslashes($namaUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.tolak_pengembalian', $item->id) }}')">
+                Tolak
+              </button>
+
+              <button type="button" class="pa-btn pa-btn-green" onclick="openPengembalianModal({{ $item->id }}, '{{ addslashes($namaUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $item->id) }}', '{{ $buktiUrl }}', '{{ addslashes($metaSummary) }}')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 Terima Pengembalian
               </button>
@@ -831,12 +855,45 @@
         @csrf
         @method('PATCH')
 
+        <div id="pengembalianBuktiWrap" style="display:none; margin-bottom:14px;">
+          <label class="pa-modal-label" style="margin-bottom:6px;">Bukti Foto & Lokasi Pengembalian Mahasiswa:</label>
+          <img id="pengembalianBuktiImg" src="" alt="Bukti Pengembalian" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; border:1px solid #E2E8F0; margin-bottom:6px;">
+          <div id="pengembalianMetaText" style="font-size:12px; color:var(--pa-text-muted); background:#F8FAFC; padding:8px 10px; border-radius:6px; border:1px solid #E2E8F0;"></div>
+        </div>
+
         <label class="pa-modal-label">Catatan Kondisi Barang Saat Kembali (Opsional):</label>
         <textarea name="catatan_admin" class="pa-modal-textarea" placeholder="Contoh: Barang dikembalikan tepat waktu, bersih, fungsi normal..."></textarea>
 
         <div class="pa-modal-actions">
           <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('pengembalianModal')">Batal</button>
           <button type="submit" class="pa-modal-btn pa-modal-confirm-green">Terima Pengembalian</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. MODAL TOLAK BUKTI PENGEMBALIAN -->
+  <div class="pa-modal-overlay" id="tolakPengembalianModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon red">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Tolak Bukti Pengembalian?</h3>
+      <p class="pa-modal-desc">
+        Tolak pengembalian <strong id="tolakPengembalianNamaAlat" style="color:var(--pa-text-dark);">[Alat]</strong> dari <strong id="tolakPengembalianNamaUser" style="color:var(--pa-text-dark);">[User]</strong> agar mahasiswa mengunggah ulang bukti yang valid.
+      </p>
+
+      <form id="formTolakPengembalianAction" method="POST">
+        @csrf
+        @method('PATCH')
+        <label class="pa-modal-label">Alasan Penolakan (Wajib):</label>
+        <textarea name="alasan" class="pa-modal-textarea" required placeholder="Contoh: Foto buram, barang belum lengkap, atau belum diserahkan ke sekretariat..."></textarea>
+
+        <div class="pa-modal-actions">
+          <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakPengembalianModal')">Batal</button>
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red">Tolak Pengembalian</button>
         </div>
       </form>
     </div>
@@ -872,11 +929,30 @@
       document.getElementById('pengambilanModal').classList.add('active');
     }
 
-    function openPengembalianModal(id, namaUser, namaAlat, actionUrl) {
+    function openPengembalianModal(id, namaUser, namaAlat, actionUrl, buktiUrl = '', metaSummary = '') {
       document.getElementById('pengembalianNamaUser').innerText = namaUser;
       document.getElementById('pengembalianNamaAlat').innerText = namaAlat;
       document.getElementById('formPengembalianAction').action = actionUrl;
+
+      const wrap = document.getElementById('pengembalianBuktiWrap');
+      const img = document.getElementById('pengembalianBuktiImg');
+      const meta = document.getElementById('pengembalianMetaText');
+      if (buktiUrl) {
+        img.src = buktiUrl;
+        meta.innerText = metaSummary || 'Bukti foto terlampir.';
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+
       document.getElementById('pengembalianModal').classList.add('active');
+    }
+
+    function openTolakPengembalianModal(namaUser, namaAlat, actionUrl) {
+      document.getElementById('tolakPengembalianNamaUser').innerText = namaUser;
+      document.getElementById('tolakPengembalianNamaAlat').innerText = namaAlat;
+      document.getElementById('formTolakPengembalianAction').action = actionUrl;
+      document.getElementById('tolakPengembalianModal').classList.add('active');
     }
 
     function closeModal(modalId) {
@@ -902,7 +978,7 @@
       }
     });
 
-    function markNotifAsRead(notifId, el) {
+    function markNotifAsRead(notifId, el, targetUrl = '') {
       fetch('{{ url("/notifikasi/mark-read") }}', {
         method: 'POST',
         headers: {
@@ -932,8 +1008,16 @@
             headerCount.innerText = data.unread_count + ' belum dibaca';
           }
         }
+        if (targetUrl) {
+          window.location.href = targetUrl;
+        }
       })
-      .catch(err => console.error('Error marking as read:', err));
+      .catch(err => {
+        console.error('Error marking as read:', err);
+        if (targetUrl) {
+          window.location.href = targetUrl;
+        }
+      });
     }
   </script>
 </body>

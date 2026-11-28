@@ -102,6 +102,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/peminjaman/{id}/tolak', [DashboardAdminUkmController::class, 'tolak'])->name('peminjaman.tolak');
     Route::patch('/peminjaman/{id}/konfirmasi-pengambilan', [DashboardAdminUkmController::class, 'konfirmasiPengambilan'])->name('peminjaman.konfirmasi_pengambilan');
     Route::patch('/peminjaman/{id}/konfirmasi-pengembalian', [DashboardAdminUkmController::class, 'konfirmasiPengembalian'])->name('peminjaman.konfirmasi_pengembalian');
+    Route::patch('/peminjaman/{id}/tolak-pengembalian', [DashboardAdminUkmController::class, 'tolakPengembalian'])->name('peminjaman.tolak_pengembalian');
 
     Route::get('/approval_page', function () {
         return redirect()->route('dashboard_admin_ukm');
@@ -109,6 +110,25 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('peminjaman_aktif', [DashboardAdminUkmController::class, 'detail'])->name('peminjaman_aktif');
     Route::get('peminjaman_aktif/{id}', [DashboardAdminUkmController::class, 'detail'])->name('peminjaman_aktif.detail');
+
+    Route::post('/notifikasi/mark-read', function (\Illuminate\Http\Request $request) {
+        $id = $request->input('id');
+        if ($id) {
+            \Illuminate\Support\Facades\DB::table('notifikasi')
+                ->where('id', $id)
+                ->where('pengguna_id', Auth::id())
+                ->update(['dibaca' => true]);
+        }
+        $unread = \Illuminate\Support\Facades\DB::table('notifikasi')
+            ->where('pengguna_id', Auth::id())
+            ->where('dibaca', false)
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => $unread,
+        ]);
+    })->name('notifikasi.mark_read');
 
     // --- MANAJEMEN INVENTARIS, QR, DETAIL & EDIT BARANG ---
     Route::get('manajemen_inventaris', [AlatController::class, 'index'])->name('manajemen_inventaris');

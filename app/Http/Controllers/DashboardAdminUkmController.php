@@ -189,6 +189,7 @@ class DashboardAdminUkmController extends Controller
         $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'sudah_dikembalikan';
+        $peminjaman->status_pengembalian = true;
         $peminjaman->tanggal_dikembalikan = now();
         if ($request->filled('catatan_admin')) {
             $peminjaman->catatan_admin = $request->catatan_admin;
@@ -208,6 +209,39 @@ class DashboardAdminUkmController extends Controller
         }
 
         return redirect()->back()->with('success', 'Pengembalian barang berhasil dikonfirmasi. Status peminjaman telah Selesai.');
+    }
+
+    /**
+     * Admin menolak bukti pengembalian barang beserta alasan
+     * Mengembalikan status ke 'sudah_diambil' agar mahasiswa dapat mengunggah ulang bukti yang valid
+     */
+    public function tolakPengembalian(Request $request, $id)
+    {
+        $request->validate([
+            'alasan' => 'required|string|max:500',
+        ], [
+            'alasan.required' => 'Alasan penolakan pengembalian wajib diisi.',
+        ]);
+
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
+
+        $peminjaman->status = 'sudah_diambil';
+        $peminjaman->catatan_admin = $request->alasan;
+        $peminjaman->save();
+
+        if ($peminjaman->pengguna_id) {
+            DB::table('notifikasi')->insert([
+                'pengguna_id'   => $peminjaman->pengguna_id,
+                'judul'         => 'Bukti pengembalian ditolak',
+                'pesan'         => 'Pengembalian barang ' . ($peminjaman->alat->nama_alat ?? 'alat') . ' ditolak oleh Admin UKM. Alasan: ' . $request->alasan,
+                'tipe'          => 'pengembalian_ditolak',
+                'peminjaman_id' => $peminjaman->id,
+                'dibaca'        => false,
+                'created_at'    => now(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Bukti pengembalian ditolak. Mahasiswa telah diberitahu untuk mengunggah ulang bukti pengembalian.');
     }
 
     /**
