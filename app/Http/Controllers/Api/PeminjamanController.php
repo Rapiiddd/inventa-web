@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class PeminjamanController extends Controller
 {
@@ -69,8 +70,32 @@ class PeminjamanController extends Controller
         return response()->json(['message' => 'Pengajuan terkirim', 'id' => $id], 201);
     }
 
+    private function hitungJarakMeter(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371000;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLon / 2) * sin($dLon / 2);
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+        return $earthRadius * $c;
+    }
+
     public function kembali(Request $request, $id)
     {
+        $d = $request->validate([
+            'foto_bukti' => 'required|image|mimes:jpeg,jpg,png|max:2048',
+            'latitude'   => 'required|numeric|between:-90,90',
+            'longitude'  => 'required|numeric|between:-180,180',
+            'kondisi'    => 'nullable|string|in:baik,rusak_ringan,rusak_berat',
+            'catatan'    => 'nullable|string|max:500',
+        ], [
+            'foto_bukti.required' => 'Foto bukti pengembalian wajib diunggah.',
+            'latitude.required'   => 'Koordinat GPS wajib dikirim.',
+            'longitude.required'  => 'Koordinat GPS wajib dikirim.',
+        ]);
+
         $row = DB::table('peminjaman')
             ->where('id', (int) $id)
             ->where('pengguna_id', $request->user()->id)
@@ -79,13 +104,52 @@ class PeminjamanController extends Controller
         if (!$row) {
             return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
         }
-        if ($row->status !== 'sudah_diambil') {
+        if (!in_array(strtolower((string) $row->status), ['sudah_diambil', 'dipinjam'], true)) {
             return response()->json(['message' => 'Alat ini belum bisa diajukan pengembaliannya'], 422);
         }
 
+        $targetLat = (float) config('inventa.pengembalian_lat', -7.0521);
+        $targetLng = (float) config('inventa.pengembalian_lng', 110.4356);
+        $maxRadius = (int) config('inventa.pengembalian_radius_meter', 200);
+
+        $jarak = $this->hitungJarakMeter(
+            (float) $d['latitude'],
+            (float) $d['longitude'],
+            $targetLat,
+            $targetLng
+        );
+
+        if ($jarak > $maxRadius) {
+            $jarakBulat = (int) round($jarak);
+            return response()->json([
+                'message' => "Lokasi Anda berada di luar area Sekretariat UKM (jarak {$jarakBulat} m, maksimal {$maxRadius} m).",
+            ], 422);
+        }
+
+        // Simpan foto bukti & metadata berdasarkan ID peminjaman tanpa mengubah struktur DB
+        $file = $request->file('foto_bukti');
+        Storage::disk('public')->put(
+            'pengembalian/bukti_' . $row->id . '.jpg',
+            file_get_contents($file->getRealPath())
+        );
+
+        $meta = [
+            'kondisi'      => $d['kondisi'] ?? 'baik',
+            'catatan'      => $d['catatan'] ?? '',
+            'latitude'     => (float) $d['latitude'],
+            'longitude'    => (float) $d['longitude'],
+            'jarak_meter'  => (int) round($jarak),
+            'submitted_at' => now()->toIso8601String(),
+        ];
+        Storage::disk('public')->put(
+            'pengembalian/meta_' . $row->id . '.json',
+            json_encode($meta, JSON_PRETTY_PRINT)
+        );
+
         DB::table('peminjaman')->where('id', $row->id)->update([
-            'status'     => 'menunggu_pengembalian',
-            'updated_at' => now(),
+            'status'        => 'menunggu_pengembalian',
+            'catatan_admin' => null,
+            'updated_at'    => now(),
         ]);
 
         $adminId = DB::table('ukm')->where('id', $row->ukm_id)->value('admin_id');
@@ -113,7 +177,7 @@ class PeminjamanController extends Controller
             ->get([
                 'peminjaman.id', 'peminjaman.status', 'peminjaman.jumlah',
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
-                'peminjaman.keperluan', 'peminjaman.created_at',
+                'peminjaman.keperluan', 'peminjaman.catatan_admin', 'peminjaman.created_at',
                 'alat.nama_alat', 'ukm.nama_ukm as ukm',
             ]);
 
