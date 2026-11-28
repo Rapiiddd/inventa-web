@@ -20,12 +20,18 @@ class PeminjamanController extends Controller
             'keperluan'       => 'required|string|max:500',
         ]);
 
+        $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
+        $alatColumns = ['alat.id', 'alat.nama_alat', 'alat.ukm_id', 'ukm.admin_id'];
+        if ($hasBiaya) {
+            $alatColumns[] = 'alat.biaya_pinjam';
+        }
+
         $alat = DB::table('alat')
             ->join('ukm', 'ukm.id', '=', 'alat.ukm_id')
             ->where('alat.id', $d['alat_id'])
             ->where('alat.aktif', true)
             ->where('ukm.aktif', true)
-            ->first(['alat.id', 'alat.nama_alat', 'alat.ukm_id', 'ukm.admin_id']);
+            ->first($alatColumns);
 
         if (!$alat) {
             return response()->json(['message' => 'Alat tidak tersedia'], 404);
@@ -88,7 +94,16 @@ class PeminjamanController extends Controller
             return $id;
         });
 
-        return response()->json(['message' => 'Pengajuan terkirim', 'id' => $id], 201);
+        $biayaSatuan = (float) ($alat->biaya_pinjam ?? 0);
+        $jumlah = (int) ($d['jumlah'] ?? 1);
+        $totalBiaya = $biayaSatuan * $jumlah;
+
+        return response()->json([
+            'message'      => 'Pengajuan terkirim',
+            'id'           => $id,
+            'biaya_pinjam' => $biayaSatuan,
+            'total_biaya'  => $totalBiaya,
+        ], 201);
     }
 
     private function hitungJarakMeter(float $lat1, float $lon1, float $lat2, float $lon2): float
@@ -190,6 +205,7 @@ class PeminjamanController extends Controller
     }
     public function index(Request $request)
     {
+        $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
         $rows = DB::table('peminjaman')
             ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
             ->leftJoin('ukm', 'ukm.id', '=', 'peminjaman.ukm_id')
@@ -200,11 +216,15 @@ class PeminjamanController extends Controller
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
                 'peminjaman.keperluan', 'peminjaman.catatan_admin',
                 'peminjaman.denda', 'peminjaman.created_at',
-                'alat.nama_alat', 'ukm.nama_ukm as ukm',
+                'alat.nama_alat',
+                $hasBiaya ? 'alat.biaya_pinjam' : DB::raw('0 as biaya_pinjam'),
+                'ukm.nama_ukm as ukm',
             ]);
 
         $today = \Carbon\Carbon::today();
         foreach ($rows as $row) {
+            $row->biaya_pinjam = (float) ($row->biaya_pinjam ?? 0);
+            $row->total_biaya = $row->biaya_pinjam * (int) ($row->jumlah ?? 1);
             $statusLower = strtolower((string) $row->status);
             $row->hari_terlambat = 0;
 

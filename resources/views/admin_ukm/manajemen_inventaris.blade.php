@@ -182,17 +182,25 @@
     }
     .pa-page-btn.active { background: #3755C3; color: #FFFFFF; font-weight: 600; box-shadow: 0px 1px 2px rgba(0,0,0,0.05); }
 
-    /* MODAL LOGOUT & QR */
-    .pa-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(19, 27, 46, 0.5); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 100; opacity: 0; transition: opacity 0.2s ease; }
+    /* MODAL LOGOUT, QR & HAPUS */
+    .pa-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(19, 27, 46, 0.52); backdrop-filter: blur(4px); display: none; place-items: center; padding: 16px; z-index: 100; opacity: 0; transition: opacity 0.2s ease; }
     .pa-modal-overlay.active { display: grid; opacity: 1; }
-    .pa-modal-box { background: #FFFFFF; border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.15); text-align: center; }
-    .pa-modal-icon { width: 52px; height: 52px; border-radius: 50%; background: #FFDAD6; color: #BA1A1A; display: grid; place-items: center; margin: 0 auto 16px auto; }
+    .pa-modal-box { background: #FFFFFF; border-radius: 14px; padding: 26px 24px 24px; width: 100%; max-width: 420px; box-shadow: 0px 20px 40px rgba(19, 27, 46, 0.18); text-align: center; animation: paModalPop 0.18s ease-out; }
+    @keyframes paModalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pa-modal-icon { width: 56px; height: 56px; border-radius: 50%; background: #FFDAD6; color: #BA1A1A; display: grid; place-items: center; margin: 0 auto 16px auto; box-shadow: 0 0 0 6px #FFF1F0; }
     .pa-modal-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; color: var(--pa-text-dark); margin-bottom: 8px; }
     .pa-modal-desc { font-size: 13px; color: var(--pa-text-muted); line-height: 20px; margin-bottom: 20px; }
+    .pa-modal-item-chip { display: inline-flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--pa-text-dark); max-width: 100%; }
+    .pa-modal-item-code { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #00288E; background: #E2E7FF; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; }
     .pa-modal-actions { display: flex; gap: 12px; }
-    .pa-modal-btn { flex: 1; height: 40px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    .pa-modal-btn { flex: 1; height: 42px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: 0.15s ease; }
     .pa-modal-cancel { background: var(--pa-blue-box); color: var(--pa-text-dark); }
+    .pa-modal-cancel:hover { background: #E2E7FF; }
     .pa-modal-confirm-red { background: var(--pa-red-btn); color: #FFFFFF; }
+    .pa-modal-confirm-red:hover { background: #991313; }
   </style>
 </head>
 <body>
@@ -290,13 +298,7 @@
         </svg>
         <input type="text" placeholder="Cari nomor permohonan, aset...">
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
-          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
-        </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
-      </div>
+      @include('admin_ukm.partials.header_right')
     </header>
 
     <!-- CONTENT BODY -->
@@ -413,7 +415,7 @@
                 <th style="width: 40px; text-align: center;"></th>
                 <th style="width: 140px;">Kode & QR</th>
                 <th>Foto & Nama Alat</th>
-                <th style="width: 120px;">Kategori</th>
+                <th style="width: 170px;">Kategori</th>
                 <th style="width: 160px;">Status Ketersediaan</th>
                 <th style="width: 120px; text-align: right;">Aksi</th>
               </tr>
@@ -456,10 +458,13 @@
                       <div>
                         <div style="font-family:'Plus Jakarta Sans'; font-weight:600; color:var(--pa-text-dark); font-size:15px;">{{ $namaAlat }}</div>
                         <div style="font-size:13px; color:var(--pa-text-muted);">{{ $alat->deskripsi_singkat ?? $alat->merk ?? '-' }}</div>
+                        <div style="margin-top:4px; font-size:12px; font-weight:600; color:{{ ($alat->biaya_pinjam ?? 0) > 0 ? '#005A3C' : '#64748B' }};">
+                          {{ ($alat->biaya_pinjam ?? 0) > 0 ? 'Sewa: Rp ' . number_format($alat->biaya_pinjam, 0, ',', '.') : 'Gratis' }}
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td><span style="background:#E2E7FF; color:#00288E; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:500;">{{ $alat->kategori->nama ?? 'Umum' }}</span></td>
+                  <td><span style="display:inline-flex; align-items:center; white-space:nowrap; background:#E2E7FF; color:#00288E; padding:5px 11px; border-radius:9999px; font-size:12px; font-weight:600;">{{ $alat->kategori->nama ?? 'Umum' }}</span></td>
                   <td>
                     @php
                       $status = strtolower($alat->status ?? 'tersedia');
@@ -486,11 +491,12 @@
                       <a href="{{ route('alat.edit', $alat->id) }}" class="pa-btn-icon-sq" title="Edit">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </a>
-                      <form action="{{ route('alat.destroy', $alat->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus alat ini?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="pa-btn-icon-sq" title="Hapus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-                      </form>
+                      <button type="button"
+                              class="pa-btn-icon-sq"
+                              title="Hapus"
+                              onclick="openDeleteModal('{{ route('alat.destroy', $alat->id) }}', '{{ addslashes($namaAlat) }}', '{{ $kodeAset }}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#BA1A1A" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -566,6 +572,34 @@
     </div>
   </div>
 
+  <!-- MODAL POPUP HAPUS ALAT -->
+  <div class="pa-modal-overlay" id="deleteModal" onclick="if(event.target === this) closeDeleteModal()">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Hapus Alat Inventaris?</h3>
+      <div class="pa-modal-item-chip">
+        <span class="pa-modal-item-code" id="deleteModalKode">AST-0000</span>
+        <span id="deleteModalNama" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Nama Alat</span>
+      </div>
+      <p class="pa-modal-desc">Alat yang dihapus akan hilang dari daftar inventaris dan tindakan ini tidak dapat dibatalkan.</p>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeDeleteModal()">Batal</button>
+        <form id="deleteModalForm" action="" method="POST" style="flex:1;">
+          @csrf
+          @method('DELETE')
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red" style="width:100%;">Ya, Hapus Alat</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     function openLogoutModal() {
       document.getElementById('logoutModal').classList.add('active');
@@ -573,6 +607,24 @@
     function closeLogoutModal() {
       document.getElementById('logoutModal').classList.remove('active');
     }
+
+    function openDeleteModal(actionUrl, nama, kode) {
+      document.getElementById('deleteModalForm').action = actionUrl;
+      document.getElementById('deleteModalNama').textContent = nama;
+      document.getElementById('deleteModalKode').textContent = kode;
+      document.getElementById('deleteModal').classList.add('active');
+    }
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeDeleteModal();
+        closeQrModal();
+        closeLogoutModal();
+      }
+    });
 
     function openQrModal(kode, nama, kategori, printUrl, svgElementId) {
       document.getElementById('modalQrKode').textContent = kode;

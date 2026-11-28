@@ -153,13 +153,7 @@
         </svg>
         <input type="text" placeholder="Cari nomor permohonan, aset...">
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
-          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
-        </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
-      </div>
+      @include('admin_ukm.partials.header_right')
     </header>
 
     <div class="pa-content">

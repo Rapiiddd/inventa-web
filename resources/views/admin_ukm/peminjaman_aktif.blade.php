@@ -242,13 +242,7 @@
         </svg>
         <input type="text" placeholder="Cari nomor permohonan, aset...">
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
-          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
-        </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
-      </div>
+      @include('admin_ukm.partials.header_right')
     </header>
 
     <div class="pa-content">
@@ -331,23 +325,91 @@
             </div>
 
             <!-- DOKUMEN VERIFIKASI KAMPUS -->
+            @php
+              $ktmRaw = $peminjaman->user->foto_ktm ?? null;
+              $ktmUrl = null;
+              if (!empty($ktmRaw)) {
+                  if (str_starts_with($ktmRaw, 'http://') || str_starts_with($ktmRaw, 'https://')) {
+                      $ktmUrl = $ktmRaw;
+                  } elseif (file_exists(public_path('images/foto_ktm/' . $ktmRaw))) {
+                      $ktmUrl = asset('images/foto_ktm/' . $ktmRaw);
+                  } elseif (file_exists(public_path($ktmRaw))) {
+                      $ktmUrl = asset($ktmRaw);
+                  } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($ktmRaw)) {
+                      $ktmUrl = asset('storage/' . $ktmRaw);
+                  }
+              }
+
+              $lampiranRaw = $peminjaman->surat_izin ?? $peminjaman->lampiran ?? $peminjaman->dokumen ?? null;
+              $lampiranUrl = null;
+              $lampiranName = null;
+              $lampiranType = 'pdf';
+              if (!empty($lampiranRaw)) {
+                  if (str_starts_with($lampiranRaw, 'http://') || str_starts_with($lampiranRaw, 'https://')) {
+                      $lampiranUrl = $lampiranRaw;
+                  } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($lampiranRaw)) {
+                      $lampiranUrl = asset('storage/' . $lampiranRaw);
+                  } elseif (file_exists(public_path($lampiranRaw))) {
+                      $lampiranUrl = asset($lampiranRaw);
+                  }
+                  if ($lampiranUrl) {
+                      $lampiranName = basename($lampiranRaw);
+                      $ext = strtolower(pathinfo($lampiranName, PATHINFO_EXTENSION));
+                      $lampiranType = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']) ? 'image' : 'pdf';
+                  }
+              }
+            @endphp
             <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin:16px 0 8px 0;">DOKUMEN VERIFIKASI KAMPUS</div>
             <div class="pa-doc-grid">
-              <div class="pa-doc-item">
-                <div class="pa-doc-thumb" style="display:grid; place-items:center; background:#E2E7FF; color:var(--pa-primary); font-size:11px; font-weight:700;">KTM</div>
-                <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
-                  <span style="font-size:11px; color:var(--pa-text-muted);">Terverifikasi Sistem</span>
+              @if ($ktmUrl)
+                <button type="button"
+                        class="pa-doc-item"
+                        onclick="openDocPreviewModal('KTM Digital — {{ addslashes($peminjaman->user->nama ?? 'Peminjam') }}', '{{ $ktmUrl }}', 'image')"
+                        style="text-align:left; cursor:pointer; width:100%; font-family:inherit; transition:0.15s;"
+                        onmouseover="this.style.borderColor='#00288E'"
+                        onmouseout="this.style.borderColor='var(--pa-border)'">
+                  <div class="pa-doc-thumb" style="overflow:hidden; background:#E2E7FF;">
+                    <img src="{{ $ktmUrl }}" alt="KTM Digital" style="width:100%; height:100%; object-fit:cover;">
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
+                    <span style="font-size:11px; color:var(--pa-primary); font-weight:600;">Klik untuk preview ›</span>
+                  </div>
+                </button>
+              @else
+                <div class="pa-doc-item" style="opacity:0.7;">
+                  <div class="pa-doc-thumb" style="display:grid; place-items:center; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:700;">KTM</div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
+                    <span style="font-size:11px; color:var(--pa-text-muted);">Belum diunggah</span>
+                  </div>
                 </div>
-              </div>
+              @endif
 
-              <div class="pa-doc-item">
-                <div class="pa-doc-thumb" style="background:#FFDAD6; display:grid; place-items:center; color:#BA1A1A; font-weight:700; font-size:11px;">PDF</div>
-                <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Surat_Izin.pdf</div>
-                  <div style="font-size:11px; color:var(--pa-text-muted);">Lampiran Keperluan</div>
+              @if ($lampiranUrl)
+                <button type="button"
+                        class="pa-doc-item"
+                        onclick="openDocPreviewModal('{{ addslashes($lampiranName) }}', '{{ $lampiranUrl }}', '{{ $lampiranType }}')"
+                        style="text-align:left; cursor:pointer; width:100%; font-family:inherit; transition:0.15s;"
+                        onmouseover="this.style.borderColor='#00288E'"
+                        onmouseout="this.style.borderColor='var(--pa-border)'">
+                  <div class="pa-doc-thumb" style="background:{{ $lampiranType === 'pdf' ? '#FFDAD6' : '#E2E7FF' }}; display:grid; place-items:center; color:{{ $lampiranType === 'pdf' ? '#BA1A1A' : '#00288E' }}; font-weight:700; font-size:11px;">
+                    {{ strtoupper($lampiranType === 'pdf' ? 'PDF' : 'IMG') }}
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $lampiranName }}</div>
+                    <div style="font-size:11px; color:var(--pa-primary); font-weight:600;">Klik untuk preview ›</div>
+                  </div>
+                </button>
+              @else
+                <div class="pa-doc-item" style="opacity:0.7;">
+                  <div class="pa-doc-thumb" style="background:#F1F5F9; display:grid; place-items:center; color:#64748B; font-weight:700; font-size:11px;">FILE</div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Tidak Ada Lampiran</div>
+                    <div style="font-size:11px; color:var(--pa-text-muted);">Tidak melampirkan surat</div>
+                  </div>
                 </div>
-              </div>
+              @endif
             </div>
           </div>
 
@@ -791,6 +853,26 @@
     </div>
   </div>
 
+  <!-- 7. MODAL PREVIEW DOKUMEN (KTM / SURAT LAMPIRAN) -->
+  <div class="pa-modal-overlay" id="docPreviewModal" onclick="if(event.target === this) closeModal('docPreviewModal')">
+    <div class="pa-modal-box" style="max-width: 680px; text-align: left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px;">
+        <h3 class="pa-modal-title" id="docPreviewTitle" style="margin:0; font-size:16px;">Preview Dokumen</h3>
+        <button type="button" onclick="closeModal('docPreviewModal')" style="background:transparent; border:none; font-size:22px; color:#444653; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; margin-bottom:16px; display:grid; place-items:center; min-height:260px; max-height:70vh; overflow:auto;">
+        <img id="docPreviewImg" src="" alt="Preview Dokumen" style="display:none; max-width:100%; max-height:64vh; border-radius:6px; object-fit:contain;">
+        <iframe id="docPreviewPdf" src="" style="display:none; width:100%; height:62vh; border:none; border-radius:6px;"></iframe>
+      </div>
+
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('docPreviewModal')">Tutup</button>
+        <a id="docPreviewOpenTab" href="#" target="_blank" class="pa-modal-btn" style="background:var(--pa-primary); color:#FFFFFF;">Buka di Tab Baru</a>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT CONTROL -->
   <script>
     function openLogoutModal() {
@@ -848,7 +930,38 @@
 
     function closeModal(modalId) {
       document.getElementById(modalId).classList.remove('active');
+      if (modalId === 'docPreviewModal') {
+        document.getElementById('docPreviewImg').src = '';
+        document.getElementById('docPreviewPdf').src = '';
+      }
     }
+
+    function openDocPreviewModal(title, url, type) {
+      const img = document.getElementById('docPreviewImg');
+      const pdf = document.getElementById('docPreviewPdf');
+      document.getElementById('docPreviewTitle').innerText = title;
+      document.getElementById('docPreviewOpenTab').href = url;
+
+      if (type === 'pdf') {
+        img.style.display = 'none';
+        img.src = '';
+        pdf.src = url;
+        pdf.style.display = 'block';
+      } else {
+        pdf.style.display = 'none';
+        pdf.src = '';
+        img.src = url;
+        img.style.display = 'block';
+      }
+
+      document.getElementById('docPreviewModal').classList.add('active');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeModal('docPreviewModal');
+      }
+    });
   </script>
 </body>
 </html>

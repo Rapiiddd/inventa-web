@@ -7,6 +7,7 @@ use App\Models\Kategori;
 use App\Models\Ukm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class AlatController extends Controller
@@ -81,20 +82,26 @@ class AlatController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_barang' => 'required|string|max:255',
-            'kategori_id' => 'required|exists:kategori,id',
-            'deskripsi'   => 'nullable|string',
+            'nama_barang'  => 'required|string|max:255',
+            'kategori_id'  => 'required|exists:kategori,id',
+            'deskripsi'    => 'nullable|string',
+            'biaya_pinjam' => 'nullable|numeric|min:0',
         ]);
 
         $ukm = $this->currentUkm();
 
-        Alat::create([
-            'ukm_id'      => $ukm?->id ?? auth()->user()->ukm->id ?? 1,
-            'nama_alat'   => $request->nama_barang,
-            'deskripsi'   => $request->deskripsi,
-            'kategori_id' => $request->kategori_id,
-            'aktif'       => true,
-        ]);
+        $createData = [
+            'ukm_id'       => $ukm?->id ?? auth()->user()->ukm->id ?? 1,
+            'nama_alat'    => $request->nama_barang,
+            'deskripsi'    => $request->deskripsi,
+            'kategori_id'  => $request->kategori_id,
+            'aktif'        => true,
+        ];
+        if (Schema::hasColumn('alat', 'biaya_pinjam')) {
+            $createData['biaya_pinjam'] = $request->filled('biaya_pinjam') ? (float) $request->biaya_pinjam : 0;
+        }
+
+        Alat::create($createData);
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil ditambahkan!');
     }
@@ -120,16 +127,26 @@ class AlatController extends Controller
         $alat = $this->findOwnedAlatOrFail($id);
 
         $request->validate([
-            'nama_barang' => 'required|string|max:255',
-            'kategori_id' => 'required|exists:kategori,id',
-            'deskripsi'   => 'nullable|string',
+            'nama_barang'  => 'required|string|max:255',
+            'kategori_id'  => 'required|exists:kategori,id',
+            'deskripsi'    => 'nullable|string',
+            'biaya_pinjam' => 'nullable|numeric|min:0',
+            'aktif'        => 'nullable|boolean',
         ]);
 
-        $alat->update([
-            'nama_alat'   => $request->nama_barang,
-            'kategori_id' => $request->kategori_id,
-            'deskripsi'   => $request->deskripsi,
-        ]);
+        $data = [
+            'nama_alat'    => $request->nama_barang,
+            'kategori_id'  => $request->kategori_id,
+            'deskripsi'    => $request->deskripsi,
+        ];
+        if (Schema::hasColumn('alat', 'biaya_pinjam')) {
+            $data['biaya_pinjam'] = $request->filled('biaya_pinjam') ? (float) $request->biaya_pinjam : 0;
+        }
+        if ($request->has('aktif')) {
+            $data['aktif'] = (bool) $request->aktif;
+        }
+
+        $alat->update($data);
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Data barang inventaris berhasil diperbarui!');
     }
