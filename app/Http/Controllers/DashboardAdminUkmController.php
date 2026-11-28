@@ -108,13 +108,22 @@ class DashboardAdminUkmController extends Controller
         return view('admin_ukm.dashboard_admin_ukm', compact('peminjamans', 'stats', 'kategoris', 'ukm', 'currentFilter'));
     }
 
+    private function findOwnedPeminjamanOrFail($id): Peminjaman
+    {
+        $ukm = Ukm::where('admin_id', Auth::id())->first();
+
+        return Peminjaman::with(['alat', 'ukm', 'user'])
+            ->when($ukm, fn ($q) => $q->where('ukm_id', $ukm->id))
+            ->findOrFail($id);
+    }
+
     /**
      * Admin menyetujui pengajuan peminjaman
      * Mengubah status menjadi 'menunggu_pengambilan' dan mencatat tanggal_disetujui
      */
     public function setuju(Request $request, $id)
     {
-        $peminjaman = Peminjaman::with(['alat', 'ukm', 'user'])->findOrFail($id);
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'menunggu_pengambilan';
         $peminjaman->tanggal_disetujui = now();
@@ -147,7 +156,7 @@ class DashboardAdminUkmController extends Controller
             'catatan_admin'   => 'nullable|string|max:500',
         ]);
 
-        $peminjaman = Peminjaman::with(['alat', 'ukm', 'user'])->findOrFail($id);
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'sudah_diambil';
         $peminjaman->tanggal_diambil = $request->filled('tanggal_diambil') ? $request->tanggal_diambil : now();
@@ -177,7 +186,7 @@ class DashboardAdminUkmController extends Controller
      */
     public function konfirmasiPengembalian(Request $request, $id)
     {
-        $peminjaman = Peminjaman::with(['alat', 'ukm', 'user'])->findOrFail($id);
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'sudah_dikembalikan';
         $peminjaman->tanggal_dikembalikan = now();
@@ -206,7 +215,7 @@ class DashboardAdminUkmController extends Controller
      */
     public function tolak(Request $request, $id)
     {
-        $peminjaman = Peminjaman::with(['alat', 'ukm', 'user'])->findOrFail($id);
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
         $peminjaman->status = 'ditolak';
         if ($request->filled('alasan')) {
@@ -247,7 +256,9 @@ class DashboardAdminUkmController extends Controller
         $query = Peminjaman::with(['user', 'alat.kategori', 'ukm']);
 
         if ($targetId) {
-            $peminjaman = $query->find($targetId);
+            $peminjaman = $query
+                ->when($ukm, fn ($q) => $q->where('ukm_id', $ukm->id))
+                ->find($targetId);
         } else {
             if ($ukm) {
                 $peminjaman = $query->where('ukm_id', $ukm->id)->latest('id')->first();

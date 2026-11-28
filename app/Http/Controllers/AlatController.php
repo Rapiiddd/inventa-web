@@ -4,15 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Models\Alat;
 use App\Models\Kategori;
+use App\Models\Ukm;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class AlatController extends Controller
 {
+    private function currentUkm(): ?Ukm
+    {
+        return Ukm::where('admin_id', Auth::id())->first();
+    }
+
+    private function findOwnedAlatOrFail($id, array $with = []): Alat
+    {
+        $ukm = $this->currentUkm();
+
+        return Alat::with($with)
+            ->when($ukm, fn ($q) => $q->where('ukm_id', $ukm->id))
+            ->findOrFail($id);
+    }
+
     // 1. Menampilkan Halaman Manajemen Inventaris (READ + Filter + Statistik)
     public function index(Request $request)
     {
+        $ukm = $this->currentUkm();
         $query = Alat::with('kategori');
+
+        if ($ukm) {
+            $query->where('ukm_id', $ukm->id);
+        }
 
         // Fitur Pencarian berdasarkan nama alat atau deskripsi
         if ($request->has('search') && $request->search != '') {
@@ -33,11 +54,16 @@ class AlatController extends Controller
         // Mengambil kategori yang aktif saja untuk dropdown filter
         $kategoris = Kategori::where('aktif', true)->get();
 
-        // Menghitung Statistik
+        // Menghitung Statistik khusus UKM yang login
+        $statsQuery = Alat::query();
+        if ($ukm) {
+            $statsQuery->where('ukm_id', $ukm->id);
+        }
+
         $stats = (object) [
-            'total_aset'     => Alat::count(),
-            'tersedia'       => Alat::where('aktif', true)->count(), 
-            'tidak_tersedia' => Alat::where('aktif', false)->count(),
+            'total_aset'     => (clone $statsQuery)->count(),
+            'tersedia'       => (clone $statsQuery)->where('aktif', true)->count(),
+            'tidak_tersedia' => (clone $statsQuery)->where('aktif', false)->count(),
             'perbaikan'      => 0,
         ];
 
@@ -60,8 +86,10 @@ class AlatController extends Controller
             'deskripsi'   => 'nullable|string',
         ]);
 
+        $ukm = $this->currentUkm();
+
         Alat::create([
-            'ukm_id'      => auth()->user()->ukm->id ?? 1, // Fallback ke ukm_id 1 jika relasi belum diset
+            'ukm_id'      => $ukm?->id ?? auth()->user()->ukm->id ?? 1,
             'nama_alat'   => $request->nama_barang,
             'deskripsi'   => $request->deskripsi,
             'kategori_id' => $request->kategori_id,
@@ -74,14 +102,14 @@ class AlatController extends Controller
     // 4. Menampilkan Halaman Detail Barang (SHOW)
     public function show($id)
     {
-        $alat = Alat::with(['ukm', 'kategori'])->findOrFail($id);
+        $alat = $this->findOwnedAlatOrFail($id, ['ukm', 'kategori']);
         return view('admin_ukm.detail_barang', compact('alat'));
     }
 
     // 5. Menampilkan Form Edit Barang (EDIT)
     public function edit($id)
     {
-        $alat = Alat::findOrFail($id);
+        $alat = $this->findOwnedAlatOrFail($id);
         $kategoris = Kategori::where('aktif', true)->get();
         return view('admin_ukm.edit_barang', compact('alat', 'kategoris'));
     }
@@ -89,7 +117,7 @@ class AlatController extends Controller
     // 6. Menyimpan Perubahan Edit Barang (UPDATE)
     public function update(Request $request, $id)
     {
-        $alat = Alat::findOrFail($id);
+        $alat = $this->findOwnedAlatOrFail($id);
 
         $request->validate([
             'nama_barang' => 'required|string|max:255',
@@ -109,7 +137,7 @@ class AlatController extends Controller
     // 7. Menghapus Data Barang (DELETE)
     public function destroy($id)
     {
-        $alat = Alat::findOrFail($id);
+        $alat = $this->findOwnedAlatOrFail($id);
         $alat->delete();
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil dihapus!');
@@ -118,7 +146,7 @@ class AlatController extends Controller
     // 8. Cetak QR Code Satuan
     public function cetakQr($id)
     {
-        $alat = Alat::with(['ukm', 'kategori'])->findOrFail($id);
+        $alat = $this->findOwnedAlatOrFail($id, ['ukm', 'kategori']);
         $daftarAlat = collect([$alat]);
 
         return view('admin_ukm.cetak_qr', compact('daftarAlat'));
@@ -127,7 +155,11 @@ class AlatController extends Controller
     // 9. Cetak QR Code Semua Alat (Massal)
     public function cetakSemuaQr()
     {
-        $daftarAlat = Alat::with(['ukm', 'kategori'])->where('aktif', true)->get();
+        $ukm = $this->currentUkm();
+        $daftarAlat = Alat::with(['ukm', 'kategori'])
+            ->when($ukm, fn ($q) => $q->where('ukm_id', $ukm->id))
+            ->where('aktif', true)
+            ->get();
 
         return view('admin_ukm.cetak_qr', compact('daftarAlat'));
     }
