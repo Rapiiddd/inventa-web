@@ -368,8 +368,8 @@
           </div>
         </div>
 
-        <!-- 2. Menunggu Pengambilan (FITUR BARU) -->
-        <div class="pa-stat-card" style="border-left: 3px solid #00288E;">
+        <!-- 2. Menunggu Pengambilan -->
+        <div class="pa-stat-card">
           <div class="pa-stat-info">
             <span class="pa-stat-label">Menunggu Pengambilan</span>
             <div class="pa-stat-value" style="color:var(--pa-primary);">
@@ -449,9 +449,8 @@
           Menunggu Approval <span class="pa-tab-badge">{{ $stats->approval_peminjaman ?? 0 }}</span>
         </a>
 
-        <!-- TAB BARU: PENGAMBILAN BARANG -->
-        <a href="{{ route('dashboard_admin_ukm', ['filter' => 'pengambilan']) }}" class="pa-tab-btn tab-highlight {{ request('filter') == 'pengambilan' ? 'active' : '' }}" style="{{ request('filter') == 'pengambilan' ? '' : 'font-weight:700; color:#00288E; border-color:#00288E;' }}">
-          📦 Pengambilan Barang <span class="pa-tab-badge" style="{{ request('filter') == 'pengambilan' ? '' : 'background:#00288E; color:#FFF;' }}">{{ $stats->menunggu_pengambilan ?? 0 }}</span>
+        <a href="{{ route('dashboard_admin_ukm', ['filter' => 'pengambilan']) }}" class="pa-tab-btn {{ request('filter') == 'pengambilan' ? 'active' : '' }}">
+          Pengambilan Barang <span class="pa-tab-badge">{{ $stats->menunggu_pengambilan ?? 0 }}</span>
         </a>
 
         <a href="{{ route('dashboard_admin_ukm', ['filter' => 'dipinjam']) }}" class="pa-tab-btn {{ in_array(request('filter'), ['dipinjam', 'sedang_dipinjam']) ? 'active' : '' }}">
