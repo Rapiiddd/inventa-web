@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class PeminjamanController extends Controller
 {
@@ -18,12 +20,18 @@ class PeminjamanController extends Controller
             'keperluan'       => 'required|string|max:500',
         ]);
 
+        $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
+        $alatColumns = ['alat.id', 'alat.nama_alat', 'alat.ukm_id', 'ukm.admin_id'];
+        if ($hasBiaya) {
+            $alatColumns[] = 'alat.biaya_pinjam';
+        }
+
         $alat = DB::table('alat')
             ->join('ukm', 'ukm.id', '=', 'alat.ukm_id')
             ->where('alat.id', $d['alat_id'])
             ->where('alat.aktif', true)
             ->where('ukm.aktif', true)
-            ->first(['alat.id', 'alat.nama_alat', 'alat.ukm_id', 'ukm.admin_id']);
+            ->first($alatColumns);
 
         if (!$alat) {
             return response()->json(['message' => 'Alat tidak tersedia'], 404);
@@ -31,8 +39,29 @@ class PeminjamanController extends Controller
 
         $user = $request->user();
 
+        // Blokir pengajuan baru jika mahasiswa masih punya peminjaman yang terlambat
+        $today = now()->toDateString();
+        $overdue = DB::table('peminjaman')
+            ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
+            ->where('peminjaman.pengguna_id', $user->id)
+            ->where(function ($q) use ($today) {
+                $q->whereIn('peminjaman.status', ['terlambat', 'belum_kembali', 'late', 'overdue'])
+                  ->orWhere(function ($q2) use ($today) {
+                      $q2->whereIn('peminjaman.status', ['sudah_diambil', 'dipinjam'])
+                         ->whereDate('peminjaman.tanggal_kembali', '<', $today);
+                  });
+            })
+            ->first(['peminjaman.id', 'alat.nama_alat']);
+
+        if ($overdue) {
+            $namaOverdue = $overdue->nama_alat ?? 'alat sebelumnya';
+            return response()->json([
+                'message' => "Pengajuan diblokir: Anda masih memiliki peminjaman yang terlambat ({$namaOverdue}). Kembalikan terlebih dahulu sebelum meminjam alat lain.",
+            ], 422);
+        }
+
         $id = DB::transaction(function () use ($d, $alat, $user) {
-            $id = DB::table('peminjaman')->insertGetId([
+            $payload = [
                 'ukm_id'          => $alat->ukm_id,
                 'status'          => 'menunggu',
                 'pengguna_id'     => $user->id,
@@ -43,7 +72,13 @@ class PeminjamanController extends Controller
                 'keperluan'       => $d['keperluan'],
                 'created_at'      => now(),
                 'updated_at'      => now(),
-            ]);
+            ];
+
+            if (Schema::hasColumn('peminjaman', 'peminjam_id')) {
+                $payload['peminjam_id'] = $user->id;
+            }
+
+            $id = DB::table('peminjaman')->insertGetId($payload);
 
             if ($alat->admin_id && DB::table('pengguna')->where('id', $alat->admin_id)->exists()) {
                 DB::table('notifikasi')->insert([
@@ -59,11 +94,44 @@ class PeminjamanController extends Controller
             return $id;
         });
 
-        return response()->json(['message' => 'Pengajuan terkirim', 'id' => $id], 201);
+        $biayaSatuan = (float) ($alat->biaya_pinjam ?? 0);
+        $jumlah = (int) ($d['jumlah'] ?? 1);
+        $totalBiaya = $biayaSatuan * $jumlah;
+
+        return response()->json([
+            'message'      => 'Pengajuan terkirim',
+            'id'           => $id,
+            'biaya_pinjam' => $biayaSatuan,
+            'total_biaya'  => $totalBiaya,
+        ], 201);
+    }
+
+    private function hitungJarakMeter(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371000;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLon / 2) * sin($dLon / 2);
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+        return $earthRadius * $c;
     }
 
     public function kembali(Request $request, $id)
     {
+        $d = $request->validate([
+            'foto_bukti' => 'required|image|mimes:jpeg,jpg,png|max:2048',
+            'latitude'   => 'required|numeric|between:-90,90',
+            'longitude'  => 'required|numeric|between:-180,180',
+            'kondisi'    => 'nullable|string|in:baik,rusak_ringan,rusak_berat',
+            'catatan'    => 'nullable|string|max:500',
+        ], [
+            'foto_bukti.required' => 'Foto bukti pengembalian wajib diunggah.',
+            'latitude.required'   => 'Koordinat GPS wajib dikirim.',
+            'longitude.required'  => 'Koordinat GPS wajib dikirim.',
+        ]);
+
         $row = DB::table('peminjaman')
             ->where('id', (int) $id)
             ->where('pengguna_id', $request->user()->id)
@@ -72,13 +140,52 @@ class PeminjamanController extends Controller
         if (!$row) {
             return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
         }
-        if ($row->status !== 'sudah_diambil') {
+        if (!in_array(strtolower((string) $row->status), ['sudah_diambil', 'dipinjam', 'terlambat', 'belum_kembali'], true)) {
             return response()->json(['message' => 'Alat ini belum bisa diajukan pengembaliannya'], 422);
         }
 
+        $targetLat = (float) config('inventa.pengembalian_lat', -7.0521);
+        $targetLng = (float) config('inventa.pengembalian_lng', 110.4356);
+        $maxRadius = (int) config('inventa.pengembalian_radius_meter', 200);
+
+        $jarak = $this->hitungJarakMeter(
+            (float) $d['latitude'],
+            (float) $d['longitude'],
+            $targetLat,
+            $targetLng
+        );
+
+        if ($jarak > $maxRadius) {
+            $jarakBulat = (int) round($jarak);
+            return response()->json([
+                'message' => "Lokasi Anda berada di luar area Sekretariat UKM (jarak {$jarakBulat} m, maksimal {$maxRadius} m).",
+            ], 422);
+        }
+
+        // Simpan foto bukti & metadata berdasarkan ID peminjaman tanpa mengubah struktur DB
+        $file = $request->file('foto_bukti');
+        Storage::disk('public')->put(
+            'pengembalian/bukti_' . $row->id . '.jpg',
+            file_get_contents($file->getRealPath())
+        );
+
+        $meta = [
+            'kondisi'      => $d['kondisi'] ?? 'baik',
+            'catatan'      => $d['catatan'] ?? '',
+            'latitude'     => (float) $d['latitude'],
+            'longitude'    => (float) $d['longitude'],
+            'jarak_meter'  => (int) round($jarak),
+            'submitted_at' => now()->toIso8601String(),
+        ];
+        Storage::disk('public')->put(
+            'pengembalian/meta_' . $row->id . '.json',
+            json_encode($meta, JSON_PRETTY_PRINT)
+        );
+
         DB::table('peminjaman')->where('id', $row->id)->update([
-            'status'     => 'menunggu_pengembalian',
-            'updated_at' => now(),
+            'status'        => 'menunggu_pengembalian',
+            'catatan_admin' => null,
+            'updated_at'    => now(),
         ]);
 
         $adminId = DB::table('ukm')->where('id', $row->ukm_id)->value('admin_id');
@@ -98,6 +205,7 @@ class PeminjamanController extends Controller
     }
     public function index(Request $request)
     {
+        $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
         $rows = DB::table('peminjaman')
             ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
             ->leftJoin('ukm', 'ukm.id', '=', 'peminjaman.ukm_id')
@@ -106,10 +214,57 @@ class PeminjamanController extends Controller
             ->get([
                 'peminjaman.id', 'peminjaman.status', 'peminjaman.jumlah',
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
-                'peminjaman.keperluan', 'peminjaman.created_at',
-                'alat.nama_alat', 'ukm.nama_ukm as ukm',
+                'peminjaman.keperluan', 'peminjaman.catatan_admin',
+                'peminjaman.denda', 'peminjaman.created_at',
+                'alat.nama_alat',
+                $hasBiaya ? 'alat.biaya_pinjam' : DB::raw('0 as biaya_pinjam'),
+                'ukm.nama_ukm as ukm',
             ]);
 
+        $today = \Carbon\Carbon::today();
+        foreach ($rows as $row) {
+            $row->biaya_pinjam = (float) ($row->biaya_pinjam ?? 0);
+            $row->total_biaya = $row->biaya_pinjam * (int) ($row->jumlah ?? 1);
+            $statusLower = strtolower((string) $row->status);
+            $row->hari_terlambat = 0;
+
+            if ($row->tanggal_kembali) {
+                $batas = \Carbon\Carbon::parse($row->tanggal_kembali)->startOfDay();
+                if ($today->gt($batas) && in_array($statusLower, ['sudah_diambil', 'dipinjam', 'terlambat', 'belum_kembali'], true)) {
+                    $row->hari_terlambat = (int) $batas->diffInDays($today);
+                    if (in_array($statusLower, ['sudah_diambil', 'dipinjam'], true)) {
+                        $row->status = 'terlambat';
+                    }
+                }
+            }
+        }
+
         return response()->json(['data' => $rows]);
+    }
+
+    public function batal(Request $request, $id)
+    {
+        $row = DB::table('peminjaman')
+            ->where('id', (int) $id)
+            ->where('pengguna_id', $request->user()->id)
+            ->first();
+
+        if (!$row) {
+            return response()->json(['message' => 'Peminjaman tidak ditemukan'], 404);
+        }
+
+        $status = strtolower(trim((string) $row->status));
+        if (!in_array($status, ['menunggu', 'pending', 'diajukan', 'menunggu_approval'], true)) {
+            return response()->json([
+                'message' => 'Peminjaman ini tidak dapat dibatalkan karena sudah diproses admin.',
+            ], 422);
+        }
+
+        DB::table('peminjaman')->where('id', $row->id)->update([
+            'status'     => 'dibatalkan',
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'Pengajuan peminjaman berhasil dibatalkan']);
     }
 }

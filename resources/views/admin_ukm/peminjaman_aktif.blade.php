@@ -242,13 +242,7 @@
         </svg>
         <input type="text" placeholder="Cari nomor permohonan, aset...">
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div style="text-align:right;">
-          <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $authName }}</div>
-          <div style="font-size:12px; color:var(--pa-text-muted);">Admin UKM</div>
-        </div>
-        <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $authInitials }}</div>
-      </div>
+      @include('admin_ukm.partials.header_right')
     </header>
 
     <div class="pa-content">
@@ -331,23 +325,91 @@
             </div>
 
             <!-- DOKUMEN VERIFIKASI KAMPUS -->
+            @php
+              $ktmRaw = $peminjaman->user->foto_ktm ?? null;
+              $ktmUrl = null;
+              if (!empty($ktmRaw)) {
+                  if (str_starts_with($ktmRaw, 'http://') || str_starts_with($ktmRaw, 'https://')) {
+                      $ktmUrl = $ktmRaw;
+                  } elseif (file_exists(public_path('images/foto_ktm/' . $ktmRaw))) {
+                      $ktmUrl = asset('images/foto_ktm/' . $ktmRaw);
+                  } elseif (file_exists(public_path($ktmRaw))) {
+                      $ktmUrl = asset($ktmRaw);
+                  } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($ktmRaw)) {
+                      $ktmUrl = asset('storage/' . $ktmRaw);
+                  }
+              }
+
+              $lampiranRaw = $peminjaman->surat_izin ?? $peminjaman->lampiran ?? $peminjaman->dokumen ?? null;
+              $lampiranUrl = null;
+              $lampiranName = null;
+              $lampiranType = 'pdf';
+              if (!empty($lampiranRaw)) {
+                  if (str_starts_with($lampiranRaw, 'http://') || str_starts_with($lampiranRaw, 'https://')) {
+                      $lampiranUrl = $lampiranRaw;
+                  } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($lampiranRaw)) {
+                      $lampiranUrl = asset('storage/' . $lampiranRaw);
+                  } elseif (file_exists(public_path($lampiranRaw))) {
+                      $lampiranUrl = asset($lampiranRaw);
+                  }
+                  if ($lampiranUrl) {
+                      $lampiranName = basename($lampiranRaw);
+                      $ext = strtolower(pathinfo($lampiranName, PATHINFO_EXTENSION));
+                      $lampiranType = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif']) ? 'image' : 'pdf';
+                  }
+              }
+            @endphp
             <div style="font-size:11px; font-weight:700; color:var(--pa-text-muted); text-transform:uppercase; letter-spacing:0.5px; margin:16px 0 8px 0;">DOKUMEN VERIFIKASI KAMPUS</div>
             <div class="pa-doc-grid">
-              <div class="pa-doc-item">
-                <div class="pa-doc-thumb" style="display:grid; place-items:center; background:#E2E7FF; color:var(--pa-primary); font-size:11px; font-weight:700;">KTM</div>
-                <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
-                  <span style="font-size:11px; color:var(--pa-text-muted);">Terverifikasi Sistem</span>
+              @if ($ktmUrl)
+                <button type="button"
+                        class="pa-doc-item"
+                        onclick="openDocPreviewModal('KTM Digital — {{ addslashes($peminjaman->user->nama ?? 'Peminjam') }}', '{{ $ktmUrl }}', 'image')"
+                        style="text-align:left; cursor:pointer; width:100%; font-family:inherit; transition:0.15s;"
+                        onmouseover="this.style.borderColor='#00288E'"
+                        onmouseout="this.style.borderColor='var(--pa-border)'">
+                  <div class="pa-doc-thumb" style="overflow:hidden; background:#E2E7FF;">
+                    <img src="{{ $ktmUrl }}" alt="KTM Digital" style="width:100%; height:100%; object-fit:cover;">
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
+                    <span style="font-size:11px; color:var(--pa-primary); font-weight:600;">Klik untuk preview ›</span>
+                  </div>
+                </button>
+              @else
+                <div class="pa-doc-item" style="opacity:0.7;">
+                  <div class="pa-doc-thumb" style="display:grid; place-items:center; background:#F1F5F9; color:#64748B; font-size:11px; font-weight:700;">KTM</div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">KTM Digital</div>
+                    <span style="font-size:11px; color:var(--pa-text-muted);">Belum diunggah</span>
+                  </div>
                 </div>
-              </div>
+              @endif
 
-              <div class="pa-doc-item">
-                <div class="pa-doc-thumb" style="background:#FFDAD6; display:grid; place-items:center; color:#BA1A1A; font-weight:700; font-size:11px;">PDF</div>
-                <div style="flex:1;">
-                  <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Surat_Izin.pdf</div>
-                  <div style="font-size:11px; color:var(--pa-text-muted);">Lampiran Keperluan</div>
+              @if ($lampiranUrl)
+                <button type="button"
+                        class="pa-doc-item"
+                        onclick="openDocPreviewModal('{{ addslashes($lampiranName) }}', '{{ $lampiranUrl }}', '{{ $lampiranType }}')"
+                        style="text-align:left; cursor:pointer; width:100%; font-family:inherit; transition:0.15s;"
+                        onmouseover="this.style.borderColor='#00288E'"
+                        onmouseout="this.style.borderColor='var(--pa-border)'">
+                  <div class="pa-doc-thumb" style="background:{{ $lampiranType === 'pdf' ? '#FFDAD6' : '#E2E7FF' }}; display:grid; place-items:center; color:{{ $lampiranType === 'pdf' ? '#BA1A1A' : '#00288E' }}; font-weight:700; font-size:11px;">
+                    {{ strtoupper($lampiranType === 'pdf' ? 'PDF' : 'IMG') }}
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $lampiranName }}</div>
+                    <div style="font-size:11px; color:var(--pa-primary); font-weight:600;">Klik untuk preview ›</div>
+                  </div>
+                </button>
+              @else
+                <div class="pa-doc-item" style="opacity:0.7;">
+                  <div class="pa-doc-thumb" style="background:#F1F5F9; display:grid; place-items:center; color:#64748B; font-weight:700; font-size:11px;">FILE</div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px; font-weight:700; color:var(--pa-text-dark);">Tidak Ada Lampiran</div>
+                    <div style="font-size:11px; color:var(--pa-text-muted);">Tidak melampirkan surat</div>
+                  </div>
                 </div>
-              </div>
+              @endif
             </div>
           </div>
 
@@ -486,9 +548,39 @@
                 </button>
 
               @elseif (in_array($status, ['menunggu_pengembalian', 'pengembalian']))
-                <button class="pa-btn pa-btn-green" type="button" onclick="openPengembalianModal({{ $peminjaman->id }}, '{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $peminjaman->id) }}')">
+                @php
+                  $buktiPath = 'pengembalian/bukti_' . $peminjaman->id . '.jpg';
+                  $metaPath = 'pengembalian/meta_' . $peminjaman->id . '.json';
+                  $buktiUrl = \Illuminate\Support\Facades\Storage::disk('public')->exists($buktiPath)
+                      ? asset('storage/' . $buktiPath) . '?v=' . time()
+                      : '';
+                  $metaData = \Illuminate\Support\Facades\Storage::disk('public')->exists($metaPath)
+                      ? json_decode(\Illuminate\Support\Facades\Storage::disk('public')->get($metaPath), true)
+                      : null;
+                  $metaSummary = $metaData
+                      ? ('Kondisi: ' . strtoupper(str_replace('_', ' ', $metaData['kondisi'] ?? 'baik'))
+                          . (isset($metaData['jarak_meter']) ? ' • Jarak GPS: ' . $metaData['jarak_meter'] . ' m' : '')
+                          . (!empty($metaData['catatan']) ? ' • Catatan: ' . $metaData['catatan'] : ''))
+                      : '';
+                @endphp
+
+                @if ($buktiUrl)
+                  <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px; margin-bottom:10px;">
+                    <div style="font-size:11px; font-weight:700; color:var(--pa-text-dark); margin-bottom:6px;">Bukti Foto & Lokasi Pengembalian:</div>
+                    <img src="{{ $buktiUrl }}" alt="Bukti Pengembalian" style="width:100%; max-height:180px; object-fit:cover; border-radius:6px; margin-bottom:6px;">
+                    @if ($metaSummary)
+                      <div style="font-size:11px; color:var(--pa-text-muted);">{{ $metaSummary }}</div>
+                    @endif
+                  </div>
+                @endif
+
+                <button class="pa-btn pa-btn-green" type="button" onclick="openPengembalianModal({{ $peminjaman->id }}, '{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.konfirmasi_pengembalian', $peminjaman->id) }}', '{{ $buktiUrl }}', '{{ addslashes($metaSummary) }}')">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                   Terima Pengembalian Barang
+                </button>
+                <button class="pa-btn pa-btn-red" type="button" onclick="openTolakPengembalianModal('{{ addslashes($namaPeminjam) }}', '{{ addslashes($peminjaman->alat->nama_alat ?? 'Alat') }}', '{{ route('peminjaman.tolak_pengembalian', $peminjaman->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  Tolak Bukti Pengembalian
                 </button>
 
               @elseif (in_array($status, ['sudah_dikembalikan', 'selesai']))
@@ -714,6 +806,15 @@
         @csrf
         @method('PATCH')
 
+        <div id="pengembalianBuktiWrap" style="display:none; margin-bottom:14px;">
+          <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:6px; display:block;">Bukti Foto & Lokasi Pengembalian:</label>
+          <img id="pengembalianBuktiImg" src="" alt="Bukti Pengembalian" style="width:100%; max-height:200px; object-fit:cover; border-radius:8px; border:1px solid #E2E8F0; margin-bottom:6px;">
+          <div id="pengembalianMetaText" style="font-size:12px; color:var(--pa-text-muted); background:#F8FAFC; padding:8px 10px; border-radius:6px; border:1px solid #E2E8F0;"></div>
+        </div>
+
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Nominal Denda (Rp, Opsional):</label>
+        <input type="number" name="denda" min="0" step="500" style="width:100%; height:38px; border:1px solid var(--pa-border); border-radius:6px; padding:0 12px; font-size:13px; margin-bottom:12px;" placeholder="0 (isi jika ada denda sesuai aturan UKM)">
+
         <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Catatan Kondisi Barang (Opsional):</label>
         <textarea name="catatan_admin" style="width:100%; height:72px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none; margin-bottom:16px;" placeholder="Contoh: Barang dikembalikan tepat waktu, bersih, fungsi normal..."></textarea>
 
@@ -722,6 +823,53 @@
           <button type="submit" class="pa-modal-btn pa-modal-confirm-green">Terima Pengembalian</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 6. MODAL TOLAK BUKTI PENGEMBALIAN -->
+  <div class="pa-modal-overlay" id="tolakPengembalianModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon red">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Tolak Bukti Pengembalian?</h3>
+      <p class="pa-modal-desc">
+        Tolak pengembalian <strong id="tolakPengembalianNamaAlat">[Alat]</strong> dari <strong id="tolakPengembalianNamaUser">[User]</strong> agar mahasiswa mengunggah ulang bukti yang valid.
+      </p>
+
+      <form id="formTolakPengembalianAction" method="POST">
+        @csrf
+        @method('PATCH')
+        <label style="font-size:12px; font-weight:600; color:var(--pa-text-dark); margin-bottom:4px; display:block;">Alasan Penolakan (Wajib):</label>
+        <textarea name="alasan" required style="width:100%; height:84px; border:1px solid var(--pa-border); border-radius:6px; padding:8px 12px; font-size:13px; font-family:inherit; resize:none; margin-bottom:16px;" placeholder="Contoh: Foto buram, barang belum lengkap, atau belum diserahkan ke sekretariat..."></textarea>
+
+        <div class="pa-modal-actions">
+          <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('tolakPengembalianModal')">Batal</button>
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-red">Tolak Pengembalian</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. MODAL PREVIEW DOKUMEN (KTM / SURAT LAMPIRAN) -->
+  <div class="pa-modal-overlay" id="docPreviewModal" onclick="if(event.target === this) closeModal('docPreviewModal')">
+    <div class="pa-modal-box" style="max-width: 680px; text-align: left;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px;">
+        <h3 class="pa-modal-title" id="docPreviewTitle" style="margin:0; font-size:16px;">Preview Dokumen</h3>
+        <button type="button" onclick="closeModal('docPreviewModal')" style="background:transparent; border:none; font-size:22px; color:#444653; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; margin-bottom:16px; display:grid; place-items:center; min-height:260px; max-height:70vh; overflow:auto;">
+        <img id="docPreviewImg" src="" alt="Preview Dokumen" style="display:none; max-width:100%; max-height:64vh; border-radius:6px; object-fit:contain;">
+        <iframe id="docPreviewPdf" src="" style="display:none; width:100%; height:62vh; border:none; border-radius:6px;"></iframe>
+      </div>
+
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('docPreviewModal')">Tutup</button>
+        <a id="docPreviewOpenTab" href="#" target="_blank" class="pa-modal-btn" style="background:var(--pa-primary); color:#FFFFFF;">Buka di Tab Baru</a>
+      </div>
     </div>
   </div>
 
@@ -754,16 +902,66 @@
       document.getElementById('pengambilanModal').classList.add('active');
     }
 
-    function openPengembalianModal(id, namaUser, namaAlat, actionUrl) {
+    function openPengembalianModal(id, namaUser, namaAlat, actionUrl, buktiUrl = '', metaSummary = '') {
       document.getElementById('pengembalianNamaUser').innerText = namaUser;
       document.getElementById('pengembalianNamaAlat').innerText = namaAlat;
       document.getElementById('formPengembalianAction').action = actionUrl;
+
+      const wrap = document.getElementById('pengembalianBuktiWrap');
+      const img = document.getElementById('pengembalianBuktiImg');
+      const meta = document.getElementById('pengembalianMetaText');
+      if (buktiUrl) {
+        img.src = buktiUrl;
+        meta.innerText = metaSummary || 'Bukti foto terlampir.';
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+
       document.getElementById('pengembalianModal').classList.add('active');
+    }
+
+    function openTolakPengembalianModal(namaUser, namaAlat, actionUrl) {
+      document.getElementById('tolakPengembalianNamaUser').innerText = namaUser;
+      document.getElementById('tolakPengembalianNamaAlat').innerText = namaAlat;
+      document.getElementById('formTolakPengembalianAction').action = actionUrl;
+      document.getElementById('tolakPengembalianModal').classList.add('active');
     }
 
     function closeModal(modalId) {
       document.getElementById(modalId).classList.remove('active');
+      if (modalId === 'docPreviewModal') {
+        document.getElementById('docPreviewImg').src = '';
+        document.getElementById('docPreviewPdf').src = '';
+      }
     }
+
+    function openDocPreviewModal(title, url, type) {
+      const img = document.getElementById('docPreviewImg');
+      const pdf = document.getElementById('docPreviewPdf');
+      document.getElementById('docPreviewTitle').innerText = title;
+      document.getElementById('docPreviewOpenTab').href = url;
+
+      if (type === 'pdf') {
+        img.style.display = 'none';
+        img.src = '';
+        pdf.src = url;
+        pdf.style.display = 'block';
+      } else {
+        pdf.style.display = 'none';
+        pdf.src = '';
+        img.src = url;
+        img.style.display = 'block';
+      }
+
+      document.getElementById('docPreviewModal').classList.add('active');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeModal('docPreviewModal');
+      }
+    });
   </script>
 </body>
 </html>

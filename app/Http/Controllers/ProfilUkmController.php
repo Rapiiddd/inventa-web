@@ -5,20 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Ukm;
 use App\Models\Alat;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class ProfilUkmController extends Controller
 {
+    private function currentUkm(): ?Ukm
+    {
+        return Ukm::where('admin_id', Auth::id())->first();
+    }
+
     public function show()
     {
-        $ukm = Ukm::first();
-        $totalAset = Alat::count();
+        $ukm = $this->currentUkm();
+        $totalAset = $ukm ? Alat::where('ukm_id', $ukm->id)->count() : 0;
         return view('admin_ukm.profil_ukm', compact('ukm', 'totalAset'));
     }
 
     public function edit($id = null)
     {
-        $ukm = $id ? Ukm::findOrFail($id) : Ukm::first();
+        $ukm = $id
+            ? Ukm::where('admin_id', Auth::id())->findOrFail($id)
+            : $this->currentUkm();
         return view('admin_ukm.edit_profile', compact('ukm'));
     }
 
@@ -32,7 +40,10 @@ class ProfilUkmController extends Controller
             'foto_sampul' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
         ]);
 
-        $ukm = Ukm::first() ?? new Ukm();
+        $ukm = $this->currentUkm();
+        if (!$ukm) {
+            abort(403, 'Profil UKM tidak ditemukan untuk akun ini.');
+        }
 
         if ($request->hasFile('logo')) {
             if ($ukm->logo && Storage::disk('public')->exists($ukm->logo)) {

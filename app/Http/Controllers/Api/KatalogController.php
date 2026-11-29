@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class KatalogController extends Controller
 {
@@ -20,6 +21,8 @@ class KatalogController extends Controller
 
     private function baseQuery()
     {
+        $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
+
         return DB::table('alat')
             ->join('ukm', 'ukm.id', '=', 'alat.ukm_id')
             ->leftJoin('kategori', 'kategori.id', '=', 'alat.kategori_id')
@@ -29,6 +32,7 @@ class KatalogController extends Controller
                 'alat.id',
                 'alat.nama_alat',
                 'alat.deskripsi',
+                $hasBiaya ? 'alat.biaya_pinjam' : DB::raw('0 as biaya_pinjam'),
                 'alat.kategori_id',
                 'kategori.nama as kategori',
                 'alat.ukm_id',
