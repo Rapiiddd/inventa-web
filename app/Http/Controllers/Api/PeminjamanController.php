@@ -18,6 +18,7 @@ class PeminjamanController extends Controller
             'tanggal_pinjam'  => 'required|date|after_or_equal:today',
             'tanggal_kembali' => 'required|date|after_or_equal:tanggal_pinjam',
             'keperluan'       => 'required|string|max:500',
+            'lampiran'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
         $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
@@ -60,7 +61,12 @@ class PeminjamanController extends Controller
             ], 422);
         }
 
-        $id = DB::transaction(function () use ($d, $alat, $user) {
+        $lampiranPath = null;
+        if ($request->hasFile('lampiran')) {
+            $lampiranPath = $request->file('lampiran')->store('lampiran_peminjaman', 'public');
+        }
+
+        $id = DB::transaction(function () use ($d, $alat, $user, $lampiranPath) {
             $payload = [
                 'ukm_id'          => $alat->ukm_id,
                 'status'          => 'menunggu',
@@ -76,6 +82,9 @@ class PeminjamanController extends Controller
 
             if (Schema::hasColumn('peminjaman', 'peminjam_id')) {
                 $payload['peminjam_id'] = $user->id;
+            }
+            if ($lampiranPath && Schema::hasColumn('peminjaman', 'lampiran')) {
+                $payload['lampiran'] = $lampiranPath;
             }
 
             $id = DB::table('peminjaman')->insertGetId($payload);
@@ -206,6 +215,8 @@ class PeminjamanController extends Controller
     public function index(Request $request)
     {
         $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
+        $hasDenda = Schema::hasColumn('peminjaman', 'denda');
+        $hasLampiran = Schema::hasColumn('peminjaman', 'lampiran');
         $rows = DB::table('peminjaman')
             ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
             ->leftJoin('ukm', 'ukm.id', '=', 'peminjaman.ukm_id')
@@ -215,7 +226,9 @@ class PeminjamanController extends Controller
                 'peminjaman.id', 'peminjaman.status', 'peminjaman.jumlah',
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
                 'peminjaman.keperluan', 'peminjaman.catatan_admin',
-                'peminjaman.denda', 'peminjaman.created_at',
+                $hasDenda ? 'peminjaman.denda' : DB::raw('0 as denda'),
+                $hasLampiran ? 'peminjaman.lampiran' : DB::raw('null as lampiran'),
+                'peminjaman.created_at',
                 'alat.nama_alat',
                 $hasBiaya ? 'alat.biaya_pinjam' : DB::raw('0 as biaya_pinjam'),
                 'ukm.nama_ukm as ukm',

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Halaman Riwayat Peminjaman (Admin Aplikasi).
@@ -53,7 +54,7 @@ class RiwayatPeminjamanController extends Controller
                     $u->where('nama', 'like', "%{$search}%")->orWhere('nim', 'like', "%{$search}%");
                 })->orWhereHas('alat', function ($a) use ($search) {
                     $a->where('nama_alat', 'like', "%{$search}%")
-                      ->orWhere('kode_aset', 'like', "%{$search}%")
+                      ->when(Schema::hasColumn('alat', 'kode_aset'), fn ($q2) => $q2->orWhere('kode_aset', 'like', "%{$search}%"))
                       ->orWhereHas('kategori', fn ($k) => $k->where('nama', 'like', "%{$search}%"))
                       ->orWhereHas('ukm', fn ($k) => $k->where('nama_ukm', 'like', "%{$search}%"));
                 });
