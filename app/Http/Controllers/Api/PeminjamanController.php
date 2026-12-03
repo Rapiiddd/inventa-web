@@ -66,13 +66,18 @@ class PeminjamanController extends Controller
             $lampiranPath = $request->file('lampiran')->store('lampiran_peminjaman', 'public');
         }
 
-        $id = DB::transaction(function () use ($d, $alat, $user, $lampiranPath) {
+        $biayaSatuan = (float) ($alat->biaya_pinjam ?? 0);
+        $jumlah = (int) ($d['jumlah'] ?? 1);
+        $totalBiaya = $biayaSatuan * $jumlah;
+        $statusPembayaran = $totalBiaya > 0 ? 'belum_bayar' : 'gratis';
+
+        $id = DB::transaction(function () use ($d, $alat, $user, $lampiranPath, $jumlah, $totalBiaya, $statusPembayaran) {
             $payload = [
                 'ukm_id'          => $alat->ukm_id,
                 'status'          => 'menunggu',
                 'pengguna_id'     => $user->id,
                 'alat_id'         => $alat->id,
-                'jumlah'          => $d['jumlah'] ?? 1,
+                'jumlah'          => $jumlah,
                 'tanggal_pinjam'  => $d['tanggal_pinjam'],
                 'tanggal_kembali' => $d['tanggal_kembali'],
                 'keperluan'       => $d['keperluan'],
@@ -85,6 +90,12 @@ class PeminjamanController extends Controller
             }
             if ($lampiranPath && Schema::hasColumn('peminjaman', 'lampiran')) {
                 $payload['lampiran'] = $lampiranPath;
+            }
+            if (Schema::hasColumn('peminjaman', 'total_biaya')) {
+                $payload['total_biaya'] = $totalBiaya;
+            }
+            if (Schema::hasColumn('peminjaman', 'status_pembayaran')) {
+                $payload['status_pembayaran'] = $statusPembayaran;
             }
 
             $id = DB::table('peminjaman')->insertGetId($payload);
@@ -103,15 +114,12 @@ class PeminjamanController extends Controller
             return $id;
         });
 
-        $biayaSatuan = (float) ($alat->biaya_pinjam ?? 0);
-        $jumlah = (int) ($d['jumlah'] ?? 1);
-        $totalBiaya = $biayaSatuan * $jumlah;
-
         return response()->json([
-            'message'      => 'Pengajuan terkirim',
-            'id'           => $id,
-            'biaya_pinjam' => $biayaSatuan,
-            'total_biaya'  => $totalBiaya,
+            'message'           => 'Pengajuan terkirim',
+            'id'                => $id,
+            'biaya_pinjam'      => $biayaSatuan,
+            'total_biaya'       => $totalBiaya,
+            'status_pembayaran' => $statusPembayaran,
         ], 201);
     }
 
@@ -215,29 +223,78 @@ class PeminjamanController extends Controller
     public function index(Request $request)
     {
         $hasBiaya = Schema::hasColumn('alat', 'biaya_pinjam');
+        $hasFotoAlat = Schema::hasColumn('alat', 'foto');
         $hasDenda = Schema::hasColumn('peminjaman', 'denda');
         $hasLampiran = Schema::hasColumn('peminjaman', 'lampiran');
+        $hasTotalBiaya = Schema::hasColumn('peminjaman', 'total_biaya');
+        $hasStatusBayar = Schema::hasColumn('peminjaman', 'status_pembayaran');
+        $hasTanggalBayar = Schema::hasColumn('peminjaman', 'tanggal_bayar');
+
         $rows = DB::table('peminjaman')
             ->leftJoin('alat', 'alat.id', '=', 'peminjaman.alat_id')
             ->leftJoin('ukm', 'ukm.id', '=', 'peminjaman.ukm_id')
             ->where('peminjaman.pengguna_id', $request->user()->id)
             ->orderByDesc('peminjaman.id')
             ->get([
-                'peminjaman.id', 'peminjaman.status', 'peminjaman.jumlah',
+                'peminjaman.id', 'peminjaman.alat_id', 'peminjaman.status', 'peminjaman.jumlah',
                 'peminjaman.tanggal_pinjam', 'peminjaman.tanggal_kembali',
                 'peminjaman.keperluan', 'peminjaman.catatan_admin',
                 $hasDenda ? 'peminjaman.denda' : DB::raw('0 as denda'),
                 $hasLampiran ? 'peminjaman.lampiran' : DB::raw('null as lampiran'),
+                $hasTotalBiaya ? 'peminjaman.total_biaya as saved_total_biaya' : DB::raw('null as saved_total_biaya'),
+                $hasStatusBayar ? 'peminjaman.status_pembayaran' : DB::raw('null as status_pembayaran'),
+                $hasTanggalBayar ? 'peminjaman.tanggal_bayar' : DB::raw('null as tanggal_bayar'),
                 'peminjaman.created_at',
                 'alat.nama_alat',
+                $hasFotoAlat ? 'alat.foto as foto_alat' : DB::raw('null as foto_alat'),
                 $hasBiaya ? 'alat.biaya_pinjam' : DB::raw('0 as biaya_pinjam'),
                 'ukm.nama_ukm as ukm',
             ]);
 
+        $host = rtrim($request->getSchemeAndHttpHost(), '/');
+        $disk = Storage::disk('public');
         $today = \Carbon\Carbon::today();
+
         foreach ($rows as $row) {
-            $row->biaya_pinjam = (float) ($row->biaya_pinjam ?? 0);
-            $row->total_biaya = $row->biaya_pinjam * (int) ($row->jumlah ?? 1);
+            $jumlah = max(1, (int) ($row->jumlah ?? 1));
+            $biayaAlat = (float) ($row->biaya_pinjam ?? 0);
+            $savedTotal = $row->saved_total_biaya !== null ? (float) $row->saved_total_biaya : null;
+
+            $row->biaya_pinjam = $biayaAlat;
+            $row->total_biaya = ($savedTotal !== null && $savedTotal > 0)
+                ? $savedTotal
+                : ($biayaAlat * $jumlah);
+            unset($row->saved_total_biaya);
+
+            if ($row->total_biaya <= 0) {
+                $row->status_pembayaran = 'gratis';
+            } else {
+                $stBayar = strtolower(trim((string) ($row->status_pembayaran ?? '')));
+                $row->status_pembayaran = ($stBayar === 'lunas') ? 'lunas' : 'belum_bayar';
+            }
+
+            $row->image_url = null;
+            if (!empty($row->foto_alat)) {
+                $rawFoto = ltrim(str_replace('\\', '/', trim((string) $row->foto_alat)), '/');
+                if (str_starts_with($rawFoto, 'http://') || str_starts_with($rawFoto, 'https://')) {
+                    $row->image_url = $rawFoto;
+                } else {
+                    if (str_starts_with($rawFoto, 'storage/')) {
+                        $rawFoto = substr($rawFoto, strlen('storage/'));
+                    }
+                    $resolvedFoto = null;
+                    if ($disk->exists($rawFoto)) {
+                        $resolvedFoto = $rawFoto;
+                    } elseif (!str_starts_with($rawFoto, 'alat/') && $disk->exists('alat/' . $rawFoto)) {
+                        $resolvedFoto = 'alat/' . $rawFoto;
+                    }
+                    if ($resolvedFoto) {
+                        $row->foto_alat = $resolvedFoto;
+                        $row->image_url = $host . '/api/media/' . $resolvedFoto;
+                    }
+                }
+            }
+
             $statusLower = strtolower((string) $row->status);
             $row->hari_terlambat = 0;
 

@@ -125,16 +125,26 @@ class DashboardAdminUkmController extends Controller
     {
         $peminjaman = $this->findOwnedPeminjamanOrFail($id);
 
+        $totalBiaya = $peminjaman->effectiveTotalBiaya();
         $peminjaman->status = 'menunggu_pengambilan';
         $peminjaman->tanggal_disetujui = now();
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjaman', 'total_biaya')) {
+            $peminjaman->total_biaya = $totalBiaya;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjaman', 'status_pembayaran')) {
+            $peminjaman->status_pembayaran = $peminjaman->effectiveStatusPembayaran();
+        }
         $peminjaman->save();
 
         // Buat notifikasi untuk peminjam
         if ($peminjaman->pengguna_id) {
+            $infoBiaya = $totalBiaya > 0
+                ? ' Harap lunasi biaya sewa sebesar Rp ' . number_format($totalBiaya, 0, ',', '.') . ' saat pengambilan barang.'
+                : '';
             DB::table('notifikasi')->insert([
                 'pengguna_id'   => $peminjaman->pengguna_id,
                 'judul'         => 'Pengajuan disetujui',
-                'pesan'         => 'Pengajuan peminjaman untuk ' . ($peminjaman->alat->nama_alat ?? 'alat') . ' telah disetujui. Silakan mengambil barang di sekretariat UKM.',
+                'pesan'         => 'Pengajuan peminjaman untuk ' . ($peminjaman->alat->nama_alat ?? 'alat') . ' telah disetujui. Silakan mengambil barang di sekretariat UKM.' . $infoBiaya,
                 'tipe'          => 'pengajuan_disetujui',
                 'peminjaman_id' => $peminjaman->id,
                 'dibaca'        => false,
@@ -143,6 +153,42 @@ class DashboardAdminUkmController extends Controller
         }
 
         return redirect()->back()->with('success', 'Pengajuan berhasil disetujui. Barang telah dipindahkan ke daftar Pengambilan Barang dan menunggu diambil oleh peminjam.');
+    }
+
+    /**
+     * Admin mengonfirmasi pembayaran biaya sewa sebelum barang dapat diambil
+     */
+    public function konfirmasiBiaya(Request $request, $id)
+    {
+        $peminjaman = $this->findOwnedPeminjamanOrFail($id);
+        $totalBiaya = $peminjaman->effectiveTotalBiaya();
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjaman', 'total_biaya')) {
+            $peminjaman->total_biaya = $totalBiaya;
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjaman', 'status_pembayaran')) {
+            $peminjaman->status_pembayaran = $totalBiaya > 0 ? 'lunas' : 'gratis';
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjaman', 'tanggal_bayar')) {
+            $peminjaman->tanggal_bayar = now();
+        }
+        $peminjaman->save();
+
+        if ($peminjaman->pengguna_id && $totalBiaya > 0) {
+            DB::table('notifikasi')->insert([
+                'pengguna_id'   => $peminjaman->pengguna_id,
+                'judul'         => 'Pembayaran sewa dikonfirmasi',
+                'pesan'         => 'Pembayaran biaya sewa ' . ($peminjaman->alat->nama_alat ?? 'alat')
+                                   . ' sebesar Rp ' . number_format($totalBiaya, 0, ',', '.')
+                                   . ' telah dikonfirmasi lunas oleh Admin UKM.',
+                'tipe'          => 'pembayaran_dikonfirmasi',
+                'peminjaman_id' => $peminjaman->id,
+                'dibaca'        => false,
+                'created_at'    => now(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Pembayaran biaya sewa berhasil dikonfirmasi lunas! Tombol Konfirmasi Pengambilan kini telah aktif.');
     }
 
     /**
@@ -157,6 +203,10 @@ class DashboardAdminUkmController extends Controller
         ]);
 
         $peminjaman = $this->findOwnedPeminjamanOrFail($id);
+
+        if ($peminjaman->isPengambilanLocked()) {
+            return redirect()->back()->with('error', 'Pengambilan barang masih terkunci! Konfirmasi pelunasan biaya sewa terlebih dahulu sebelum menyerahkan barang kepada peminjam.');
+        }
 
         $peminjaman->status = 'sudah_diambil';
         $peminjaman->tanggal_diambil = $request->filled('tanggal_diambil') ? $request->tanggal_diambil : now();

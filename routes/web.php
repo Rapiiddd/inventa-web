@@ -24,6 +24,9 @@ Route::post('/lupa-password', [LoginController::class, 'forgotPassword'])->name(
 // Redirect (/login) ke (/) jika ada yang mengakses URL /login secara manual
 Route::redirect('/login', '/');
 
+// Fallback penyajian file storage publik apabila symlink public/storage belum tersedia
+Route::get('/storage/{path}', [\App\Http\Controllers\Api\MediaController::class, 'show'])->where('path', '.*');
+
 
 // --- Route Authentication ---
 Route::middleware(['auth'])->group(function () {
@@ -97,9 +100,10 @@ Route::middleware(['auth'])->group(function () {
     // --- DASHBOARD ADMIN UKM & APPROVAL & PENGAMBILAN BARANG ---
     Route::get('/dashboard_admin_ukm', [DashboardAdminUkmController::class, 'index'])->name('dashboard_admin_ukm');
 
-    // Route Aksi untuk Tombol Setujui, Tolak, Konfirmasi Pengambilan & Pengembalian
+    // Route Aksi untuk Tombol Setujui, Tolak, Konfirmasi Biaya, Pengambilan & Pengembalian
     Route::patch('/peminjaman/{id}/setuju', [DashboardAdminUkmController::class, 'setuju'])->name('peminjaman.setuju');
     Route::patch('/peminjaman/{id}/tolak', [DashboardAdminUkmController::class, 'tolak'])->name('peminjaman.tolak');
+    Route::patch('/peminjaman/{id}/konfirmasi-biaya', [DashboardAdminUkmController::class, 'konfirmasiBiaya'])->name('peminjaman.konfirmasi_biaya');
     Route::patch('/peminjaman/{id}/konfirmasi-pengambilan', [DashboardAdminUkmController::class, 'konfirmasiPengambilan'])->name('peminjaman.konfirmasi_pengambilan');
     Route::patch('/peminjaman/{id}/konfirmasi-pengembalian', [DashboardAdminUkmController::class, 'konfirmasiPengembalian'])->name('peminjaman.konfirmasi_pengembalian');
     Route::patch('/peminjaman/{id}/tolak-pengembalian', [DashboardAdminUkmController::class, 'tolakPengembalian'])->name('peminjaman.tolak_pengembalian');

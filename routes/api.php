@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MediaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Endpoint Publik Media Storage (mendukung CORS Flutter Web & Mobile)
+Route::get('/media/{path}', [MediaController::class, 'show'])->where('path', '.*');
 
 // Endpoint Publik untuk Login
 Route::post('/login', [AuthController::class, 'login']);
@@ -13,24 +17,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Ambil data profil pengguna yang sedang login
-    Route::get('/me', function (Request $request) {
-        return $request->user();
-    });
+    Route::get('/me', [AuthController::class, 'me']);
 
     // Update foto KTM mahasiswa
     Route::post('/update-foto-ktm', [AuthController::class, 'updateFotoKtm']);
 
-    // Update foto profil mahasiswa
+    // Update & hapus foto profil mahasiswa
     Route::post('/update-foto-profil', [AuthController::class, 'updateFotoProfil']);
+    Route::delete('/foto-profil', [AuthController::class, 'deleteFotoProfil']);
 
     // Update kata sandi & profil mahasiswa
     Route::post('/update-password', [AuthController::class, 'updatePassword']);
     Route::post('/update-profil', [AuthController::class, 'updateProfil']);
 });
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/user', [AuthController::class, 'me'])->middleware('auth:sanctum');
 
 Route::get('/prodi', [\App\Http\Controllers\Api\RegisterController::class, 'getProdi']);
 Route::post('/register', [\App\Http\Controllers\Api\RegisterController::class, 'register']);

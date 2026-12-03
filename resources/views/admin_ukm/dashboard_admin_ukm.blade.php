@@ -63,8 +63,10 @@
 
     /* HEADER & CONTENT LAYOUT */
     .pa-header { position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: rgba(255, 255, 255, 0.95); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9; }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
     
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
     .pa-content { padding: 24px; }
@@ -97,12 +99,15 @@
     /* TOOLBAR SEARCH & DROPDOWN FILTER */
     .pa-filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
     .pa-search-input-wrap { flex: 1; max-width: 460px; position: relative; }
-    .pa-search-input-wrap input { width: 100%; height: 38px; padding: 0 12px 0 36px; background: #FFFFFF; border: 1px solid var(--pa-border); border-radius: 6px; outline: none; font-size: 13px; color: var(--pa-text-dark); }
-    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+    .pa-search-input-wrap input { width: 100%; height: 40px; padding: 0 12px 0 38px; background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 8px; outline: none; font-size: 13px; color: var(--pa-text-dark); transition: border-color 0.2s, box-shadow 0.2s; }
+    .pa-search-input-wrap input::placeholder { color: #64748B; }
+    .pa-search-input-wrap input:focus { border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; pointer-events: none; }
     
     .pa-select-group { display: flex; align-items: center; gap: 8px; }
-    .pa-select-filter { height: 38px; padding: 0 12px; background: #FFFFFF; border: 1px solid var(--pa-border); border-radius: 6px; font-size: 13px; color: var(--pa-text-dark); outline: none; cursor: pointer; }
-    .pa-btn-icon-only { width: 38px; height: 38px; border-radius: 6px; border: 1px solid var(--pa-border); background: #FFFFFF; cursor: pointer; display: grid; place-items: center; color: var(--pa-text-muted); }
+    .pa-select-filter { height: 40px; padding: 0 12px; background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 8px; font-size: 13px; color: var(--pa-text-dark); outline: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+    .pa-select-filter:focus { border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-btn-icon-only { width: 40px; height: 40px; border-radius: 8px; border: 1.5px solid #94A3B8; background: #FFFFFF; cursor: pointer; display: grid; place-items: center; color: var(--pa-text-muted); }
 
     /* LIST CARD APPROVAL ITEM */
     .pa-list-card {
@@ -155,6 +160,11 @@
 
     /* BUTTON ACTION GROUP */
     .pa-btn-action-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pa-closed-state { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .pa-closed-caption { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 16px; background: transparent; border: none; padding: 0; cursor: default; user-select: none; }
+    .pa-closed-caption.done { color: #059669; }
+    .pa-closed-caption.rejected { color: #BA1A1A; }
+    .pa-closed-caption.canceled { color: #64748B; }
     .pa-btn { padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .pa-btn-red { background: var(--pa-red-btn); color: #fff; }
     .pa-btn-red:hover { background: #93000A; }
@@ -274,13 +284,13 @@
   <div class="pa-wrapper">
     <!-- TOP HEADER BAR -->
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <form method="GET" action="{{ route('dashboard_admin_ukm') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nomor permohonan, aset...">
+      </form>
 
       <div style="display:flex; align-items:center; gap:16px;">
         <!-- IKON LONCENG NOTIFIKASI -->
@@ -494,9 +504,9 @@
                 <option value="{{ $kat->id }}" {{ request('kategori') == $kat->id ? 'selected' : '' }}>{{ $kat->nama_kategori ?? $kat->nama }}</option>
               @endforeach
             </select>
-            <button type="submit" class="pa-btn pa-btn-outline" style="height: 38px; padding: 0 14px;">Cari</button>
+            <button type="submit" class="pa-btn pa-btn-outline" style="height: 40px; padding: 0 16px; border: 1.5px solid #94A3B8; border-radius: 8px;">Cari</button>
             @if(request('search') || request('kategori') || request('filter'))
-              <a href="{{ route('dashboard_admin_ukm') }}" class="pa-btn pa-btn-outline" style="height: 38px; padding: 0 10px; color:var(--pa-red-btn);" title="Reset Filter">Reset</a>
+              <a href="{{ route('dashboard_admin_ukm') }}" class="pa-btn pa-btn-outline" style="height: 40px; padding: 0 12px; border: 1.5px solid #FCA5A5; border-radius: 8px; color:var(--pa-red-btn);" title="Reset Filter">Reset</a>
             @endif
           </div>
         </div>
@@ -515,8 +525,8 @@
           <!-- KOLOM KIRI: IDENTITAS PEMINJAM & NOMOR PEMINJAMAN -->
           <div class="pa-user-info-col">
             <div class="pa-avatar-img-wrap">
-              @if (!empty($item->user->foto_profil) && Storage::disk('public')->exists($item->user->foto_profil))
-                <img src="{{ asset('storage/' . $item->user->foto_profil) }}" alt="{{ $namaUser }}" class="pa-avatar-img">
+              @if ($item->user?->foto_profil_url)
+                <img src="{{ $item->user->foto_profil_url }}" alt="{{ $namaUser }}" class="pa-avatar-img">
               @else
                 <div class="pa-avatar-initials">{{ $initials }}</div>
               @endif
@@ -556,6 +566,10 @@
                 <span class="pa-badge-subtext pa-badge-rejected">
                   <span style="width:5px; height:5px; border-radius:50%; background:#BA1A1A;"></span> Ditolak
                 </span>
+              @elseif ($status === 'dibatalkan')
+                <span class="pa-badge-subtext" style="background:#F1F5F9; color:#475569;">
+                  <span style="width:5px; height:5px; border-radius:50%; background:#64748B;"></span> Dibatalkan
+                </span>
               @else
                 <span class="pa-badge-subtext pa-badge-pending">
                   {{ ucfirst($status) }}
@@ -571,7 +585,21 @@
             </div>
             <div>
               <span class="pa-qty-pill">{{ $item->jumlah ?? 1 }} Unit</span>
-              <span style="font-size:11px; color:var(--pa-text-muted); margin-left:6px;">{{ $item->alat->kategori->nama_kategori ?? '' }}</span>
+              <span style="font-size:11px; color:var(--pa-text-muted); margin-left:6px;">{{ $item->alat->kategori->nama_kategori ?? $item->alat->kategori->nama ?? '' }}</span>
+              @php
+                $totalBiayaItem = $item->effectiveTotalBiaya();
+                $statusBayarItem = $item->effectiveStatusPembayaran();
+                $isLockedItem = $item->isPengambilanLocked();
+              @endphp
+              @if ($totalBiayaItem > 0)
+                <span style="display:inline-flex; align-items:center; gap:4px; margin-left:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:{{ $statusBayarItem === 'lunas' ? '#D1FADF' : '#FEF3C7' }}; color:{{ $statusBayarItem === 'lunas' ? '#027A48' : '#9D4300' }};">
+                  Sewa: Rp {{ number_format($totalBiayaItem, 0, ',', '.') }} • {{ $statusBayarItem === 'lunas' ? 'Lunas' : 'Belum Konfirmasi Biaya' }}
+                </span>
+              @else
+                <span style="display:inline-flex; align-items:center; margin-left:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:#F1F5F9; color:#475569;">
+                  Gratis (Rp 0)
+                </span>
+              @endif
             </div>
 
             <!-- TANGGAL PENGAJUAN & TANGGAL PENGAMBILAN -->
@@ -633,13 +661,25 @@
               </button>
 
             @elseif (in_array($status, ['menunggu_pengambilan', 'disetujui']))
-              <!-- STAGE 2: PENGAMBILAN BARANG (FITUR BARU) -->
+              <!-- STAGE 2: PENGAMBILAN BARANG + PENGUNCIAN BIAYA SEWA -->
               <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
 
-              <button type="button" class="pa-btn pa-btn-green" onclick="openPengambilanModal({{ $item->id }}, '{{ addslashes($namaUser) }}', '{{ addslashes($nimUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', {{ $item->jumlah ?? 1 }}, '{{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('Y-m-d') : date('Y-m-d') }}', '{{ route('peminjaman.konfirmasi_pengambilan', $item->id) }}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                Konfirmasi Pengambilan
-              </button>
+              @if ($isLockedItem)
+                <button type="button" class="pa-btn" style="background:#D97706; color:#FFFFFF;" onclick="openKonfirmasiBiayaModal('{{ addslashes($namaUser) }}', '{{ addslashes($nimUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', {{ $item->jumlah ?? 1 }}, 'Rp {{ number_format($totalBiayaItem, 0, ',', '.') }}', '{{ route('peminjaman.konfirmasi_biaya', $item->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  Konfirmasi Biaya
+                </button>
+
+                <button type="button" class="pa-btn" disabled title="Konfirmasi biaya sewa terlebih dahulu untuk mengaktifkan tombol ini" style="background:#E2E8F0; color:#64748B; cursor:not-allowed; opacity:0.85;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Konfirmasi Pengambilan
+                </button>
+              @else
+                <button type="button" class="pa-btn pa-btn-green" onclick="openPengambilanModal({{ $item->id }}, '{{ addslashes($namaUser) }}', '{{ addslashes($nimUser) }}', '{{ addslashes($item->alat->nama_alat ?? 'Alat') }}', {{ $item->jumlah ?? 1 }}, '{{ $item->tanggal_pinjam ? \Carbon\Carbon::parse($item->tanggal_pinjam)->format('Y-m-d') : date('Y-m-d') }}', '{{ route('peminjaman.konfirmasi_pengambilan', $item->id) }}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Konfirmasi Pengambilan
+                </button>
+              @endif
 
             @elseif (in_array($status, ['sudah_diambil', 'dipinjam']))
               <!-- STAGE 3: SEDANG DIPINJAM / SUDAH DIAMBIL -->
@@ -679,17 +719,32 @@
               </button>
 
             @elseif (in_array($status, ['sudah_dikembalikan', 'selesai']))
-              <!-- STAGE 5: SELESAI -->
-              <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
-              <span style="font-size:12px; font-weight:700; color:var(--pa-green-dark); background:rgba(0,86,58,0.1); padding:6px 12px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
-                ✓ Selesai
-              </span>
+              <!-- STAGE 5: SELESAI (TEKS INDIKATOR NON-BUTTON + TOMBOL DETAIL) -->
+              <div class="pa-closed-state">
+                <span class="pa-closed-caption done">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  Transaksi Selesai
+                </span>
+                <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+              </div>
+
+            @elseif ($status === 'dibatalkan')
+              <div class="pa-closed-state">
+                <span class="pa-closed-caption canceled">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                  Dibatalkan Peminjam
+                </span>
+                <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+              </div>
 
             @else
-              <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
-              <span style="font-size:12px; font-weight:600; color:var(--pa-red-btn); background:#FFDAD6; padding:6px 12px; border-radius:6px;">
-                Ditolak
-              </span>
+              <div class="pa-closed-state">
+                <span class="pa-closed-caption rejected">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  Pengajuan Ditolak
+                </span>
+                <a href="{{ route('peminjaman_aktif', ['id' => $item->id]) }}" class="pa-btn pa-btn-outline">Lihat Detail</a>
+              </div>
             @endif
           </div>
         </div>
@@ -786,6 +841,46 @@
           @csrf
           @method('PATCH')
           <button type="submit" class="pa-modal-btn pa-modal-confirm-green" style="width:100%;">Ya, Setujui Pengajuan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3B. MODAL KONFIRMASI BIAYA SEWA -->
+  <div class="pa-modal-overlay" id="konfirmasiBiayaModal">
+    <div class="pa-modal-box">
+      <div class="pa-modal-icon" style="background:#FEF3C7; color:#D97706;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+      </div>
+      <h3 class="pa-modal-title">Konfirmasi Pembayaran Biaya Sewa</h3>
+      <p class="pa-modal-desc">
+        Pastikan mahasiswa telah melunasi biaya sewa alat secara tunai atau QRIS di sekretariat UKM. Setelah dikonfirmasi, tombol <strong>Konfirmasi Pengambilan</strong> akan terbuka.
+      </p>
+      <div class="pa-modal-info-box">
+        <div style="margin-bottom:6px;">
+          <span style="color:var(--pa-text-muted);">Peminjam:</span>
+          <strong id="biayaNamaUser" style="color:var(--pa-text-dark);">[Nama]</strong>
+          (<span id="biayaNimUser" style="font-family:'JetBrains Mono'; font-weight:600;">[NIM]</span>)
+        </div>
+        <div style="margin-bottom:6px;">
+          <span style="color:var(--pa-text-muted);">Barang:</span>
+          <strong id="biayaNamaAlat" style="color:var(--pa-text-dark);">[Alat]</strong>
+          • <span id="biayaJumlahAlat" style="font-weight:700; color:var(--pa-primary);">1</span> Unit
+        </div>
+        <div style="padding-top:6px; border-top:1px dashed #CBD5E1; display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--pa-text-muted); font-weight:600;">Total Tagihan Sewa:</span>
+          <strong id="biayaTotalNominal" style="color:#005A3C; font-size:15px;">Rp 0</strong>
+        </div>
+      </div>
+      <div class="pa-modal-actions">
+        <button type="button" class="pa-modal-btn pa-modal-cancel" onclick="closeModal('konfirmasiBiayaModal')">Batal</button>
+        <form id="formKonfirmasiBiayaAction" method="POST" style="flex:1;">
+          @csrf
+          @method('PATCH')
+          <button type="submit" class="pa-modal-btn pa-modal-confirm-green" style="width:100%;">Ya, Konfirmasi Lunas</button>
         </form>
       </div>
     </div>
@@ -920,6 +1015,16 @@
       document.getElementById('setujuNamaAlat').innerText = namaAlat;
       document.getElementById('formSetujuAction').action = actionUrl;
       document.getElementById('setujuModal').classList.add('active');
+    }
+
+    function openKonfirmasiBiayaModal(namaUser, nimUser, namaAlat, jumlah, totalNominal, actionUrl) {
+      document.getElementById('biayaNamaUser').innerText = namaUser;
+      document.getElementById('biayaNimUser').innerText = nimUser;
+      document.getElementById('biayaNamaAlat').innerText = namaAlat;
+      document.getElementById('biayaJumlahAlat').innerText = jumlah;
+      document.getElementById('biayaTotalNominal').innerText = totalNominal;
+      document.getElementById('formKonfirmasiBiayaAction').action = actionUrl;
+      document.getElementById('konfirmasiBiayaModal').classList.add('active');
     }
 
     function openPengambilanModal(id, namaUser, nimUser, namaAlat, jumlah, tanggalPinjam, actionUrl) {
