@@ -50,8 +50,10 @@
     .pa-user-brief-inner { background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
     .pa-avatar-sm { width: 36px; height: 36px; background: #3755C3; border-radius: 8px; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 13px; flex-shrink: 0; }
     .pa-header { position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: rgba(255, 255, 255, 0.95); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9; }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
     .pa-content { padding: 24px; }
     .pa-page-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: #111C2D; margin-bottom: 24px; }
@@ -146,19 +148,25 @@
   <!-- MAIN WRAPPER -->
   <div class="pa-wrapper">
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <form method="GET" action="{{ route('manajemen_inventaris') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" placeholder="Cari nama alat, kode aset...">
+      </form>
       @include('admin_ukm.partials.header_right')
     </header>
 
     <div class="pa-content">
       <h1 class="pa-page-title">Tambah Barang Inventaris</h1>
       <div class="pa-form-card">
+        @if ($errors->any())
+          <div style="background:#FEE4E2; color:#B42318; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:13px;">
+            {{ $errors->first() }}
+          </div>
+        @endif
+
         <!-- DIUBAH MENGARAH KE RUTE STORE CONTROLLER -->
         <form action="{{ route('alat.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
@@ -166,23 +174,24 @@
             <div>
               <div class="pa-form-group">
                 <label class="pa-form-label">Nama Barang</label>
-                <input type="text" name="nama_barang" class="pa-input" placeholder="Masukkan nama barang" required>
+                <input type="text" name="nama_barang" value="{{ old('nama_barang') }}" class="pa-input" placeholder="Masukkan nama barang" required>
               </div>
               <div class="pa-form-group">
                 <label class="pa-form-label">Deskripsi</label>
-                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi"></textarea>
+                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi">{{ old('deskripsi') }}</textarea>
               </div>
               <div class="pa-form-group">
                 <label class="pa-form-label">Foto Barang</label>
-                <div class="pa-upload-box" onclick="document.getElementById('fotoInput').click()">
-                  <div class="pa-upload-icon">
+                <div class="pa-upload-box" onclick="document.getElementById('fotoInput').click()" style="overflow:hidden; padding:12px;">
+                  <img id="previewFotoAlat" src="" alt="Preview Foto Barang" style="display:none; max-height:105px; max-width:90%; border-radius:8px; object-fit:contain; border:1px solid #DAE2FD; background:#FFFFFF;">
+                  <div class="pa-upload-icon" id="uploadIconWrap">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </div>
                   <div>
                     <div style="font-size:14px; font-weight:600; color:#424752;" id="uploadText">Unggah foto barang</div>
-                    <div style="font-size:12px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
+                    <div style="font-size:12px; color:#757684;">JPG / PNG / WEBP (maks. 5 MB)</div>
                   </div>
-                  <input type="file" id="fotoInput" name="foto" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewFile(this)">
+                  <input type="file" id="fotoInput" name="foto" class="pa-file-input" accept="image/png, image/jpeg, image/webp" onchange="previewFile(this)">
                 </div>
               </div>
             </div>
@@ -190,15 +199,15 @@
               <div class="pa-form-group">
                 <label class="pa-form-label">Kategori</label>
                 <select name="kategori_id" class="pa-select" required>
-                  <option value="" disabled selected>Pilih Kategori</option>
+                  <option value="" disabled {{ old('kategori_id') ? '' : 'selected' }}>Pilih Kategori</option>
                   @foreach($kategoris ?? [] as $kat)
-                    <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
+                    <option value="{{ $kat->id }}" {{ old('kategori_id') == $kat->id ? 'selected' : '' }}>{{ $kat->nama }}</option>
                   @endforeach
                 </select>
               </div>
               <div class="pa-form-group" style="margin-top: 24px;">
                 <label class="pa-form-label">Biaya Pinjam (opsional, tidak perlu di isi jika gratis)</label>
-                <input type="number" name="biaya_pinjam" class="pa-input" placeholder="0" min="0">
+                <input type="number" name="biaya_pinjam" value="{{ old('biaya_pinjam') }}" class="pa-input" placeholder="0" min="0">
               </div>
             </div>
           </div>
@@ -213,8 +222,17 @@
   <script>
     function previewFile(input) {
       const textElement = document.getElementById('uploadText');
+      const imgElement = document.getElementById('previewFotoAlat');
+      const iconWrap = document.getElementById('uploadIconWrap');
       if (input.files && input.files[0]) {
         textElement.textContent = input.files[0].name;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          imgElement.src = e.target.result;
+          imgElement.style.display = 'block';
+          if (iconWrap) iconWrap.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
       }
     }
   </script>

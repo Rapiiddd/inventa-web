@@ -85,8 +85,10 @@
       box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9;
     }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
 
     /* --- MAIN CONTENT WRAPPER --- */
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
@@ -122,20 +124,24 @@
     .pa-table-card { background: #FFFFFF; border-radius: 8px; box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05); overflow: hidden; }
     
     /* FILTER TOOLBAR */
-    .pa-toolbar { padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #F2F3FF; }
+    .pa-toolbar { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #F2F3FF; }
     .pa-search-input-wrap { flex: 1; max-width: 576px; position: relative; }
     .pa-search-input-wrap input {
-      width: 100%; height: 40px; padding: 0 12px 0 40px; background: #F2F3FF; border: none;
-      border-radius: 4px; outline: none; font-size: 13px; color: var(--pa-text-dark);
-      box-shadow: inset 0px 2px 4px rgba(0,0,0,0.03);
+      width: 100%; height: 40px; padding: 0 12px 0 40px; background: #FFFFFF; border: 1.5px solid #94A3B8;
+      border-radius: 8px; outline: none; font-size: 13px; color: var(--pa-text-dark);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+    .pa-search-input-wrap input::placeholder { color: #64748B; }
+    .pa-search-input-wrap input:focus { border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search-icon-pos { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; pointer-events: none; }
 
     .pa-filter-actions { display: flex; align-items: center; gap: 8px; }
     .pa-select-filter {
-      height: 40px; padding: 0 12px; background: #F2F3FF; border: none; border-radius: 4px;
+      height: 40px; padding: 0 12px; background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 8px;
       font-size: 13px; font-weight: 500; color: var(--pa-text-dark); outline: none; cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .pa-select-filter:focus { border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
 
     /* DATA TABLE STYLING */
     .pa-table-wrapper { width: 100%; overflow-x: auto; }
@@ -291,13 +297,13 @@
   <div class="pa-wrapper">
     <!-- TOP HEADER -->
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <form method="GET" action="{{ route('manajemen_inventaris') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama alat, kode aset...">
+      </form>
       @include('admin_ukm.partials.header_right')
     </header>
 
@@ -450,8 +456,8 @@
                   </td>
                   <td>
                     <div class="pa-item-info">
-                      @if (!empty($alat->foto) && Storage::disk('public')->exists($alat->foto))
-                        <img src="{{ asset('storage/' . $alat->foto) }}" alt="{{ $namaAlat }}" class="pa-item-img">
+                      @if ($alat->foto_url)
+                        <img src="{{ $alat->foto_url }}" alt="{{ $namaAlat }}" class="pa-item-img">
                       @else
                         <div class="pa-item-initials">{{ $alatInitials }}</div>
                       @endif

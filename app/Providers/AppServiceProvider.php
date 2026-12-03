@@ -15,7 +15,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (!class_exists('QrCode')) {
+            if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class)) {
+                class_alias(\SimpleSoftwareIO\QrCode\Facades\QrCode::class, 'QrCode');
+            }
+        }
     }
 
     /**

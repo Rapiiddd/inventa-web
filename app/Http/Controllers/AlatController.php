@@ -50,6 +50,18 @@ class AlatController extends Controller
             $query->where('kategori_id', $request->kategori);
         }
 
+        // Filter Status
+        if ($request->filled('status')) {
+            $st = strtolower($request->status);
+            if ($st === 'tersedia') {
+                $query->where('aktif', true);
+            } elseif ($st === 'tidak_tersedia') {
+                $query->where('aktif', false);
+            } elseif (Schema::hasColumn('alat', 'status')) {
+                $query->where('status', $st);
+            }
+        }
+
         $alats = $query->latest()->paginate(10)->withQueryString();
         
         // Mengambil kategori yang aktif saja untuk dropdown filter
@@ -86,6 +98,7 @@ class AlatController extends Controller
             'kategori_id'  => 'required|exists:kategori,id',
             'deskripsi'    => 'nullable|string',
             'biaya_pinjam' => 'nullable|numeric|min:0',
+            'foto'         => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
 
         $ukm = $this->currentUkm();
@@ -97,11 +110,23 @@ class AlatController extends Controller
             'kategori_id'  => $request->kategori_id,
             'aktif'        => true,
         ];
+        if (Schema::hasColumn('alat', 'status')) {
+            $createData['status'] = 'tersedia';
+        }
         if (Schema::hasColumn('alat', 'biaya_pinjam')) {
             $createData['biaya_pinjam'] = $request->filled('biaya_pinjam') ? (float) $request->biaya_pinjam : 0;
         }
+        if ($request->hasFile('foto') && Schema::hasColumn('alat', 'foto')) {
+            $createData['foto'] = $request->file('foto')->store('alat', 'public');
+        }
 
-        Alat::create($createData);
+        $alat = Alat::create($createData);
+
+        if (Schema::hasColumn('alat', 'kode_aset') && empty($alat->kode_aset)) {
+            $alat->update([
+                'kode_aset' => 'AST-' . str_pad((string) $alat->id, 4, '0', STR_PAD_LEFT),
+            ]);
+        }
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil ditambahkan!');
     }
@@ -132,6 +157,8 @@ class AlatController extends Controller
             'deskripsi'    => 'nullable|string',
             'biaya_pinjam' => 'nullable|numeric|min:0',
             'aktif'        => 'nullable|boolean',
+            'foto'         => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'hapus_foto'   => 'nullable|boolean',
         ]);
 
         $data = [
@@ -143,7 +170,26 @@ class AlatController extends Controller
             $data['biaya_pinjam'] = $request->filled('biaya_pinjam') ? (float) $request->biaya_pinjam : 0;
         }
         if ($request->has('aktif')) {
-            $data['aktif'] = (bool) $request->aktif;
+            $isAktif = (bool) $request->aktif;
+            $data['aktif'] = $isAktif;
+            if (Schema::hasColumn('alat', 'status')) {
+                $data['status'] = $isAktif ? 'tersedia' : 'tidak_tersedia';
+            }
+        }
+        if (Schema::hasColumn('alat', 'foto')) {
+            if ($request->hasFile('foto')) {
+                $oldFoto = $alat->resolveFotoDiskPath();
+                if ($oldFoto && Storage::disk('public')->exists($oldFoto)) {
+                    Storage::disk('public')->delete($oldFoto);
+                }
+                $data['foto'] = $request->file('foto')->store('alat', 'public');
+            } elseif ($request->boolean('hapus_foto')) {
+                $oldFoto = $alat->resolveFotoDiskPath();
+                if ($oldFoto && Storage::disk('public')->exists($oldFoto)) {
+                    Storage::disk('public')->delete($oldFoto);
+                }
+                $data['foto'] = null;
+            }
         }
 
         $alat->update($data);
@@ -155,6 +201,10 @@ class AlatController extends Controller
     public function destroy($id)
     {
         $alat = $this->findOwnedAlatOrFail($id);
+        $oldFoto = $alat->resolveFotoDiskPath();
+        if ($oldFoto && Storage::disk('public')->exists($oldFoto)) {
+            Storage::disk('public')->delete($oldFoto);
+        }
         $alat->delete();
 
         return redirect()->route('manajemen_inventaris')->with('success', 'Barang inventaris berhasil dihapus!');

@@ -35,4 +35,39 @@ class Alat extends Model
     {
         return $this->belongsTo(Ukm::class, 'ukm_id');
     }
+
+    public function resolveFotoDiskPath(): ?string
+    {
+        if (!$this->foto) {
+            return null;
+        }
+        $clean = ltrim(str_replace('\\', '/', trim($this->foto)), '/');
+        if ($clean === '' || $clean === '-') {
+            return null;
+        }
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, strlen('storage/'));
+        }
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if ($disk->exists($clean)) {
+            return $clean;
+        }
+        if (!str_starts_with($clean, 'alat/') && $disk->exists('alat/' . $clean)) {
+            return 'alat/' . $clean;
+        }
+        return null;
+    }
+
+    public function getFotoUrlAttribute(): ?string
+    {
+        if (!$this->foto) {
+            return null;
+        }
+        $raw = trim($this->foto);
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            return $raw;
+        }
+        $diskPath = $this->resolveFotoDiskPath();
+        return $diskPath ? asset('storage/' . $diskPath) : null;
+    }
 }

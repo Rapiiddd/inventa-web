@@ -39,8 +39,10 @@
     .pa-user-brief-inner { background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
     .pa-avatar-sm { width: 36px; height: 36px; background: #3755C3; border-radius: 8px; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 13px; flex-shrink: 0; }
     .pa-header { position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: rgba(255, 255, 255, 0.95); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9; }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
     .pa-content { padding: 24px; }
     .pa-back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--pa-text-muted); font-size: 13px; font-weight: 500; text-decoration: none; margin-bottom: 8px; }
@@ -114,13 +116,13 @@
 
   <div class="pa-wrapper">
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2">
+      <form method="GET" action="{{ route('manajemen_inventaris') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" placeholder="Cari nama alat, kode aset...">
+      </form>
       @include('admin_ukm.partials.header_right')
     </header>
 
@@ -135,7 +137,7 @@
           </div>
         @endif
 
-        <form action="{{ route('alat.update', $alat->id) }}" method="POST">
+        <form action="{{ route('alat.update', $alat->id) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PUT')
           <div class="pa-form-grid">
@@ -147,6 +149,29 @@
               <div class="pa-form-group">
                 <label class="pa-form-label">Deskripsi</label>
                 <textarea name="deskripsi" class="pa-textarea" rows="4" placeholder="Masukan deskripsi">{{ old('deskripsi', $alat->deskripsi) }}</textarea>
+              </div>
+              <div class="pa-form-group">
+                <label class="pa-form-label">Foto Barang</label>
+                @php
+                  $existingFotoUrl = $alat->foto_url;
+                @endphp
+                <div onclick="document.getElementById('fotoEditInput').click()" style="width:100%; min-height:168px; background:var(--pa-input-bg); border-radius:8px; border:1px dashed #D1D5DB; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:pointer; text-align:center; padding:14px; transition:0.2s;">
+                  <img id="previewEditFoto" src="{{ $existingFotoUrl ?? '' }}" alt="{{ $alat->nama_alat }}" style="{{ $existingFotoUrl ? '' : 'display:none;' }} max-height:110px; max-width:90%; border-radius:8px; object-fit:contain; background:#FFFFFF; border:1px solid #DAE2FD;">
+                  <div id="editUploadIcon" style="{{ $existingFotoUrl ? 'display:none;' : '' }} width:40px; height:40px; background:#FFFFFF; border-radius:20px; border:1px solid #D1D5DB; display:{{ $existingFotoUrl ? 'none' : 'grid' }}; place-items:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13px; font-weight:600; color:#424752;" id="editUploadText">{{ $existingFotoUrl ? 'Klik untuk mengganti foto barang' : 'Unggah foto barang' }}</div>
+                    <div style="font-size:11.5px; color:#757684;">JPG / PNG / WEBP (maks. 5 MB)</div>
+                  </div>
+                  <input type="file" id="fotoEditInput" name="foto" style="display:none;" accept="image/png, image/jpeg, image/webp" onchange="previewEditFile(this)">
+                </div>
+                @if ($existingFotoUrl)
+                  <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#BA1A1A; font-weight:600; margin-top:6px; cursor:pointer;">
+                    <input type="checkbox" name="hapus_foto" value="1">
+                    Hapus foto barang saat ini
+                  </label>
+                @endif
               </div>
             </div>
             <div>
@@ -180,5 +205,22 @@
       </div>
     </div>
   </div>
+  <script>
+    function previewEditFile(input) {
+      const textEl = document.getElementById('editUploadText');
+      const imgEl = document.getElementById('previewEditFoto');
+      const iconEl = document.getElementById('editUploadIcon');
+      if (input.files && input.files[0]) {
+        textEl.textContent = input.files[0].name;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          imgEl.src = e.target.result;
+          imgEl.style.display = 'block';
+          if (iconEl) iconEl.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
 </body>
 </html>

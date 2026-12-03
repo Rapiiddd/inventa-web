@@ -39,8 +39,10 @@
     .pa-user-brief-inner { background: rgba(255, 255, 255, 0.05); padding: 8px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
     .pa-avatar-sm { width: 36px; height: 36px; background: #3755C3; border-radius: 8px; color: #fff; display: grid; place-items: center; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 13px; flex-shrink: 0; }
     .pa-header { position: fixed; left: 256px; top: 0; right: 0; height: 64px; background: rgba(255, 255, 255, 0.95); box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9; }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
     .pa-content { padding: 24px; }
     .pa-back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--pa-text-muted); font-size: 13px; font-weight: 500; text-decoration: none; margin-bottom: 8px; }
@@ -118,13 +120,13 @@
 
   <div class="pa-wrapper">
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2">
+      <form method="GET" action="{{ route('manajemen_inventaris') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" placeholder="Cari nama alat, kode aset...">
+      </form>
       @include('admin_ukm.partials.header_right')
     </header>
 
@@ -175,12 +177,25 @@
             </div>
           </div>
 
-          <div class="pa-qr-box">
-            <div style="font-size:12px; font-weight:700; color:var(--pa-text-label); margin-bottom:12px;">QR CODE ASET</div>
-            <div style="background:#FFFFFF; padding:12px; border-radius:8px; display:inline-block;">
-              {!! QrCode::size(160)->color(19, 27, 46)->generate($kodeAset) !!}
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="pa-qr-box">
+              <div style="font-size:12px; font-weight:700; color:var(--pa-text-label); margin-bottom:10px;">FOTO BARANG</div>
+              @if ($alat->foto_url)
+                <img src="{{ $alat->foto_url }}" alt="{{ $alat->nama_alat }}" style="width:100%; max-height:200px; object-fit:contain; border-radius:8px; background:#FFFFFF; border:1px solid var(--pa-border); padding:6px;">
+              @else
+                <div style="height:140px; background:#FFFFFF; border-radius:8px; border:1px dashed #CBD5E1; display:grid; place-items:center; color:var(--pa-text-muted); font-size:12px;">
+                  Belum ada foto barang
+                </div>
+              @endif
             </div>
-            <div style="margin-top:10px; font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:600; color:var(--pa-primary);">{{ $kodeAset }}</div>
+
+            <div class="pa-qr-box">
+              <div style="font-size:12px; font-weight:700; color:var(--pa-text-label); margin-bottom:12px;">QR CODE ASET</div>
+              <div style="background:#FFFFFF; padding:12px; border-radius:8px; display:inline-block;">
+                {!! QrCode::size(160)->color(19, 27, 46)->generate($kodeAset) !!}
+              </div>
+              <div style="margin-top:10px; font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:600; color:var(--pa-primary);">{{ $kodeAset }}</div>
+            </div>
           </div>
         </div>
 
