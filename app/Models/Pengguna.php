@@ -66,11 +66,56 @@ class Pengguna extends Authenticatable
         return $this->belongsTo(Prodi::class, 'prodi_id');
     }
 
+    public function resolveFotoProfilDiskPath(): ?string
+    {
+        if (!$this->foto_profil) {
+            return null;
+        }
+        $clean = ltrim(str_replace('\\', '/', trim($this->foto_profil)), '/');
+        if ($clean === '' || $clean === '-' || $clean === 'custom_avatar') {
+            return null;
+        }
+        if (str_starts_with($clean, 'storage/')) {
+            $clean = substr($clean, strlen('storage/'));
+        }
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if ($disk->exists($clean)) {
+            return $clean;
+        }
+        if (!str_starts_with($clean, 'profil/') && $disk->exists('profil/' . $clean)) {
+            return 'profil/' . $clean;
+        }
+        return null;
+    }
+
+    public function getFotoProfilUrlAttribute(): ?string
+    {
+        if (!$this->foto_profil) {
+            return null;
+        }
+        $raw = trim($this->foto_profil);
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            return $raw;
+        }
+        $diskPath = $this->resolveFotoProfilDiskPath();
+        return $diskPath ? asset('storage/' . $diskPath) : null;
+    }
+
     public function getFotoKtmUrlAttribute(): ?string
     {
         if (!$this->foto_ktm) {
             return null;
         }
-        return asset('images/foto_ktm/' . $this->foto_ktm);
+        $raw = trim($this->foto_ktm);
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            return $raw;
+        }
+        if (is_file(public_path('images/foto_ktm/' . $raw))) {
+            return asset('images/foto_ktm/' . $raw);
+        }
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($raw)) {
+            return asset('storage/' . $raw);
+        }
+        return asset('images/foto_ktm/' . $raw);
     }
 }

@@ -36,8 +36,9 @@ class ProfilUkmController extends Controller
             'nama_ukm'    => 'required|string|max:255',
             'deskripsi'   => 'nullable|string',
             'lokasi'      => 'required|string|max:255',
-            'logo'        => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-            'foto_sampul' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'logo'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'foto_sampul' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
         $ukm = $this->currentUkm();
@@ -52,11 +53,26 @@ class ProfilUkmController extends Controller
             $ukm->logo = $request->file('logo')->store('ukm/logo', 'public');
         }
 
-        if ($request->hasFile('foto_sampul')) {
+        if ($request->hasFile('foto_sampul') && \Illuminate\Support\Facades\Schema::hasColumn('ukm', 'foto_sampul')) {
             if ($ukm->foto_sampul && Storage::disk('public')->exists($ukm->foto_sampul)) {
                 Storage::disk('public')->delete($ukm->foto_sampul);
             }
             $ukm->foto_sampul = $request->file('foto_sampul')->store('ukm/sampul', 'public');
+        }
+
+        if ($request->hasFile('foto_profil')) {
+            /** @var \App\Models\Pengguna $adminUser */
+            $adminUser = Auth::user();
+            if ($adminUser) {
+                if ($adminUser->foto_profil) {
+                    $oldProfil = $adminUser->resolveFotoProfilDiskPath();
+                    if ($oldProfil && Storage::disk('public')->exists($oldProfil)) {
+                        Storage::disk('public')->delete($oldProfil);
+                    }
+                }
+                $adminUser->foto_profil = $request->file('foto_profil')->store('profil', 'public');
+                $adminUser->save();
+            }
         }
 
         // Diubah dari $ukm->nama menjadi $ukm->nama_ukm agar sesuai dengan kolom database

@@ -15,6 +15,7 @@ class Ukm extends Model
         'admin_id',
         'deskripsi',
         'logo',
+        'foto_sampul',
         'lokasi',
         'no_telepon',
         'aktif',

@@ -68,9 +68,9 @@
 
     <div class="sidebar-bottom">
       <div class="user-card">
-        @if($user->foto_profil && Storage::disk('public')->exists($user->foto_profil))
+        @if($user->foto_profil_url)
           <div class="user-avatar" style="overflow:hidden;padding:0;">
-            <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
+            <img src="{{ $user->foto_profil_url }}" alt="{{ $user->nama }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
           </div>
         @else
           <div class="user-avatar">{{ $initials }}</div>
@@ -107,8 +107,8 @@
       @csrf
       <div class="avatar">
         <div class="avatar-img">
-          @if($user->foto_profil && Storage::disk('public')->exists($user->foto_profil))
-            <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="Foto profil {{ $user->nama }}" id="preview-foto">
+          @if($user->foto_profil_url)
+            <img src="{{ $user->foto_profil_url }}" alt="Foto profil {{ $user->nama }}" id="preview-foto">
             <div class="avatar-initials" id="avatar-initials" style="display:none">{{ $initials }}</div>
           @else
             <div class="avatar-initials" id="avatar-initials">{{ $initials }}</div>

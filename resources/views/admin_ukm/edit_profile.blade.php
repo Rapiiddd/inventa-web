@@ -79,8 +79,10 @@
       box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.04); backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 9;
     }
-    .pa-search { width: 287px; padding: 6px 12px; background: #FFFFFF; box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.04); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
-    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-muted); background: transparent; }
+    .pa-search { width: 300px; padding: 7px 12px; background: #F8FAFC; border: 1.5px solid #94A3B8; border-radius: 8px; display: flex; align-items: center; gap: 8px; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .pa-search:focus-within { background: #FFFFFF; border-color: #1E40AF; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
+    .pa-search input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--pa-text-dark); background: transparent; }
+    .pa-search input::placeholder { color: #64748B; }
 
     /* --- MAIN CONTENT WRAPPER --- */
     .pa-wrapper { margin-left: 256px; padding-top: 64px; width: calc(100% - 256px); }
@@ -232,13 +234,13 @@
   <div class="pa-wrapper">
     <!-- TOP HEADER -->
     <header class="pa-header">
-      <div class="pa-search">
-        <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="#444653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <form method="GET" action="{{ route('dashboard_admin_ukm') }}" class="pa-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" placeholder="Cari nomor permohonan, aset...">
-      </div>
+        <input type="text" name="search" placeholder="Cari nomor permohonan, aset...">
+      </form>
       @include('admin_ukm.partials.header_right')
     </header>
 
@@ -247,7 +249,13 @@
       <h1 class="pa-page-title">Edit Profil</h1>
 
       <div class="pa-form-card">
-        <form action="{{ route('profil_ukm') }}" method="POST" enctype="multipart/form-data">
+        @if ($errors->any())
+          <div style="background:#FEE4E2; color:#B42318; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:13px;">
+            {{ $errors->first() }}
+          </div>
+        @endif
+
+        <form action="{{ route('profil_ukm.update') }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PUT')
 
@@ -257,27 +265,33 @@
               <!-- Nama UKM -->
               <div class="pa-form-group">
                 <label class="pa-form-label">Nama UKM</label>
-                <input type="text" name="nama_ukm" class="pa-input" value="{{ $ukm->nama ?? '' }}" placeholder="Masukkan nama UKM" required>
+                <input type="text" name="nama_ukm" class="pa-input" value="{{ old('nama_ukm', $ukm->nama_ukm ?? '') }}" placeholder="Masukkan nama UKM" required>
               </div>
 
               <!-- Deskripsi -->
               <div class="pa-form-group">
                 <label class="pa-form-label">Deskripsi</label>
-                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi">{{ $ukm->deskripsi ?? '' }}</textarea>
+                <textarea name="deskripsi" class="pa-textarea" rows="3" placeholder="Masukan deskripsi">{{ old('deskripsi', $ukm->deskripsi ?? '') }}</textarea>
               </div>
 
-              <!-- Foto Profil -->
+              <!-- Logo UKM -->
               <div class="pa-form-group">
-                <label class="pa-form-label">Foto Profil / Logo</label>
-                <div class="pa-upload-box" onclick="document.getElementById('fotoProfilInput').click()">
-                  <div class="pa-upload-icon">
+                <label class="pa-form-label">Logo UKM</label>
+                <div class="pa-upload-box" onclick="document.getElementById('fotoProfilInput').click()" style="overflow:hidden;">
+                  @php
+                    $existingLogo = (!empty($ukm->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($ukm->logo))
+                        ? asset('storage/' . $ukm->logo)
+                        : null;
+                  @endphp
+                  <img id="previewLogoImg" src="{{ $existingLogo ?? '' }}" alt="Preview Logo" style="{{ $existingLogo ? '' : 'display:none;' }} max-height:92px; max-width:92px; border-radius:10px; object-fit:cover; border:1px solid #DAE2FD;">
+                  <div class="pa-upload-icon" id="iconLogoWrap" style="{{ $existingLogo ? 'display:none;' : '' }}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </div>
                   <div>
-                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoProfil">Unggah foto profil baru</div>
+                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoProfil">{{ $existingLogo ? 'Klik untuk ganti logo UKM' : 'Unggah logo UKM baru' }}</div>
                     <div style="font-size:12px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
                   </div>
-                  <input type="file" id="fotoProfilInput" name="logo" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewText(this, 'textFotoProfil')">
+                  <input type="file" id="fotoProfilInput" name="logo" class="pa-file-input" accept="image/png, image/jpeg, image/webp" onchange="previewImage(this, 'textFotoProfil', 'previewLogoImg', 'iconLogoWrap')">
                 </div>
               </div>
             </div>
@@ -287,21 +301,46 @@
               <!-- Alamat / Lokasi -->
               <div class="pa-form-group">
                 <label class="pa-form-label">Alamat / Lokasi Sekretariat</label>
-                <input type="text" name="lokasi" class="pa-input" value="{{ $ukm->lokasi ?? '' }}" placeholder="Masukkan alamat/lokasi" required>
+                <input type="text" name="lokasi" class="pa-input" value="{{ old('lokasi', $ukm->lokasi ?? '') }}" placeholder="Masukkan alamat/lokasi" required>
+              </div>
+
+              <!-- Foto Profil Admin UKM -->
+              <div class="pa-form-group">
+                <label class="pa-form-label">Foto Profil Admin UKM</label>
+                <div class="pa-upload-box" onclick="document.getElementById('fotoAdminInput').click()" style="height:126px; overflow:hidden;">
+                  @php
+                    $existingAdminFoto = auth()->user()?->foto_profil_url;
+                  @endphp
+                  <img id="previewAdminImg" src="{{ $existingAdminFoto ?? '' }}" alt="Foto Admin" style="{{ $existingAdminFoto ? '' : 'display:none;' }} width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #FFFFFF;">
+                  <div class="pa-upload-icon" id="iconAdminWrap" style="{{ $existingAdminFoto ? 'display:none;' : '' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:13px; font-weight:600; color:#424752;" id="textFotoAdmin">{{ $existingAdminFoto ? 'Klik untuk ganti foto profil admin' : 'Unggah foto profil admin' }}</div>
+                    <div style="font-size:11px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
+                  </div>
+                  <input type="file" id="fotoAdminInput" name="foto_profil" class="pa-file-input" accept="image/png, image/jpeg, image/webp" onchange="previewImage(this, 'textFotoAdmin', 'previewAdminImg', 'iconAdminWrap')">
+                </div>
               </div>
 
               <!-- Foto Sampul -->
-              <div class="pa-form-group" style="margin-top: 16px;">
+              <div class="pa-form-group" style="margin-top: 12px;">
                 <label class="pa-form-label">Foto Sampul Banner</label>
-                <div class="pa-upload-box" onclick="document.getElementById('fotoSampulInput').click()">
-                  <div class="pa-upload-icon">
+                <div class="pa-upload-box" onclick="document.getElementById('fotoSampulInput').click()" style="overflow:hidden;">
+                  @php
+                    $existingSampul = (!empty($ukm->foto_sampul) && \Illuminate\Support\Facades\Storage::disk('public')->exists($ukm->foto_sampul))
+                        ? asset('storage/' . $ukm->foto_sampul)
+                        : null;
+                  @endphp
+                  <img id="previewSampulImg" src="{{ $existingSampul ?? '' }}" alt="Preview Sampul" style="{{ $existingSampul ? '' : 'display:none;' }} max-height:84px; max-width:90%; border-radius:8px; object-fit:cover;">
+                  <div class="pa-upload-icon" id="iconSampulWrap" style="{{ $existingSampul ? 'display:none;' : '' }}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#424752" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   </div>
                   <div>
-                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoSampul">Unggah foto sampul baru</div>
+                    <div style="font-size:14px; font-weight:600; color:#424752;" id="textFotoSampul">{{ $existingSampul ? 'Klik untuk ganti foto sampul' : 'Unggah foto sampul baru' }}</div>
                     <div style="font-size:12px; color:#757684;">JPG / PNG (maks. 5 MB)</div>
                   </div>
-                  <input type="file" id="fotoSampulInput" name="foto_sampul" class="pa-file-input" accept="image/png, image/jpeg" onchange="previewText(this, 'textFotoSampul')">
+                  <input type="file" id="fotoSampulInput" name="foto_sampul" class="pa-file-input" accept="image/png, image/jpeg, image/webp" onchange="previewImage(this, 'textFotoSampul', 'previewSampulImg', 'iconSampulWrap')">
                 </div>
               </div>
             </div>
@@ -319,10 +358,23 @@
   </div>
 
   <script>
-    function previewText(input, targetId) {
-      const textElement = document.getElementById(targetId);
+    function previewImage(input, textId, imgId, iconId) {
+      const textElement = document.getElementById(textId);
+      const imgElement = document.getElementById(imgId);
+      const iconElement = document.getElementById(iconId);
       if (input.files && input.files[0]) {
         textElement.textContent = input.files[0].name;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          if (imgElement) {
+            imgElement.src = e.target.result;
+            imgElement.style.display = 'block';
+          }
+          if (iconElement) {
+            iconElement.style.display = 'none';
+          }
+        };
+        reader.readAsDataURL(input.files[0]);
       }
     }
   </script>

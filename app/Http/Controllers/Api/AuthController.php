@@ -13,6 +13,54 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    private function formatUserPayload(Pengguna $user, Request $request): array
+    {
+        $user->loadMissing('prodi');
+        $host = rtrim($request->getSchemeAndHttpHost(), '/');
+        $diskPath = $user->resolveFotoProfilDiskPath();
+        $fotoProfilUrl = $diskPath
+            ? $host . '/api/media/' . $diskPath
+            : ($user->foto_profil && (str_starts_with($user->foto_profil, 'http://') || str_starts_with($user->foto_profil, 'https://'))
+                ? $user->foto_profil
+                : null);
+
+        $fotoKtmUrl = null;
+        if (!empty($user->foto_ktm)) {
+            if (str_starts_with($user->foto_ktm, 'http://') || str_starts_with($user->foto_ktm, 'https://')) {
+                $fotoKtmUrl = $user->foto_ktm;
+            } else {
+                $fotoKtmUrl = $host . '/api/media/foto_ktm/' . basename($user->foto_ktm);
+            }
+        }
+
+        return [
+            'id'              => $user->id,
+            'nama'            => $user->nama,
+            'email'           => $user->email,
+            'nim'             => $user->nim,
+            'no_hp'           => $user->no_hp,
+            'foto_profil'     => $diskPath ?? $user->foto_profil,
+            'foto_profil_url' => $fotoProfilUrl,
+            'foto_ktm'        => $user->foto_ktm,
+            'foto_ktm_url'    => $fotoKtmUrl,
+            'prodi_id'        => $user->prodi_id,
+            'program_studi'   => $user->prodi?->nama,
+            'role_id'         => $user->role_id,
+        ];
+    }
+
+    public function me(Request $request)
+    {
+        /** @var \App\Models\Pengguna $user */
+        $user = Pengguna::with('prodi')->findOrFail($request->user()->id);
+        $payload = $this->formatUserPayload($user, $request);
+
+        return response()->json(array_merge($payload, [
+            'status' => true,
+            'user'   => $payload,
+        ]), 200);
+    }
+
     public function login(Request $request)
     {
         // 1. Validasi Input
@@ -54,21 +102,10 @@ class AuthController extends Controller
 
         // 7. Return Response JSON ke Flutter
         return response()->json([
-            'status' => true,
+            'status'  => true,
             'message' => 'Login berhasil',
-            'token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'nama' => $user->nama,
-                'email' => $user->email,
-                'nim' => $user->nim,
-                'no_hp' => $user->no_hp,
-                'foto_profil' => $user->foto_profil,
-                'foto_ktm' => $user->foto_ktm,
-                'prodi_id' => $user->prodi_id,
-                'program_studi' => $user->prodi?->nama,
-                'role_id' => $user->role_id,
-            ]
+            'token'   => $token,
+            'user'    => $this->formatUserPayload($user, $request),
         ], 200);
     }
 
@@ -151,10 +188,11 @@ class AuthController extends Controller
             }
         }
 
-        $file    = $request->file('foto_profil');
-        $ext     = $file->getClientOriginalExtension() ?: 'jpg';
-        // Format: {role_id}_{id_pengguna}_{timestamp}.ext
-        $newName = $user->role_id . '_' . $user->id . '_' . time() . '.' . $ext;
+        $file       = $request->file('foto_profil');
+        $ext        = $file->getClientOriginalExtension() ?: 'jpg';
+        // Format: profil/{role_id}_{id_pengguna}_{timestamp}.ext
+        $newName    = $user->role_id . '_' . $user->id . '_' . time() . '.' . $ext;
+        $storedPath = 'profil/' . $newName;
 
         // Simpan file ke direktori storage/app/public/profil
         $file->storeAs('profil', $newName, 'public');
@@ -162,14 +200,49 @@ class AuthController extends Controller
         DB::table('pengguna')
             ->where('id', $user->id)
             ->update([
-                'foto_profil' => $newName,
+                'foto_profil' => $storedPath,
+                'updated_at'  => now(),
+            ]);
+
+        $host = rtrim($request->getSchemeAndHttpHost(), '/');
+
+        return response()->json([
+            'status'          => true,
+            'message'         => 'Foto profil berhasil diperbarui',
+            'foto_profil'     => $storedPath,
+            'foto_profil_url' => $host . '/api/media/' . $storedPath,
+        ], 200);
+    }
+
+    /**
+     * Hapus foto profil pengguna yang sedang login.
+     * DELETE /api/foto-profil (auth:sanctum)
+     */
+    public function deleteFotoProfil(Request $request)
+    {
+        /** @var \App\Models\Pengguna $user */
+        $user = $request->user();
+
+        if ($user->foto_profil) {
+            $oldPath = 'profil/' . ltrim($user->foto_profil, '/');
+            if (Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            if (Storage::disk('public')->exists($user->foto_profil)) {
+                Storage::disk('public')->delete($user->foto_profil);
+            }
+        }
+
+        DB::table('pengguna')
+            ->where('id', $user->id)
+            ->update([
+                'foto_profil' => null,
                 'updated_at'  => now(),
             ]);
 
         return response()->json([
-            'status'      => true,
-            'message'     => 'Foto profil berhasil diperbarui',
-            'foto_profil' => $newName,
+            'status'  => true,
+            'message' => 'Foto profil berhasil dihapus.',
         ], 200);
     }
 
@@ -235,18 +308,7 @@ class AuthController extends Controller
         return response()->json([
             'status'  => true,
             'message' => 'Profil berhasil diperbarui.',
-            'user'    => [
-                'id'            => $freshUser->id,
-                'nama'          => $freshUser->nama,
-                'email'         => $freshUser->email,
-                'nim'           => $freshUser->nim,
-                'no_hp'         => $freshUser->no_hp,
-                'foto_profil'   => $freshUser->foto_profil,
-                'foto_ktm'      => $freshUser->foto_ktm,
-                'prodi_id'      => $freshUser->prodi_id,
-                'program_studi' => $freshUser->prodi?->nama,
-                'role_id'       => $freshUser->role_id,
-            ],
+            'user'    => $this->formatUserPayload($freshUser, $request),
         ], 200);
     }
 

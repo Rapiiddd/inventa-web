@@ -63,7 +63,17 @@
       <div style="font-size:13px; font-weight:600; color:var(--pa-text-dark);">{{ $headerName }}</div>
       <div style="font-size:12px; color:var(--pa-text-muted);">{{ $headerUkm->nama_ukm ?? 'Admin UKM' }}</div>
     </div>
-    <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $headerInitials }}</div>
+    @php
+      $headerAvatarUrl = $headerUser?->foto_profil_url
+          ?? ((!empty($headerUkm?->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($headerUkm->logo))
+              ? asset('storage/' . $headerUkm->logo)
+              : null);
+    @endphp
+    @if ($headerAvatarUrl)
+      <img src="{{ $headerAvatarUrl }}" alt="{{ $headerName }}" style="width:34px; height:34px; border-radius:10px; object-fit:cover; border:1px solid var(--pa-border);">
+    @else
+      <div style="width:32px; height:32px; background:var(--pa-primary); border-radius:12px; color:white; display:grid; place-items:center; font-weight:700; font-size:12px;">{{ $headerInitials }}</div>
+    @endif
   </div>
 </div>
 
