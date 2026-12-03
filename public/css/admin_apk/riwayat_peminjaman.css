@@ -352,15 +352,16 @@ body.sidebar-open .backdrop {
 .search__input {
   width: 100%;
   padding: 8px 12px 8px 40px;
-  background: var(--c-soft);
-  border: 1px solid transparent;
+  background: #ffffff;
+  border: 1.5px solid #94a3b8;
   border-radius: 8px;
   color: var(--c-text);
   font: 400 13px var(--f-body);
   outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.search__input::placeholder { color: var(--c-muted-2); }
-.search__input:focus { border-color: var(--c-primary); background: #fff; }
+.search__input::placeholder { color: #64748b; }
+.search__input:focus { border-color: var(--c-primary); background: #fff; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
 
 .btn-date {
   display: inline-flex; align-items: center; gap: 4px;

@@ -471,14 +471,16 @@ img, svg { display: block; max-width: 100%; }
 
 .search__input {
   width: 100%;
-  min-height: 36px;
+  min-height: 38px;
   padding: 8px 12px 8px 40px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--c-surface-alt);
+  border: 1.5px solid #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
   font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.search__input::placeholder { color: var(--c-text-subtle); opacity: 1; }
+.search__input::placeholder { color: #64748b; opacity: 1; }
+.search__input:focus { outline: none; border-color: #1e40af; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14); }
 .search__input:focus-visible { outline-offset: 0; }
 
 .filters {

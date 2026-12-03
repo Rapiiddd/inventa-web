@@ -343,18 +343,18 @@ body.sidebar-open .backdrop {
 .search input {
     width: 100%;
     padding: 8px 12px 8px 36px;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: var(--surface-low);
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    background: #ffffff;
     font-size: 0.8125rem;
     transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.search input::placeholder { color: var(--muted); }
+.search input::placeholder { color: #64748b; }
 .search input:focus {
     outline: none;
     background: #fff;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(0, 40, 142, 0.12);
+    box-shadow: 0 0 0 3px rgba(0, 40, 142, 0.14);
 }
 .search__icon {
     position: absolute;
@@ -365,7 +365,8 @@ body.sidebar-open .backdrop {
     pointer-events: none;
 }
 .search--topbar { flex: 1; max-width: 420px; }
-.search--topbar input { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03); }
+.search--topbar input { background: #f8fafc; border: 1.5px solid #94a3b8; }
+.search--topbar input:focus { background: #fff; border-color: var(--primary); }
 .search--card { width: 100%; max-width: 512px; }
 
 /* ---------- Icon button ---------- */
